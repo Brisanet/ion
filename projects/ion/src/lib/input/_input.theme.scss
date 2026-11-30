@@ -291,7 +291,6 @@ $orange-light-v2: (
   helper-text-color: ion-theme(neutral-7),
   error-message-text-color: ion-theme(negative-6),
 );
-
 @include register-component(
   input,
   (

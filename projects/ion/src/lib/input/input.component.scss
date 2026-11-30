@@ -99,12 +99,6 @@ div.input {
     border-color: var(--current-hover-color);
   }
 
-  &:focus-within:not(.disabled),
-  &.invalid,
-  &.valid {
-    border-width: 2px;
-  }
-
   &:focus-within:not(.disabled):not(.invalid):not(.valid) {
     border-width: 1px;
     border-color: var(--current-selected-color);

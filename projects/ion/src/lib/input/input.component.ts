@@ -86,13 +86,6 @@ export class IonInputComponent {
     } as IonButtonProps;
   });
 
-  hasMaxLength = computed(
-    () =>
-      this.maxLength() !== null &&
-      this.maxLength() !== undefined &&
-      this.maxLength() !== '',
-  );
-
   describedBy = computed(() => {
     const ids: string[] = [];
 
@@ -116,7 +109,14 @@ export class IonInputComponent {
       ? 'text'
       : this.inputType(),
   );
-  
+
+  hasMaxLength = computed(
+    () =>
+      this.maxLength() !== null &&
+      this.maxLength() !== undefined &&
+      this.maxLength() !== '',
+  );
+
   resolvedLeftIcon = computed(() =>
     this.leftIcon() || (this.iconDirection() === 'left' ? this.iconInput() : ''),
   );
