@@ -2,6 +2,13 @@
 @import '../../styles/index.scss';
 @import '../../styles/themes/theme.scss';
 
+@keyframes ion-select-border-flash {
+  0%,
+  40% {
+    border-color: var(--select-pressed-border, ion-theme(select-pressed-border-color));
+  }
+}
+
 @mixin select-validation-state($color) {
   border-color: $color;
 
@@ -124,6 +131,23 @@
   line-height: 20px;
 }
 
+.select-label:has(+ .ion-select:not(.disabled):not(.invalid):not(.success).selected) {
+  color: ion-theme(select-selected-border-color);
+}
+
+.select-label:has(+ .ion-select:not(.disabled):not(.invalid):not(.success).open),
+.select-label:has(+ .ion-select:not(.disabled):not(.invalid):not(.success):focus-visible) {
+  color: ion-theme(select-focus-color);
+}
+
+.select-label:has(+ .ion-select.invalid:not(.disabled):is(.selected, .open, :focus-visible)) {
+  color: ion-theme(select-error-color);
+}
+
+.select-label:has(+ .ion-select.success:not(.disabled):is(.selected, .open, :focus-visible)) {
+  color: ion-theme(select-success-color);
+}
+
 .ion-select {
   position: relative;
   display: flex;
@@ -139,9 +163,7 @@
   cursor: pointer;
   box-sizing: border-box;
   outline: 2px solid transparent;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 
   &.size-large {
     height: 56px;
@@ -159,12 +181,12 @@
     &.open {
       outline: none;
       border-color: ion-theme(select-focus-color);
-      box-shadow: inset 0 0 0 0.5px ion-theme(select-focus-color);
+      box-shadow: inset 0 0 0 1px ion-theme(select-focus-color);
     }
 
     &:focus-visible:not(.open) {
-      outline-color: ion-theme(select-focus-color);
-      outline-offset: 1.75px;
+      outline-color: ion-theme(select-focus-ring-color);
+      outline-offset: 2px;
       border-color: ion-theme(select-focus-color);
       box-shadow: inset 0 0 0 1px ion-theme(select-focus-color);
     }
@@ -177,6 +199,8 @@
   );
 
   &.invalid:not(.disabled) {
+    --select-pressed-border: #{ion-theme(select-error-pressed-border-color)};
+
     @include select-validation-state(ion-theme(select-error-color));
     @include select-chip-colors(
       color-mix(
@@ -186,9 +210,15 @@
       ),
       ion-theme(select-error-color)
     );
+
+    &.open {
+      box-shadow: inset 0 0 0 1px ion-theme(select-error-color);
+    }
   }
 
   &.success:not(.disabled) {
+    --select-pressed-border: #{ion-theme(select-success-pressed-border-color)};
+
     @include select-validation-state(ion-theme(select-success-color));
     @include select-chip-colors(
       color-mix(
@@ -198,6 +228,10 @@
       ),
       ion-theme(select-success-color)
     );
+
+    &.open {
+      box-shadow: inset 0 0 0 1px ion-theme(select-success-color);
+    }
   }
 
   &.disabled {
@@ -305,6 +339,11 @@
     left: 0;
     height: 0;
     overflow: hidden;
+  }
+
+  &:not(.disabled):active,
+  &.open:not(.disabled) {
+    animation: ion-select-border-flash 260ms ease-out;
   }
 }
 
