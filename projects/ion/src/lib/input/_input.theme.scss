@@ -17,9 +17,10 @@ $default: (
     text-font-size: 14px,
     padding: 8px 12px,
     side-icon-distance: 40px,
-    hover-border-color: ion-theme(primary-6),
+    pressed-border-color: ion-theme(primary-4),
+    selected-border-color: ion-theme(primary-3),
     active: (
-      border-color: ion-theme(primary-4),
+      border-color: ion-theme(primary-6),
       shadow-color: ion-theme(primary-2),
     ),
     placeholder: (
@@ -27,10 +28,6 @@ $default: (
       text-font-weight: 400,
       text-font-size: 14px,
     ),
-  ),
-  secondary: (
-    color: map-get($orange-light-v2-theme, primary-4),
-    hover-color: map-get($orange-light-v2-theme, primary-6),
   ),
   disabled: (
     background: ion-theme(neutral-2),
@@ -92,9 +89,10 @@ $dark: (
     text-font-size: 14px,
     padding: 8px 12px,
     side-icon-distance: 40px,
-    hover-border-color: ion-theme(primary-4),
+    pressed-border-color: ion-theme(primary-4),
+    selected-border-color: ion-theme(primary-3),
     active: (
-      border-color: ion-theme(primary-4),
+      border-color: ion-theme(primary-6),
       shadow-color: ion-theme(primary-4),
     ),
     placeholder: (
@@ -102,10 +100,6 @@ $dark: (
       text-font-weight: 400,
       text-font-size: 14px,
     ),
-  ),
-  secondary: (
-    color: map-get($orange-light-v2-theme, primary-4),
-    hover-color: map-get($orange-light-v2-theme, primary-6),
   ),
   disabled: (
     background: ion-theme(neutral-7),
@@ -167,9 +161,10 @@ $light-v2: (
     text-font-size: 16px,
     padding: 0 16px,
     side-icon-distance: 40px,
-    hover-border-color: ion-theme(primary-6),
+    pressed-border-color: ion-theme(primary-4),
+    selected-border-color: ion-theme(primary-3),
     active: (
-      border-color: ion-theme(primary-4),
+      border-color: ion-theme(primary-6),
       shadow-color: ion-theme(primary-2),
     ),
     placeholder: (
@@ -177,10 +172,6 @@ $light-v2: (
       text-font-weight: 400,
       text-font-size: 16px,
     ),
-  ),
-  secondary: (
-    color: map-get($orange-light-v2-theme, primary-4),
-    hover-color: map-get($orange-light-v2-theme, primary-6),
   ),
   disabled: (
     background: ion-theme(neutral-2),
@@ -242,9 +233,10 @@ $orange-light-v2: (
     text-font-size: 16px,
     padding: 0 16px,
     side-icon-distance: 40px,
-    hover-border-color: ion-theme(primary-6),
+    pressed-border-color: ion-theme(primary-4),
+    selected-border-color: ion-theme(primary-3),
     active: (
-      border-color: ion-theme(primary-4),
+      border-color: ion-theme(primary-6),
       shadow-color: ion-theme(primary-2),
     ),
     placeholder: (

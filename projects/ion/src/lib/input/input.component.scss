@@ -16,16 +16,27 @@ $input-stack-gap: 4px;
   outline-offset: 2px;
 }
 
-:host {
-  --input-height: 48px;
-  --current-theme-color: #{ion-theme(input-element-active-border-color)};
-  --current-hover-color: #{ion-theme(input-element-hover-border-color)};
-  --focus-inner: #{ion-theme(input-background-color)};
+@keyframes input-select-glow {
+  0% {
+    border-color: var(--current-hover-color);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--current-selected-color) 0%, transparent);
+  }
+  40% {
+    border-color: var(--current-pressed-color);
+    box-shadow: 0 0 0px 0px color-mix(in srgb, var(--current-pressed-color) 35%, transparent);
+  }
+  100% {
+    border-color: var(--current-selected-color);
+    box-shadow: 0 0 2px 2px color-mix(in srgb, var(--current-selected-color) 45%, transparent);
+  }
 }
 
-:host([theme="secondary"]) {
-  --current-theme-color: #{ion-theme(input-secondary-color)};
-  --current-hover-color: #{ion-theme(input-secondary-hover-color)};
+:host {
+  --input-height: 48px;
+  --current-hover-color: #{ion-theme(input-element-active-border-color)}; // Primary 6
+  --current-pressed-color: #{ion-theme(input-element-pressed-border-color)}; // Primary 4
+  --current-selected-color: #{ion-theme(input-element-selected-border-color)}; // Primary 3
+  --focus-inner: #{ion-theme(input-background-color)};
 }
 
 :host([size="large"]) {
@@ -51,8 +62,9 @@ $input-stack-gap: 4px;
   transition: color 0.2s ease;
 }
 
-.input-container:focus-within .input-label {
-  color: var(--current-theme-color);
+.input-container:focus-within .input-label,
+.input-container:has(.input:not(.disabled):not(.invalid):active) .input-label {
+  color: var(--current-hover-color);
 }
 
 .input-container:has(.input.invalid) .input-label {
@@ -75,20 +87,29 @@ div.input {
   border: 1px solid ion-theme(input-element-border-color);
   border-radius: $input-radius;
   background-color: ion-theme(input-background-color);
-  transition: border-color 0.2s ease, border-width 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.15s ease, border-width 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 
-  &:hover:not(.disabled):not(.invalid):not(.valid) {
-    border-width: 1.5px;
+  &:hover:not(:focus-within):not(:active):not(.disabled):not(.invalid):not(.valid) {
+    border-width: 1px;
     border-color: var(--current-hover-color);
   }
 
   &:focus-within:not(.disabled):not(.invalid):not(.valid) {
-    border-width: 2px;
-    border-color: var(--current-hover-color);
+    border-width: 1px;
+    border-color: var(--current-selected-color);
+    box-shadow: 0 0 2px 2px color-mix(in srgb, var(--current-selected-color) 45%, transparent);
   }
 
+  &:active:not(.disabled):not(.invalid):not(.valid) {
+    border-color: var(--current-pressed-color);
+
+    ion-icon ::ng-deep svg {
+      fill: var(--current-pressed-color);
+    }
+  } 
+
   &.invalid {
-    border: 2px solid ion-theme(input-invalid-border-color);
+    border: 1px solid ion-theme(input-invalid-border-color);
 
     &:focus-within:not(.disabled) {
       border-color: ion-theme(input-invalid-focus-border-color);
@@ -96,7 +117,7 @@ div.input {
   }
 
   &.valid:not(.invalid) {
-    border: 2px solid ion-theme(input-valid-border-color);
+    border: 1px solid ion-theme(input-valid-border-color);
 
     &:focus-within:not(.disabled) {
       border-color: ion-theme(input-valid-focus-border-color);
@@ -183,7 +204,7 @@ div.input {
   .right-icon,
   .password-toggle,
   .clearButton {
-    color: var(--current-theme-color);
+    color: var(--current-hover-color);
     cursor: pointer;
 
     &:focus-visible {
@@ -220,7 +241,7 @@ div.input {
     line-height: 1;
 
     &:focus-visible {
-      outline: 2px solid var(--focus-ring-outer, var(--theme-color));
+      outline: 2px solid var(--current-hover-color);
       outline-offset: 2px;
     }
 
@@ -283,9 +304,16 @@ div.input {
   }
 }
 
+:host.pointer-focus div.input:focus-within:not(.disabled):not(.invalid):not(.valid) {
+  animation: input-select-glow 0.15s ease-out;
+}
+
 :host:not(.pointer-focus) div.input:not(.disabled):has(input.my-input:focus-visible) {
   &:not(.invalid):not(.valid) {
-    @include focus-double-ring(var(--current-hover-color));
+    border-width: 2px;
+    border-color: var(--current-hover-color);
+    box-shadow: none;
+    @include focus-double-ring(var(--current-pressed-color));
   }
 }
 
