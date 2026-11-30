@@ -4,12 +4,10 @@ import { IconDirection } from './icon';
 import { IonButtonProps } from './button';
 
 export type InputSize = 'base' | 'large';
-export type InputTheme = 'primary' | 'secondary';
 export type InputType = 'text' | 'password' | 'number' | 'email';
 
 export interface IonInputProps {
   size?: InputSize;
-  theme?: InputTheme;
   label?: string;
   prefix?: string;
   helperText?: string;
