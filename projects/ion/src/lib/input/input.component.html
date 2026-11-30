@@ -53,14 +53,14 @@
       <ion-button
         type="ghost"
         data-testid="password-toggle"
-        class="right-icon input-icon-btn"
+        class="input-icon-btn"
         [aria-label]="'Mostrar senha'"
         [aria-pressed]="passwordVisible()"
         [disabled]="disabled()"
         [iconType]="passwordVisible() ? 'eye' : 'eye-off'"
         [rightSideIcon]="true"
         [size]="internalButtonSize()"
-        (click)="togglePasswordVisibility()"
+        (ionOnClick)="togglePasswordVisibility()"
       ></ion-button>
     }
 
@@ -72,7 +72,7 @@
         [disabled]="disabled()"
         [size]="internalButtonSize()"
         iconType="close-rounded"
-        (click)="clearInput(inputModel)"
+        (ionOnClick)="clearInput(inputModel)"
         [aria-label]="'Limpar campo'"
       >
       </ion-button>
