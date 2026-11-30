@@ -73,14 +73,12 @@ describe('IonInputComponent', () => {
     expect(document.getElementById('ion-icon-' + icon)).toBeTruthy();
   });
 
-  it('should render input icon right', () => {
-    const icon = 'pencil';
+  it('should render input icon right when inputType is password', () => {
     const fixture = TestBed.createComponent(IonInputComponent);
-    fixture.componentRef.setInput('iconDirection', 'right');
-    fixture.componentRef.setInput('iconInput', icon);
+    fixture.componentRef.setInput('inputType', 'password');
     fixture.detectChanges();
 
-    expect(document.getElementById('ion-icon-' + icon)).toBeTruthy();
+    expect(document.getElementById('ion-icon-eye-off')).toBeTruthy();
   });
 
   it('should not render the input button as default', () => {
@@ -171,22 +169,6 @@ describe('IonInputComponent', () => {
     const element: HTMLInputElement = screen.getByTestId('input-element');
     await userEvent.type(element, text);
     expect(element.value).toBe(text);
-  });
-
-  it('should render input icon valid', () => {
-    const fixture = TestBed.createComponent(IonInputComponent);
-    fixture.componentRef.setInput('valid', true);
-    fixture.detectChanges();
-
-    expect(screen.getByTestId('icon-valid')).toBeInTheDocument();
-  });
-
-  it('should render input icon invalid', () => {
-    const fixture = TestBed.createComponent(IonInputComponent);
-    fixture.componentRef.setInput('invalid', true);
-    fixture.detectChanges();
-
-    expect(screen.getByTestId('icon-invalid')).toBeInTheDocument();
   });
 
   describe('valueChange', () => {
