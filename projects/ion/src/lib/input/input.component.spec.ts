@@ -73,14 +73,12 @@ describe('IonInputComponent', () => {
     expect(document.getElementById('ion-icon-' + icon)).toBeTruthy();
   });
 
-  it('should render input icon right', () => {
-    const icon = 'pencil';
+  it('should render input icon right when inputType is password', () => {
     const fixture = TestBed.createComponent(IonInputComponent);
-    fixture.componentRef.setInput('iconDirection', 'right');
-    fixture.componentRef.setInput('iconInput', icon);
+    fixture.componentRef.setInput('inputType', 'password');
     fixture.detectChanges();
 
-    expect(document.getElementById('ion-icon-' + icon)).toBeTruthy();
+    expect(document.getElementById('ion-icon-eye-off')).toBeTruthy();
   });
 
   it('should not render the input button as default', () => {

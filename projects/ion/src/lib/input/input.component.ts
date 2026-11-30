@@ -11,7 +11,7 @@ import { FormsModule, NgModel } from '@angular/forms';
 import { IonButtonComponent } from '../button/button.component';
 import { IonIconComponent } from '../icon/icon.component';
 import { IconDirection, IconType } from '../core/types/icon';
-import { InputSize, InputTheme, InputType } from '../core/types/input';
+import { InputSize, InputType } from '../core/types/input';
 import { IonButtonProps } from '../core/types';
 
 @Component({
@@ -23,7 +23,6 @@ import { IonButtonProps } from '../core/types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.size]': 'size()',
-    '[attr.theme]': 'theme()',
     '[class.pointer-focus]': 'pointerFocus()',
     '(pointerdown)': 'onPointerDown()',
     '(keydown)': 'onKeyDown($event)',
@@ -36,7 +35,6 @@ export class IonInputComponent {
 
   // Variações e Slots Visuais
   size = input<InputSize>('base');
-  theme = input<InputTheme>('primary');
   label = input<string | undefined>(undefined);
   prefix = input<string | undefined>(undefined);
   helperText = input<string | undefined>(undefined);
@@ -55,11 +53,10 @@ export class IonInputComponent {
   // Ícones e Ações
   iconInput = input<IconType>('');
   iconDirection = input<IconDirection | undefined>(undefined);
-  leftIcon = input<string>('');
+  leftIcon = input<string>('')
   clearButton = input<boolean>(false);
   inputButton = input<boolean>(false);
   inputButtonConfig = input<IonButtonProps | undefined>(undefined);
-  iconTrailingAriaLabel = input<string>('Action');
 
   // Two-way binding
   value = model<string>('');
@@ -70,11 +67,9 @@ export class IonInputComponent {
   // Eventos de saída
   valueChange = output<string>();
   clickButton = output<void>();
-  clickIconTrailing = output<void>();
-  
 
   internalButtonSize = computed(() => (this.size() === 'large' ? 'lg' : 'md'));
-
+  
   finalButtonConfig = computed(() => {
     const config = this.inputButtonConfig();
     if (!config) return undefined;
@@ -121,6 +116,7 @@ export class IonInputComponent {
       ? 'text'
       : this.inputType(),
   );
+  
   resolvedLeftIcon = computed(() =>
     this.leftIcon() || (this.iconDirection() === 'left' ? this.iconInput() : ''),
   );
@@ -142,7 +138,7 @@ export class IonInputComponent {
       this.pointerFocus.set(false);
     }
   }
-
+  
   onFocusOut(event: FocusEvent): void {
     const currentTarget = event.currentTarget as HTMLElement | null;
     const relatedTarget = event.relatedTarget as Node | null;
