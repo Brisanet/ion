@@ -21,7 +21,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 0;
+  column-gap: 24px;
 }
 
 .gallery-section {
@@ -32,8 +32,12 @@
 }
 
 .gallery-section + .gallery-section {
-  padding-left: 24px;
-  border-left: 1px solid var(--ion-color-border, #e0e0e0);
+  padding-left: 0;
+}
+
+.gallery-section:first-child {
+  padding-right: 24px;
+  border-right: 1px solid var(--ion-color-border, #e0e0e0);
 }
 
 .gallery-card {
@@ -118,6 +122,11 @@ ion-divider {
   .gallery-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+  }
+
+  .gallery-section:first-child {
+    padding-right: 0;
+    border-right: 0;
   }
 
   .gallery-section + .gallery-section {

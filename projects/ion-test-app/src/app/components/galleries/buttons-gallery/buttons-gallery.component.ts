@@ -167,8 +167,8 @@ export class ButtonsGalleryComponent {
     this.buttonIconSearch.set(value);
   }
 
-  onButtonIconChange(value: string): void {
-    this.buttonIcon.set(value);
+  onButtonIconChange(value: unknown): void {
+    this.buttonIcon.set(typeof value === 'string' ? value : '');
     this.buttonIconSearch.set('');
   }
 
@@ -176,8 +176,10 @@ export class ButtonsGalleryComponent {
     this.iconButtonSearch.set(value);
   }
 
-  onIconButtonChange(value: string): void {
-    this.iconType.set(value);
+  onIconButtonChange(value: unknown): void {
+    this.iconType.set(
+      typeof value === 'string' && value ? (value as IconType) : 'pencil',
+    );
     this.iconButtonSearch.set('');
   }
 
