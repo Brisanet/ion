@@ -14,8 +14,6 @@
 >
 </ion-navbar>
 
-  <app-gallery-carousel />
-
   <div style="padding: 20px; display: flex; flex-direction: column; gap: 20px">
     <h1>Ion Consumer App</h1>
   <div
@@ -30,6 +28,9 @@
     <bn-form [formGroup]="formGroup" [fields]="formFields"></bn-form>
     <ion-button label="Enviar" (click)="submitForm()"></ion-button>
   </div>
+
+  <!-- demonstração de galerias de componentes/tokens do design system -->
+  <app-gallery-switcher/>
 
   <bn-filter
     pageTitle="Filtros de Personagens"

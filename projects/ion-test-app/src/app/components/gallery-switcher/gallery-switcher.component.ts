@@ -10,13 +10,13 @@ import { IonButtonComponent } from 'ion';
 import { GALLERIES, type GalleryEntry } from '../galleries';
 
 @Component({
-  selector: 'app-gallery-carousel',
+  selector: 'app-gallery-switcher',
   imports: [IonButtonComponent, NgComponentOutlet],
-  templateUrl: './gallery-carousel.component.html',
-  styleUrl: './gallery-carousel.component.scss',
+  templateUrl: './gallery-switcher.component.html',
+  styleUrl: './gallery-switcher.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GalleryCarouselComponent {
+export class GallerySwitcherComponent {
   galleries = input<readonly GalleryEntry[]>(GALLERIES);
 
   private readonly selectedGalleryKey = signal<string | null>(null);

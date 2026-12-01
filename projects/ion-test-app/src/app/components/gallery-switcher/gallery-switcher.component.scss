@@ -2,14 +2,14 @@
   display: block;
 }
 
-.gallery-carousel {
+.gallery-switcher {
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 20px;
 }
 
-.gallery-carousel__header {
+.gallery-switcher__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -25,7 +25,7 @@
   }
 }
 
-.gallery-carousel__track {
+.gallery-switcher__track {
   display: flex;
   gap: 12px;
   overflow-x: auto;
@@ -33,14 +33,14 @@
   scroll-behavior: smooth;
 }
 
-.gallery-carousel__content {
+.gallery-switcher__content {
   border: 1px dashed #ccc;
   text-align: center;
   padding: 10px;
 }
 
 @media (max-width: 600px) {
-  .gallery-carousel__header {
+  .gallery-switcher__header {
     align-items: flex-start;
     flex-direction: column;
   }

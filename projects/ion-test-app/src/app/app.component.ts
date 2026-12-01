@@ -90,7 +90,7 @@ import {
 } from 'ion';
 import { FormGroup, Validators } from '@angular/forms';
 import { CardBodyComponent } from './card-body.component';
-import { GalleryCarouselComponent } from './components/gallery-carousel/gallery-carousel.component';
+import { GallerySwitcherComponent } from './components/gallery-switcher/gallery-switcher.component';
 
 type FromYourRepository = {
   id?: number;
@@ -183,8 +183,8 @@ class ModalLongContentComponent {
     BnWizardComponent,
     IonNavbarComponent,
     IonDrawerComponent,
+    GallerySwitcherComponent,
     BnEditDrawerComponent,
-    GalleryCarouselComponent,
     JsonPipe,
   ],
   templateUrl: './app.component.html',

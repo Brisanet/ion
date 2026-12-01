@@ -9,11 +9,9 @@ export type GalleryEntry = {
   component: Type<unknown>;
 };
 
+// All galleries in ion-test-app must be imported here, ordered by key alphabetically
 export const GALLERIES: readonly GalleryEntry[] = [
   { key: 'colors', label: 'Cores', component: ColorGalleryComponent },
   { key: 'icons', label: 'Ícones', component: IconGalleryComponent },
-  { key: 'typography', label: 'Tipografia', component: TypographyGalleryComponent},
-  
+  { key: 'typography', label: 'Tipografia', component: TypographyGalleryComponent }
 ];
-
-// All galleries in ion-test-app must be imported here

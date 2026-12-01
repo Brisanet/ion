@@ -1,5 +1,5 @@
-<section class="gallery-carousel" aria-label="Galerias">
-  <header class="gallery-carousel__header">
+<section class="gallery-switcher" aria-label="Galerias">
+  <header class="gallery-switcher__header">
     <div>
       <h2>Galerias</h2>
       <p>Explore e navegue por nossas coleções disponíveis.</p>
@@ -8,7 +8,7 @@
 
   <div
     #galleryTrack
-    class="gallery-carousel__track"
+    class="gallery-switcher__track"
     role="group"
     aria-label="Seleção de galerias"
   >
@@ -16,7 +16,7 @@
       <ion-button
         [label]="gallery.label"
         [type]="activeGallery()?.key === gallery.key ? 'primary' : 'secondary'"
-        [class.gallery-carousel__card--active]="activeGallery()?.key === gallery.key"
+        [class.gallery-switcher__card--active]="activeGallery()?.key === gallery.key"
         [attr.aria-pressed]="activeGallery()?.key === gallery.key"
         (click)="selectGallery(gallery)"
       >
@@ -24,7 +24,7 @@
     }
   </div>
 
-  <div class="gallery-carousel__content">
+  <div class="gallery-switcher__content">
     <ng-container
       *ngComponentOutlet="activeGallery()?.component ?? null"
     ></ng-container>
