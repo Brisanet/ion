@@ -246,11 +246,11 @@ describe('IonSelectComponent', () => {
       ).toContain('Apple');
     });
 
-    it('should render label, supportingText, and invalid/valid validation classes', () => {
+    it('should render label, supportingText, and status validation classes', () => {
       const fixture = TestBed.createComponent(IonSelectComponent);
       fixture.componentRef.setInput('label', 'Fruit');
       fixture.componentRef.setInput('supportingText', 'Choose one');
-      fixture.componentRef.setInput('invalid', true);
+      fixture.componentRef.setInput('status', 'error');
       fixture.detectChanges();
 
       const trigger = screen.getByTestId('ion-select');
@@ -258,15 +258,14 @@ describe('IonSelectComponent', () => {
       expect(screen.getByText('Choose one').classList).toContain('error-text');
       expect(trigger.classList).toContain('invalid');
 
-      fixture.componentRef.setInput('invalid', false);
-      fixture.componentRef.setInput('valid', true);
+      fixture.componentRef.setInput('status', 'success');
       fixture.detectChanges();
       expect(screen.getByText('Choose one').classList).toContain(
         'success-text'
       );
       expect(trigger.classList).toContain('success');
 
-      fixture.componentRef.setInput('invalid', true);
+      fixture.componentRef.setInput('status', 'error');
       fixture.detectChanges();
       expect(trigger.classList).toContain('invalid');
       expect(trigger.classList).not.toContain('success');
@@ -317,7 +316,7 @@ describe('IonSelectComponent', () => {
       fixture.detectChanges();
 
       expect(screen.getByRole('status').textContent).toContain(
-        '3 opções disponíveis.'
+        '3 options available. No option selected.'
       );
       expect(trigger.getAttribute('aria-activedescendant')).toBe(
         `${fixture.componentInstance.listboxId}-option-0`
