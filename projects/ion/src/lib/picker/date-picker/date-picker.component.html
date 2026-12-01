@@ -4,13 +4,20 @@
   [date]="inputDate()"
   [rangePicker]="rangePicker()"
   [layout]="layout()"
+  [isOpen]="showDatepicker()"
   [size]="size()"
   [icon]="icon()"
   [disabled]="disabled()"
   [valid]="valid()"
   [invalid]="invalid()"
   [placeholder]="placeholder()"
-  (click)="setVisibleCalendar(!showDatepicker())"
+  (pointerdown)="onTriggerPointerDown()"
+  (focusin)="onTriggerFocusIn()"
+  (click)="onTriggerClick()"
+  (keydown.escape)="closeAndReturnFocus($event)"
+  (keydown.arrowdown)="enterCalendarFromKeyboard($event)"
+  (keydown.arrowup)="enterCalendarFromKeyboard($event)"
+  (keydown.enter)="enterCalendarFromKeyboard($event)"
   (clearDate)="clearDate()"
 ></date-picker-input>
 
@@ -21,17 +28,27 @@
   [cdkConnectedOverlayPositions]="overlayPositions()"
   (overlayOutsideClick)="setVisibleCalendar(false)"
 >
-  <div class="container-calendar" data-testid="container-calendar">
+  <div
+    class="container-calendar"
+    data-testid="container-calendar"
+    cdkTrapFocus
+    (keydown)="onCalendarKeydown()"
+    (keydown.escape)="closeAndReturnFocus($event)"
+    (pointerdown)="onCalendarPointerDown()"
+  >
     <div class="container-body" [class.container-range-body]="rangePicker()">
       <div class="header">
         <ion-control-picker
+          #controlPicker
           [month]="calendarMonth()"
           [year]="calendarYear()"
-          (controlPickerEvent)="events($event)"       
+          (controlPickerEvent)="events($event)"
+          (focusCalendar)="focusCalendarGrid()"    
         ></ion-control-picker>
       </div>
       <div class="content">
         <date-picker-calendar
+          #calendarGrid
           [calendarControlAction]="calendarControlAction()"
           [goToMonthInCalendar]="goToMonth()"
           [goToYearInCalendar]="goToYear()"
@@ -41,6 +58,7 @@
           [disabledDate]="disabledDate()"
           (updateLabelCalendar)="updateLabelCalendar($event)"
           (events)="dateSelected($event)"
+          (focusControl)="focusControlPicker()"
         ></date-picker-calendar>
       </div>
     </div>

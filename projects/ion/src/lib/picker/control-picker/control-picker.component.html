@@ -1,9 +1,10 @@
-<div class="container-controls">
+<div class="container-controls" (keydown)="onHeaderKeydown($event)">
   <div class="container-buttons">
     <ion-button
       data-testid="btn-previous-year"
       type="ghost"
       iconType="left3"
+      aria-label="Ano anterior"
       [circularButton]="true"
       ionTooltip
       ionTooltipTitle="Ano anterior"
@@ -15,6 +16,7 @@
       iconType="left2"
       [circularButton]="true"
       type="ghost"
+      aria-label="Mês anterior"
       ionTooltip
       ionTooltipTitle="Mês anterior"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -23,21 +25,35 @@
   </div>
   <div class="container-labels">
     <label
+      #monthLabel
       data-testid="label-month"
+      role="button"
+      tabindex="0"
+      [attr.aria-controls]="showContainerToChooseMonth() ? 'month-options' : null"
+      [attr.aria-expanded]="showContainerToChooseMonth()"
       ionTooltip
       ionTooltipTitle="Alterar mês"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
       (click)="setVisibleContainerToChooseMonth(true)"
+      (keydown.enter)="setVisibleContainerToChooseMonth(true)"
+      (keydown.space)="$event.preventDefault(); setVisibleContainerToChooseMonth(true)"
     >
       {{ month() || '' }}
     </label>
     -
     <label
+      #yearLabel
       data-testid="label-year"
+      role="button"
+      tabindex="0"
+      [attr.aria-controls]="showContainerToChooseYear() ? 'year-options' : null"
+      [attr.aria-expanded]="showContainerToChooseYear()"
       ionTooltip
       ionTooltipTitle="Alterar ano"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
       (click)="setVisibleContainerToChooseYear(true)"
+      (keydown.enter)="setVisibleContainerToChooseYear(true)"
+      (keydown.space)="$event.preventDefault(); setVisibleContainerToChooseYear(true)"
     >
       {{ year() || '' }}
     </label>
@@ -48,6 +64,7 @@
       iconType="right2"
       [circularButton]="true"
       type="ghost"
+      aria-label="Próximo mês"
       ionTooltip
       ionTooltipTitle="Próximo mês"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -58,6 +75,7 @@
       type="ghost"
       iconType="right3"
       [circularButton]="true"
+      aria-label="Próximo ano"
       ionTooltip
       ionTooltipTitle="Próximo ano"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -67,12 +85,21 @@
 </div>
 
 @if (showContainerToChooseMonth()) {
-  <div class="container-choose-month">
+  <div
+    id="month-options"
+    class="container-choose-month"
+    role="group"
+    aria-label="Selecione um mês"
+    (keydown.escape)="handleSelectorEscape($event, 'month')"
+  >
     @for (month of months; track month; let i = $index) {
       <ion-button
+        #monthOption
         [label]="month"
         type="dashed"
+        [attr.aria-label]="month"
         (ionOnClick)="handleChangeMonth(i)"
+        (keydown)="onMonthOptionKeydown($event, i)"
         [attr.data-testid]="'btn-month-' + i"
       ></ion-button>
     }
@@ -80,12 +107,19 @@
 }
 
 @if (showContainerToChooseYear()) {
-  <div class="container-choose-year">
+  <div
+    id="year-options"
+    class="container-choose-year"
+    role="group"
+    aria-label="Selecione um ano"
+    (keydown.escape)="handleSelectorEscape($event, 'year')"
+  >
     <div class="header">
       <ion-button
         data-testid="btn-show-previous-years"
         type="ghost"
         iconType="left3"
+        aria-label="Intervalo de anos anterior"
         [circularButton]="true"
         ionTooltip
         ionTooltipTitle="Anos anteriores"
@@ -99,6 +133,7 @@
         data-testid="btn-show-next-years"
         type="ghost"
         iconType="right3"
+        aria-label="Próximo intervalo de anos"
         [circularButton]="true"
         ionTooltip
         ionTooltipTitle="Próximos anos"
@@ -110,9 +145,12 @@
     <div class="content">
       @for (year of rangeYear(); track year) {
         <ion-button
+          #yearOption
           [label]="year.toString()"
           type="dashed"
+          [attr.aria-label]="year.toString()"
           (ionOnClick)="handleChangeYear(year)"
+          (keydown)="onYearOptionKeydown($event, $index)"
           [attr.data-testid]="'btn-year-' + year"
         ></ion-button>
       }

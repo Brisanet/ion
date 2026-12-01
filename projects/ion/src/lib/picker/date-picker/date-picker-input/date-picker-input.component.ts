@@ -3,6 +3,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
   output,
   signal,
@@ -18,6 +20,7 @@ export interface IonDatePickerInputComponentProps {
   layout?: DatePickerLayout;
   rangePicker?: boolean;
   size?: DatePickerSize;
+  isOpen?: boolean;
   icon?: boolean;
   placeholder?: string | [string, string];
   disabled?: boolean;
@@ -44,14 +47,17 @@ export class IonDatePickerInputComponent {
   layout = input<DatePickerLayout>('default');
   rangePicker = input<boolean>(false);
   size = input<DatePickerSize>('base');
+  isOpen = input<boolean>(false);
   icon = input<boolean>(true);
   placeholder = input<string | [string, string]>('Selecione a data');
   clearDate = output<void>();
   disabled = input<boolean>(false);
   invalid = input<boolean | [boolean, boolean]>(false);
   valid = input<boolean | [boolean, boolean]>(false);
-  pointerFocus = signal<boolean>(false);
 
+  pointerFocus = signal<boolean>(false);
+  activeSplitInput = signal<'start' | 'end'>('start');
+  
   dateParts = computed(() => {
     const date = this.date();
     return Array.isArray(date) ? date : date ? [date] : [];
@@ -82,9 +88,7 @@ export class IonDatePickerInputComponent {
   });
 
   singleInvalid = computed(() => this.rangeStartInvalid() || this.rangeEndInvalid());
-  singleValid = computed(
-    () => !this.singleInvalid() && (this.rangeStartValid() || this.rangeEndValid())
-  );
+  singleValid = computed(() => !this.singleInvalid() && (this.rangeStartValid() || this.rangeEndValid()));
 
   rangeStartInvalid = computed(() => {
     const val = this.invalid();
@@ -125,14 +129,35 @@ export class IonDatePickerInputComponent {
       this.pointerFocus.set(false);
     }
   }
+  
   clearButtonConfig = computed<IonButtonProps>(() => ({
     iconType: 'close-solid',
     type: 'ghost',
     size: this.size() === 'large' ? 'lg' : 'md',
   }));
 
-  clearDateValue(): void {
-    if(this.disabled()) return;
-    this.clearDate.emit();
+  private readonly elementRef = inject(ElementRef);
+
+clearDateValue(): void {
+  const wasFocusedInsideButton = Boolean(
+    document.activeElement?.closest('button'),
+  );
+
+  this.clearDate.emit();
+
+  if (wasFocusedInsideButton) {
+    requestAnimationFrame(() => {
+      const inputs = Array.from(
+        this.elementRef.nativeElement.querySelectorAll('input:not(:disabled)'),
+      ) as HTMLElement[];
+
+      const targetInput =
+        this.activeLayout() === 'split' && this.activeSplitInput() === 'end'
+          ? (inputs[1] ?? inputs[0])
+          : inputs[0];
+
+      targetInput?.focus();
+    });
   }
+}
 }

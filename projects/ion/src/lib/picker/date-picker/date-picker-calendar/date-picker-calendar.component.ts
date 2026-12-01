@@ -1,12 +1,17 @@
 
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  ElementRef,
   OnInit,
+  computed,
   effect,
+  inject,
   input,
   output,
   signal,
+  viewChildren,
 } from '@angular/core';
 import {
   FINAL_RANGE,
@@ -49,10 +54,12 @@ export class IonDatePickerCalendarComponent implements OnInit {
 
   events = output<Day[]>();
   updateLabelCalendar = output<UpdateLabelCalendar>();
+  focusControl = output<void>();
 
   days = signal<Day[]>([]);
   calendar = signal<Calendar | null>(null);
   selectedDaysState = signal<Day[]>([]);
+  focusedIndex = signal<number | null>(null);
   finalRange = true;
   
   private calendarAction(action: CalendarControlActions): void {
@@ -71,7 +78,6 @@ export class IonDatePickerCalendarComponent implements OnInit {
         break;
     }
   }
-
   constructor() {
     effect(() => {
       this.selectedDaysState.set([...this.selectedDaysInput()]);
@@ -110,6 +116,190 @@ export class IonDatePickerCalendarComponent implements OnInit {
     }
 
     this.setCalendarInitialState(initialSelected);
+    this.renderDays();
+  }
+
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly dayButtons =
+    viewChildren<ElementRef<HTMLButtonElement>>('dayBtn');
+
+  activeDayIndex = computed(() => {
+    const list = this.days();
+    const currentFocus = this.focusedIndex();
+
+    if (
+      currentFocus !== null &&
+      list[currentFocus]?.isDayCurrentMonth &&
+      !list[currentFocus]?.disabled
+    ) {
+      return currentFocus;
+    }
+
+    const selectedIdx = list.findIndex(
+      (d) => d.isDayCurrentMonth && !d.disabled && this.isSelectedDate(d),
+    );
+    if (selectedIdx !== -1) return selectedIdx;
+
+    const todayIdx = list.findIndex(
+      (d) => d.isDayCurrentMonth && !d.disabled && d.isToday,
+    );
+    if (todayIdx !== -1) return todayIdx;
+
+    return list.findIndex((d) => d.isDayCurrentMonth && !d.disabled);
+  });
+
+  focusActiveDay(): void {
+    const idx = this.activeDayIndex();
+    this.focusButtonAt(idx);
+  }
+
+  onDayKeydown(event: KeyboardEvent, index: number): void {
+    if (event.key === 'Tab' && event.shiftKey) {
+      event.preventDefault();
+      this.focusControl.emit();
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      const dayAbove = this.days()[index - 7];
+
+      if (!dayAbove || !dayAbove.isDayCurrentMonth) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.focusControl.emit();
+        return;
+      }
+    }
+
+    const keyMap: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowLeft: -1,
+      ArrowDown: 7,
+      ArrowUp: -7,
+    };
+
+    if (event.key in keyMap) {
+      event.preventDefault();
+      this.moveFocusByDays(index, keyMap[event.key]);
+      return;
+    }
+
+    if (event.key === 'PageUp' || event.key === 'PageDown') {
+      event.preventDefault();
+      const currentDayNumber = Number(this.days()[index]?.date) || 1;
+      const isPrev = event.key === 'PageUp';
+      const currentCalendar = this.calendar();
+      const previousMonth = currentCalendar?.month.number;
+      const previousYear = currentCalendar?.year;
+
+      if (event.shiftKey) {
+        isPrev ? this.navigateYear(-1) : this.navigateYear(1);
+      } else {
+        isPrev ? this.navigateMonth(-1) : this.navigateMonth(1);
+      }
+
+      this.cdr.detectChanges();
+      if (!this.focusSameDayInNewMonth(currentDayNumber, isPrev ? -1 : 1)) {
+        if (
+          currentCalendar &&
+          previousMonth !== undefined &&
+          previousYear !== undefined
+        ) {
+          currentCalendar.goToDate(previousMonth, previousYear);
+          this.renderDays();
+          this.focusButtonAt(index);
+        }
+      }
+    }
+  }
+
+  private moveFocusByDays(currentIndex: number, delta: number): void {
+    const list = this.days();
+    const currentDay = list[currentIndex];
+    if (!currentDay) {
+      return;
+    }
+
+    for (let step = 1; step <= list.length; step++) {
+      const targetDate = new Date(currentDay.Date);
+      targetDate.setDate(targetDate.getDate() + delta * step);
+      if (this.disabledDate()?.(targetDate)) {
+        continue;
+      }
+
+      const targetDay = new Day(targetDate, this.lang());
+      const calendar = this.calendar();
+      if (
+        calendar &&
+        (targetDay.monthNumber !== calendar.month.number ||
+          targetDay.year !== calendar.year)
+      ) {
+        calendar.goToDate(targetDay.monthNumber, targetDay.year);
+        this.renderDays();
+      }
+
+      const targetIndex = this.days().findIndex(
+        (day) => !day.disabled && isSameDay(day, targetDay),
+      );
+      if (targetIndex !== -1) {
+        this.focusButtonAt(targetIndex);
+      }
+      return;
+    }
+  }
+
+  private focusSameDayInNewMonth(
+    desiredDay: number,
+    direction: -1 | 1,
+  ): boolean {
+    const monthIndices = this.getCurrentMonthIndices();
+    const desiredIndex = Math.min(desiredDay - 1, monthIndices.length - 1);
+    const availableIndices = monthIndices.filter(
+      (index) => !this.days()[index].disabled,
+    );
+    availableIndices.sort(
+      (a, b) =>
+        Math.abs(a - monthIndices[desiredIndex]) -
+          Math.abs(b - monthIndices[desiredIndex]) ||
+        direction * (b - a),
+    );
+    const targetIndex = availableIndices[0];
+    if (targetIndex === undefined) {
+      return false;
+    }
+
+    this.focusButtonAt(targetIndex);
+    return true;
+  }
+
+  private getCurrentMonthIndices(): number[] {
+    return this.days()
+      .map((d, idx) => (d.isDayCurrentMonth ? idx : -1))
+      .filter((idx) => idx !== -1);
+  }
+
+  private focusButtonAt(index: number): void {
+    if (index < 0) return;
+    this.focusedIndex.set(index);
+    this.cdr.detectChanges();
+    this.dayButtons()[index]?.nativeElement.focus();
+  }
+
+  private navigateMonth(direction: -1 | 1): void {
+    if (direction === -1) {
+      this.previousMonth();
+    } else {
+      this.nextMonth();
+    }
+    this.renderDays();
+  }
+
+  private navigateYear(direction: -1 | 1): void {
+    if (direction === -1) {
+      this.previousYear();
+    } else {
+      this.nextYear();
+    }
     this.renderDays();
   }
 

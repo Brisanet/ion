@@ -1,5 +1,5 @@
 <div class="container-date-picker-calendar">
-  <div class="week-days" id="week-days">
+  <div class="week-days" id="week-days" aria-hidden="true">
     @for (
       weekDay of calendar()?.getWeekDaysElementStrings() ?? [];
       track weekDay
@@ -19,6 +19,7 @@
         [class.disabled]="day.disabled"
       >
         <button
+          #dayBtn
           [attr.data-testid]="day.getAriaLabel()"
           class="month-day"
           [class.current]="day.isDayCurrentMonth"
@@ -26,8 +27,12 @@
           [class.selected]="isSelectedDate(day)"
           [class.final-range-selected]="isSelectedDate(day, finalRange)"
           [attr.aria-label]="day.getAriaLabel()"
+          [disabled]="day.disabled"
+          [attr.tabindex]="i === activeDayIndex() ? 0 : -1"
           type="button"
           (click)="handleClick(i)"
+          (focus)="focusedIndex.set(i)"
+          (keydown)="onDayKeydown($event, i)"
         >
           {{ day.date }}
         </button>

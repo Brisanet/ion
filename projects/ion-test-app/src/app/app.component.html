@@ -25,35 +25,10 @@
   </section>
   <app-text-input-gallery></app-text-input-gallery>
   <app-text-input-range-gallery></app-text-input-range-gallery>
-  <div
-    style="
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      border: 1px solid #ccc;
-      padding: 10px;
-    "
-  >
-    <bn-form [formGroup]="formGroup" [fields]="formFields"></bn-form>
-    <ion-button label="Enviar" (click)="submitForm()"></ion-button>
-  </div>
-
-  <bn-filter
-    pageTitle="Filtros de Personagens"
-    [fields]="filterFields()"
-    (applied)="handleFilterApplied($event)"
-  ></bn-filter>
-
-  <bn-about
-    [headerButton]="headerButton"
-    [pageTitle]="pageTitle"
-    [fields]="aboutFields"
-    (applied)="handleFilterApplied($event)"
-  ></bn-about>
-
-  <div style="margin-top: 20px">
-    <ion-button label="Abrir Wizard" (ionOnClick)="openWizard()"></ion-button>
-  </div>
+  <app-bn-form-gallery
+    [selectOptions]="selectOptions"
+    [selectOptionsCar]="selectOptionsCar"
+  ></app-bn-form-gallery>
 
   <section>
     <h2>Testes rápidos</h2>
@@ -62,16 +37,6 @@
       <div style="padding: 16px">
         <h3 style="margin-top: 0">Custom Content</h3>
         <p>{{ popoverBodyContent }}</p>
-      </div>
-    </ng-template>
-
-    <ng-template #tablePopoverTemplate let-row>
-      <div style="padding: 16px">
-        <h3 style="margin-top: 0">Confirmar Ação</h3>
-        <p>
-          Deseja realmente excluir o item: <strong>{{ row.name }}</strong
-          >?
-        </p>
       </div>
     </ng-template>
 
@@ -266,7 +231,6 @@
       ></ion-checkbox>
     </div>
   </section>
-
 
   <section>
     <h2>Info Badge Variants</h2>
@@ -771,7 +735,6 @@
     </div>
   </section>
 
-
   <section>
     <h2>Triple Toggle</h2>
     <div style="display: flex; flex-direction: column; gap: 20px">
@@ -1071,12 +1034,7 @@
           </div>
         </section>
 
-        <section>
-          <h2>Table Normal</h2>
-          <div style="display: flex; flex-direction: column; gap: 20px">
-            <ion-table [config]="tableConfig"></ion-table>
-          </div>
-        </section>
+        <app-table-gallery></app-table-gallery>
 
         <section>
           <h2>Popconfirm</h2>
@@ -1455,23 +1413,7 @@
     </div>
   </section>
 
-  <section>
-    <h2>Smart Table</h2>
-    <div style="display: flex; flex-direction: column; gap: 20px">
-      <ion-smart-table
-        [config]="smartTableConfig"
-        (events)="smartTableEvents($event)"
-      ></ion-smart-table>
-    </div>
-
-    <ng-template #quantityTemplate let-row>
-      <ion-input-counter
-        [count]="row.quantity"
-        inputSize="sm"
-        (changedValue)="row.quantity = $event.newValue"
-      ></ion-input-counter>
-    </ng-template>
-  </section>
+  <app-smart-table-gallery></app-smart-table-gallery>
 
   <section>
     <h2>Radio Group</h2>
@@ -1912,63 +1854,3 @@
     </ion-card>
   </div>
 </section>
-
-<section>
-  <h2>Ion Drawer</h2>
-  <div style="display: flex; gap: 16px; flex-wrap: wrap">
-    <ion-button
-      label="Abrir Direita"
-      (click)="openDrawer('right')"
-    ></ion-button>
-    <ion-button
-      label="Abrir Esquerda"
-      (click)="openDrawer('left')"
-    ></ion-button>
-    <ion-button label="Abrir Cima" (click)="openDrawer('top')"></ion-button>
-    <ion-button
-      label="Abrir 75% Baixo"
-      (click)="openDrawer('bottom', 75)"
-    ></ion-button>
-    <ion-button
-      label="Abrir 50% (Direita)"
-      (click)="openDrawer('right', 50)"
-    ></ion-button>
-  </div>
-</section>
-
-<section>
-  <h2>Easy Edit Drawer</h2>
-  <div style="display: flex; gap: 16px; flex-wrap: wrap">
-    <ion-button label="Editar Usuário" (click)="openEditDrawer()"></ion-button>
-  </div>
-  <div style="margin-top: 10px">
-    <strong>JSON atual:</strong>
-    <pre>{{ editData() | json }}</pre>
-  </div>
-</section>
-
-<bn-edit-drawer
-  [isOpen]="isEditDrawerOpen()"
-  [loading]="simulatingLoading()"
-  [fields]="editFormFields"
-  [data]="editData()"
-  title="Editar Perfil"
-  iconTitle="pencil"
-  (ionOnSave)="saveEdit($event)"
-  (ionOnClose)="isEditDrawerOpen.set(false)"
-></bn-edit-drawer>
-
-<ion-drawer
-  [isOpen]="isDrawerOpen()"
-  [direction]="drawerDirection()"
-  [size]="drawerSize()"
-  title="Título do Drawer"
-  iconTitle="box"
-  (ionOnClose)="closeDrawer()"
-  [submitButton]="submitButton()"
-  [cancelButton]="{ label: 'Cancelar' }"
-  [secondaryButton]="secondaryButton()"
-  (ionOnSubmit)="submitDrawer()"
->
-  <bn-form [formGroup]="editFormGroup" [fields]="editFormFields"></bn-form>
-</ion-drawer>

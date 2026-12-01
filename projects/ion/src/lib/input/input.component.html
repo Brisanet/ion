@@ -50,39 +50,31 @@
 
     @if (inputType() === 'password') {
       <ion-button
+        type="ghost"
         data-testid="password-toggle"
         class="input-icon-btn"
         [aria-label]="'Mostrar senha'"
         [aria-pressed]="passwordVisible()"
         [disabled]="disabled()"
-        (click)="togglePasswordVisibility()"
-        type="ghost"
         [iconType]="passwordVisible() ? 'eye' : 'eye-off'"
         [rightSideIcon]="true"
         [size]="internalButtonSize()"
+        (ionOnClick)="togglePasswordVisibility()"
       ></ion-button>
-    } @else if (isClearButtonVisible()) {
+    }
+
+    @if (isClearButtonVisible()) {
       <ion-button
+        type="ghost"
         data-testid="clear-button"
         class="input-icon-btn"
-        type="ghost"
+        [disabled]="disabled()"
         [size]="internalButtonSize()"
         iconType="close-rounded"
-        [disabled]="disabled()"
-        (click)="clearInput(inputModel)"
+        (ionOnClick)="clearInput(inputModel)"
         [aria-label]="'Limpar campo'"
-      ></ion-button>
-    } @else if (resolvedRightIcon()) {
-      <ion-button
-        data-testid="icon-right-button"
-        class="input-icon-btn"
-        type="ghost"
-        [size]="internalButtonSize()"
-        [iconType]="resolvedRightIcon()"
-        [disabled]="disabled()"
-        [aria-label]="iconTrailingAriaLabel()"
-        (click)="onClickTrailingIcon()"
-      ></ion-button>
+      >
+      </ion-button>
     }
     
     @if (inputButton() && finalButtonConfig()) {
@@ -102,7 +94,7 @@
     }
   </div>
   
-  @if (inputType() === 'password') {
+   @if (inputType() === 'password') {
     <span class="sr-only" aria-live="polite" aria-atomic="true">
       {{ passwordAnnouncement() }}
     </span>
