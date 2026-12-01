@@ -10,10 +10,12 @@ import {
   signal,
 } from '@angular/core';
 import { IonInputComponent } from '../../../input/input.component';
-import { DatePickerLayout, IonButtonProps } from '../../../core/types';
 import {
+  DatePickerLayout,
+  DatePickerPlaceholder,
   DatePickerSize,
-} from '../../../core/types/datepicker';
+  IonButtonProps,
+} from '../../../core/types';
 
 export interface IonDatePickerInputComponentProps {
   date?: string | string[];
@@ -22,7 +24,7 @@ export interface IonDatePickerInputComponentProps {
   size?: DatePickerSize;
   isOpen?: boolean;
   icon?: boolean;
-  placeholder?: string | [string, string];
+  placeholder?: DatePickerPlaceholder;
   disabled?: boolean;
   valid?: boolean | [boolean, boolean];
   invalid?: boolean | [boolean, boolean];
@@ -49,7 +51,7 @@ export class IonDatePickerInputComponent {
   size = input<DatePickerSize>('base');
   isOpen = input<boolean>(false);
   icon = input<boolean>(true);
-  placeholder = input<string | [string, string]>('Selecione a data');
+  placeholder = input<DatePickerPlaceholder>('Selecione a data');
   clearDate = output<void>();
   disabled = input<boolean>(false);
   invalid = input<boolean | [boolean, boolean]>(false);

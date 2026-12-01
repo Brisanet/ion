@@ -72,7 +72,9 @@ export class IonDatepickerComponent {
     CalendarDirection.bottomLeft,
   );
   disabledDate = input<IonDatePickerComponentProps['disabledDate']>();
-  placeholder = input<string>('Selecione a data');
+  placeholder = input<
+    NonNullable<IonDatePickerComponentProps['placeholder']>
+  >('Selecione a data');
   value = input<string[]>([]);
   event = output<string[]>();
 
@@ -95,6 +97,10 @@ export class IonDatepickerComponent {
   private isPointerInteraction = false;
   private readonly controlPicker = viewChild<IonControlPickerComponent>('controlPicker');
   private readonly calendarGrid = viewChild<IonDatePickerCalendarComponent>('calendarGrid');
+
+  rangePickerEnabled = computed(
+    () => this.rangePicker() && this.layout() !== 'joined',
+  );
 
   overlayPositions = computed<ConnectedPosition[]>(() => {
     const direction = String(
@@ -165,7 +171,7 @@ export class IonDatepickerComponent {
     }
 
     const format = this.formatInDateInput() || DEFAULT_INPUT_FORMAT;
-    if (this.rangePicker() && selected[FINAL_RANGE]) {
+    if (this.rangePickerEnabled() && selected[FINAL_RANGE]) {
       return [
         selected[INITIAL_RANGE].format(format),
         selected[FINAL_RANGE].format(format)
@@ -182,7 +188,8 @@ export class IonDatepickerComponent {
       () => {
         const value = this.value();
         if (value && value.length > 0) {
-          const days = value.map((v) => new Day(parseDate(v)));
+          const dates = this.rangePickerEnabled() ? value : value.slice(0, 1);
+          const days = dates.map((v) => new Day(parseDate(v)));
           this.selectedDay.set(days);
         } else {
           this.selectedDay.set([]);
@@ -313,7 +320,7 @@ export class IonDatepickerComponent {
   }
 
   onSelectPredefinedRange(predefinedRange: PreDefinedRangeConfig): void {
-    if (!this.rangePicker()) {
+    if (!this.rangePickerEnabled()) {
       return;
     }
     const { duration, isFuture } = predefinedRange;
@@ -329,9 +336,10 @@ export class IonDatepickerComponent {
   }
 
   dateSelected(data: Day[]): void {
-    arrangeDates(data);
-    this.selectedDay.set(data);
-    const formatted = this.getFinalFormatDate(data);
+    const selected = this.rangePickerEnabled() ? [...data] : data.slice(0, 1);
+    arrangeDates(selected);
+    this.selectedDay.set(selected);
+    const formatted = this.getFinalFormatDate(selected);
     this.event.emit(formatted);
     this.currentDate.set(formatted);
     this.setVisibleCalendar(false);
@@ -346,7 +354,7 @@ export class IonDatepickerComponent {
     if (!data.length) {
       return [];
     }
-    return this.rangePicker()
+    return this.rangePickerEnabled()
       ? [
           data[INITIAL_RANGE].format(this.format()),
           data[FINAL_RANGE].format(this.format()),
