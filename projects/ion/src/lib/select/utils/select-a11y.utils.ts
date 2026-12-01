@@ -26,11 +26,11 @@ export function getAccessibilityAnnouncement(
 ): string {
   const count = options.length;
   const optionsMessage = count
-    ? `${count} ${count === 1 ? 'opção disponível' : 'opções disponíveis'}.`
-    : 'Nenhuma opção disponível.';
+    ? `${count} ${count === 1 ? 'option unavailable' : 'options unavailable'}.`
+    : 'No options available.';
   const selectionMessage = selectedLabel
-    ? `${multiple ? 'Selecionados' : 'Selecionado'}: ${selectedLabel}.`
-    : 'Nenhuma opção selecionada.';
+    ? `${multiple ? 'Selected' : 'Selected'}: ${selectedLabel}.`
+    : 'No option selected.';
 
   return isOpen
     ? `${optionsMessage} ${selectionMessage}`

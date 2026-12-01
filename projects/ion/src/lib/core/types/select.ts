@@ -3,6 +3,8 @@ import { DropdownItem } from './dropdown';
 
 type Mode = 'default' | 'multiple';
 
+export type IonSelectStatus = 'default' | 'error' | 'success';
+
 export type IonSelectSize = 'base' | 'large';
 
 export interface IonSelectProps {

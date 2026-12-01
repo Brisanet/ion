@@ -18,7 +18,7 @@ import {
 import { IonIconComponent } from '../icon/icon.component';
 import { IonDropdownComponent } from '../dropdown/dropdown.component';
 import { DropdownItem, DropdownParams } from '../core/types/dropdown';
-import { IonSelectSize } from '../core/types/select';
+import { IonSelectSize, IonSelectStatus } from '../core/types/select';
 import { IonChipComponent } from '../chip/chip.component';
 import {
   getAccessibilityAnnouncement,
@@ -73,7 +73,7 @@ export class IonSelectComponent {
   required = input<boolean>(false);
   disabled = input<boolean>(false);
   invalid = input<boolean>(false);
-  valid = input<boolean>(false);
+  status = input<IonSelectStatus>('default');
   enableSearch = input<boolean>(false);
   searchOptions = input<DropdownParams['searchOptions']>();
   propLabel = input<string>('label');
@@ -96,8 +96,8 @@ export class IonSelectComponent {
 
   selectTrigger = viewChild<ElementRef<HTMLElement>>('selectTrigger');
   measurementContainer = viewChild<ElementRef<HTMLElement>>('measurementContainer');
-  isError = computed(() => Boolean(this.invalid()));
-  isSuccess = computed(() => !this.isError() && Boolean(this.valid()));
+  isError = computed(() => Boolean(this.invalid()) || this.status() === 'error');
+  isSuccess = computed(() => !this.isError() && this.status() === 'success');
   hasNoOptions = computed(() => !this.loading() && this.dropdownOptions().length === 0);
 
   activeDescendantId = computed(() => {
