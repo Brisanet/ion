@@ -10,7 +10,6 @@ export interface IonInputProps {
   size?: InputSize;
   label?: string;
   prefix?: string;
-  helperText?: string;
   placeholder?: string;
   button?: string;
   iconInput?: IconType;
