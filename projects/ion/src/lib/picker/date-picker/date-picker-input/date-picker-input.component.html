@@ -6,11 +6,14 @@
       [class.size-large]="size() === 'large'"
       [class.invalid]="singleInvalid()"
       [class.valid]="singleValid()"
+      [class.calendar-open]="isOpen()"
       data-testid="date-picker-input-joined"
     >
       <ion-input
         [size]="size()"
         [value]="startDate()"
+        [invalid]="singleInvalid()"
+        [valid]="singleValid()"
         [attr.aria-invalid]="singleInvalid() || null"
         [placeholder]="startPlaceholder()"
         [iconInput]="icon() ? 'calendar' : ''"
@@ -34,8 +37,10 @@
       <ion-input
         [size]="size()"
         [value]="startDate()"
-        [class.invalid]="rangeStartInvalid()"
-        [class.valid]="rangeStartValid()"
+        [invalid]="rangeStartInvalid()"
+        [valid]="rangeStartValid()"
+        [class.calendar-open]="isOpen() && activeSplitInput() === 'start'"
+        (focusin)="activeSplitInput.set('start')"
         [attr.aria-invalid]="rangeStartInvalid() || null"
         [placeholder]="startPlaceholder()"
         [iconInput]="icon() ? 'calendar' : ''"
@@ -49,8 +54,10 @@
       <ion-input
         [size]="size()"
         [value]="endDate()"
-        [class.invalid]="rangeEndInvalid()"
-        [class.valid]="rangeEndValid()"
+        [invalid]="rangeEndInvalid()"
+        [valid]="rangeEndValid()"
+        [class.calendar-open]="isOpen() && activeSplitInput() === 'end'"
+        (focusin)="activeSplitInput.set('end')"
         [attr.aria-invalid]="rangeEndInvalid() || null"
         [placeholder]="endPlaceholder()"
         [iconInput]="icon() ? 'calendar' : ''"
@@ -68,6 +75,7 @@
     <div
       class="container-input"
       [class.range]="rangePicker()"
+      [class.calendar-open]="isOpen()"
       data-testid="container-input"
     >
       <ion-input
@@ -79,8 +87,8 @@
         iconDirection="right"
         [inputButton]="hasDate()"
         [inputButtonConfig]="clearButtonConfig()"
-        [class.invalid]="singleInvalid()"
-        [class.valid]="singleValid()"
+        [invalid]="singleInvalid()"
+        [valid]="singleValid()"
         [attr.aria-invalid]="singleInvalid() || null"
         [readonly]="true"
         [disabled]="disabled()"
