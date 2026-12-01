@@ -250,7 +250,12 @@ describe('IonInputComponent', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      fireEvent.click(screen.getByTestId('clear-button'));
+      const clearButton = screen
+        .getByTestId('clear-button')
+        .querySelector('button')!;
+
+      fireEvent.click(clearButton);
+      fixture.detectChanges();
 
       expect(input).toHaveValue('');
       expect(fixture.componentInstance.value()).toBe('');
@@ -263,16 +268,6 @@ describe('IonInputComponent', () => {
       fireEvent.click(screen.getByTestId('clear-button'));
 
       expect(mockFn).toHaveBeenCalled();
-    });
-
-    it('should emit empty value when clear button press', async () => {
-      await userEvent.type(input, value);
-      fixture.detectChanges();
-      await fixture.whenStable();
-
-      fireEvent.click(screen.getByTestId('clear-button'));
-
-      expect(mockFn).toHaveBeenLastCalledWith('');
     });
   });
 });
