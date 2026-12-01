@@ -20,10 +20,26 @@ import { IonDropdownComponent } from '../dropdown/dropdown.component';
 import { DropdownItem, DropdownParams } from '../core/types/dropdown';
 import { IonSelectSize } from '../core/types/select';
 import { IonChipComponent } from '../chip/chip.component';
-import { calculateVisibleChipCount } from './calculate-visible-chip-count';
+import {
+  getAccessibilityAnnouncement,
+  getActiveDescendantId,
+  syncChipAccessibility,
+  syncDropdownAccessibility,
+} from './utils/select-a11y.utils';
+import {
+  handleChipClick as handleChipClickUtil,
+  handleChipKeydown as handleChipKeydownUtil,
+  handleOverlayFocusIn as handleOverlayFocusInUtil,
+  handleOverlayKeydown as handleOverlayKeydownUtil,
+  handleTriggerKeydown as handleTriggerKeydownUtil,
+} from './utils/select-keyboard.utils';
+import type { SelectKeyboardContext } from './utils/select-keyboard.utils';
+import {
+  setupResizeObserver,
+  syncDropdownWidth,
+  updateVisibleCount,
+} from './utils/select-layout.utils';
 
-const CHIP_GAP = 8;
-const CHIP_REMOVE_KEYS = new Set(['Backspace', 'Delete', 'Enter', ' ', 'Spacebar']);
 const getProp = (target: unknown, key: string): unknown =>
   target !== null && typeof target === 'object'
     ? (target as Record<string, unknown>)[key]
@@ -31,7 +47,6 @@ const getProp = (target: unknown, key: string): unknown =>
 
 @Component({
   selector: 'ion-select',
-  standalone: true,
   imports: [IonIconComponent, IonDropdownComponent, IonChipComponent],
   templateUrl: './select.component.html',
   styleUrls: ['./select.component.scss'],
@@ -86,30 +101,22 @@ export class IonSelectComponent {
   hasNoOptions = computed(() => !this.loading() && this.dropdownOptions().length === 0);
 
   activeDescendantId = computed(() => {
-    const index = this.activeOptionIndex();
-    const option = index === null ? undefined : this.dropdownOptions()[index];
-    return this.showDropdown() &&
-      !this.loading() &&
-      index !== null &&
-      option &&
-      !option.disabled
-      ? `${this.listboxId}-option-${index}`
-      : null;
+    return getActiveDescendantId(
+      this.showDropdown(),
+      this.loading(),
+      this.activeOptionIndex(),
+      this.dropdownOptions(),
+      this.listboxId
+    );
   });
 
   accessibilityAnnouncement = computed(() => {
-    const count = this.dropdownOptions().length;
-    const selectedLabel = this.getSelectedLabel();
-    const optionsMessage = count
-      ? `${count} ${count === 1 ? 'opção disponível' : 'opções disponíveis'}.`
-      : 'Nenhuma opção disponível.';
-    const selectionMessage = selectedLabel
-      ? `${this.multiple() ? 'Selecionados' : 'Selecionado'}: ${selectedLabel}.`
-      : 'Nenhuma opção selecionada.';
-
-    return this.showDropdown()
-      ? `${optionsMessage} ${selectionMessage}`
-      : selectionMessage;
+    return getAccessibilityAnnouncement(
+      this.showDropdown(),
+      this.dropdownOptions(),
+      this.multiple(),
+      this.getSelectedLabel()
+    );
   });
 
   visibleItems = computed(() => {
@@ -154,8 +161,37 @@ export class IonSelectComponent {
   private resizeObserver: ResizeObserver | null = null;
   private dropdownPanel: HTMLElement | null = null;
   private clearButtonActivated = false;
+  private readonly keyboardContext: SelectKeyboardContext = {
+    isDisabled: () => this.disabled(),
+    isOpen: () => this.showDropdown(),
+    setOpen: (isOpen) => this.showDropdown.set(isOpen),
+    enableSearch: () => this.enableSearch(),
+    options: () => this.dropdownOptions(),
+    activeIndex: () => this.activeOptionIndex(),
+    setActiveIndex: (index) => this.activeOptionIndex.set(index),
+    isMultiple: () => this.multiple(),
+    selectedItems: () => this.dropdownSelectedItems(),
+    isRequired: () => this.required(),
+    dropdownPanel: () => this.dropdownPanel,
+    selectTrigger: () => this.selectTrigger()?.nativeElement ?? null,
+    listboxId: this.listboxId,
+    closeDropdown: () => this.closeDropdown(),
+    selectOption: (option) => this.selectOption(option),
+    handleChipEvents: (item) => this.handleChipEvents(item),
+    scheduleAfterRender: (callback) =>
+      afterNextRender(callback, { injector: this.injector }),
+  };
 
   constructor() {
+    const refreshVisibleCount = () =>
+      updateVisibleCount(
+        this.multiple(),
+        this.dropdownSelectedItems(),
+        this.selectTrigger()?.nativeElement ?? null,
+        this.measurementContainer()?.nativeElement ?? null,
+        (count) => this.visibleCount.set(count)
+      );
+
     effect(
       () => {
         const options = this.options();
@@ -209,8 +245,15 @@ export class IonSelectComponent {
       this.required();
       untracked(() => {
         queueMicrotask(() => {
-          this.updateVisibleCount();
-          this.syncChipAccessibility();
+          refreshVisibleCount();
+          syncChipAccessibility(
+            this.selectTrigger()?.nativeElement ?? null,
+            this.visibleItems(),
+            this.disabled(),
+            !this.disabled() &&
+              !(this.required() && this.dropdownSelectedItems().length <= 1),
+            (item) => this.getOptionLabel(item)
+          );
         });
       });
     });
@@ -229,16 +272,33 @@ export class IonSelectComponent {
       this.loading();
       if (this.showDropdown()) {
         untracked(() =>
-          afterNextRender(() => this.syncDropdownAccessibility(), {
-            injector: this.injector,
-          })
+          afterNextRender(
+            () => {
+              const trigger = this.selectTrigger()?.nativeElement ?? null;
+              this.dropdownPanel = syncDropdownAccessibility(
+                this.showDropdown(),
+                trigger,
+                this.dropdownOptions(),
+                this.activeOptionIndex(),
+                this.multiple(),
+                this.instanceId,
+                this.listboxId
+              );
+              syncDropdownWidth(trigger, this.dropdownPanel);
+            },
+            { injector: this.injector }
+          )
         );
       }
     });
 
     afterNextRender(() => {
-      this.setupResizeObserver();
-      this.updateVisibleCount();
+      this.resizeObserver = setupResizeObserver(
+        this.selectTrigger()?.nativeElement ?? null,
+        refreshVisibleCount,
+        (callback) => this.destroyRef.onDestroy(callback)
+      );
+      refreshVisibleCount();
     });
   }
 
@@ -254,152 +314,15 @@ export class IonSelectComponent {
   }
 
   handleTriggerKeydown(event: KeyboardEvent): void {
-    if (
-      this.disabled() ||
-      (event.target instanceof HTMLElement &&
-        (event.target.closest('.action-slot') ||
-          event.target.closest('.selected-value ion-chip')))
-    ) {
-      return;
-    }
-
-    switch (event.key) {
-      case 'ArrowDown':
-      case 'ArrowUp': {
-        event.preventDefault();
-        if (!this.showDropdown()) {
-          this.showDropdown.set(true);
-          this.setInitialActiveOption(event.key === 'ArrowUp');
-          break;
-        }
-        const enabled = this.getEnabledOptionIndices();
-        const isDown = event.key === 'ArrowDown';
-        const atBoundary =
-          !enabled.length ||
-          this.activeOptionIndex() ===
-            enabled[isDown ? enabled.length - 1 : 0];
-        const clearBtn =
-          this.dropdownPanel?.querySelector<HTMLElement>('.clear-button');
-        const searchInput = this.dropdownPanel?.querySelector<HTMLElement>('input');
-        const canClear =
-          this.multiple() &&
-          this.dropdownSelectedItems().length > 0 && !this.required() && !!clearBtn;
-
-        if (atBoundary) {
-          const target = isDown
-            ? canClear
-              ? clearBtn
-              : searchInput
-            : searchInput ?? (canClear ? clearBtn : null);
-          if (target) {
-            this.activeOptionIndex.set(null);
-            target.focus();
-            break;
-          }
-        }
-        this.moveActiveOption(isDown ? 1 : -1);
-        break;
-      }
-      case 'Enter': {
-        event.preventDefault();
-        if (!this.showDropdown()) {
-          this.showDropdown.set(true);
-          this.setInitialActiveOption(false);
-        } else {
-          const index = this.activeOptionIndex();
-          const option =
-            index === null ? undefined : this.dropdownOptions()[index];
-          if (option) this.selectOption(option);
-        }
-        break;
-      }
-      case ' ':
-        event.preventDefault();
-        if (!this.showDropdown()) {
-          this.showDropdown.set(true);
-          this.setInitialActiveOption(false);
-        } else {
-          const index = this.activeOptionIndex();
-          const option =
-            index === null ? undefined : this.dropdownOptions()[index];
-          if (option) this.selectOption(option);
-        }
-        break;
-      case 'Escape':
-        if (this.showDropdown()) {
-          event.preventDefault();
-          this.closeDropdown();
-          this.selectTrigger()?.nativeElement.focus();
-        }
-        break;
-      case 'Tab':
-        if (this.showDropdown()) {
-          this.closeDropdown();
-        }
-        break;
-    }
+    handleTriggerKeydownUtil(event, this.keyboardContext);
   }
 
   handleOverlayKeydown(event: KeyboardEvent): void {
-    const target = event.target;
-    if (
-      !this.showDropdown() ||
-      !(target instanceof HTMLElement) ||
-      !this.dropdownPanel?.contains(target)
-    ) {
-      return;
-    }
-
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.closeDropdown();
-      this.selectTrigger()?.nativeElement.focus();
-      return;
-    }
-
-    const isClear = target.classList.contains('clear-button');
-    const isInput = target.tagName === 'INPUT';
-    if ((!isClear && !isInput) || !['ArrowDown', 'ArrowUp'].includes(event.key)) {
-      return;
-    }
-
-    event.preventDefault();
-    const isDown = event.key === 'ArrowDown';
-    const enabled = this.getEnabledOptionIndices();
-    const nextControl = isClear
-      ? this.dropdownPanel.querySelector<HTMLElement>('input')
-      : this.multiple() && this.dropdownSelectedItems().length > 0 && !this.required()
-        ? this.dropdownPanel.querySelector<HTMLElement>('.clear-button')
-        : null;
-
-    if (nextControl && (!enabled.length || isClear === isDown)) {
-      this.activeOptionIndex.set(null);
-      nextControl.focus();
-      return;
-    }
-
-    if (!enabled.length) return;
-
-    this.selectTrigger()?.nativeElement.focus();
-    const idx = enabled[isDown ? 0 : enabled.length - 1];
-    this.activeOptionIndex.set(idx);
-    requestAnimationFrame(() =>
-      document
-        .getElementById(`${this.listboxId}-option-${idx}`)
-        ?.scrollIntoView?.({ block: 'nearest' })
-    );
+    handleOverlayKeydownUtil(event, this.keyboardContext);
   }
-  
+
   handleOverlayFocusIn(event: FocusEvent): void {
-    const target = event.target;
-    if (
-      this.showDropdown() &&
-      target instanceof HTMLElement &&
-      this.dropdownPanel?.contains(target) &&
-      (target.tagName === 'INPUT' || target.classList.contains('clear-button'))
-    ) {
-      this.activeOptionIndex.set(null);
-    }
+    handleOverlayFocusInUtil(event, this.keyboardContext);
   }
 
   handleSelect(selectedItems: DropdownItem[]): void {
@@ -506,31 +429,11 @@ export class IonSelectComponent {
   }
 
   onChipClick(event: MouseEvent, item: DropdownItem): void {
-    if (this.getChipCloseIcon(event)) {
-      event.stopPropagation();
-      this.removeChipAndRestoreFocus(item, event.currentTarget as HTMLElement);
-    }
+    handleChipClickUtil(event, item, this.keyboardContext);
   }
 
   onChipKeydown(event: KeyboardEvent, item: DropdownItem): void {
-    if (!this.getChipCloseIcon(event)) {
-      return;
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      if (this.showDropdown()) {
-        this.closeDropdown();
-      }
-      this.selectTrigger()?.nativeElement.focus();
-      return;
-    }
-    if (!CHIP_REMOVE_KEYS.has(event.key)) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    this.removeChipAndRestoreFocus(item, event.currentTarget as HTMLElement);
+    handleChipKeydownUtil(event, item, this.keyboardContext);
   }
 
   handleChipEvents(item: DropdownItem): void {
@@ -583,239 +486,5 @@ export class IonSelectComponent {
     const valToCompare =
       val !== null && typeof val === 'object' ? getProp(val, prop) : val;
     return valToCompare !== undefined && getProp(option, prop) === valToCompare;
-  }
-
-  private getEnabledOptionIndices(): number[] {
-    return this.dropdownOptions().reduce<number[]>(
-      (acc, opt, idx) => (!opt.disabled ? [...acc, idx] : acc),
-      []
-    );
-  }
-
-  private setInitialActiveOption(preferLast: boolean): void {
-    if (this.enableSearch()) {
-      this.activeOptionIndex.set(null);
-      afterNextRender(
-        () => this.dropdownPanel?.querySelector<HTMLElement>('input')?.focus(),
-        { injector: this.injector }
-      );
-      return;
-    }
-
-    const enabled = this.getEnabledOptionIndices();
-    if (!enabled.length) {
-      this.activeOptionIndex.set(null);
-      return;
-    }
-    const options = this.dropdownOptions();
-    const selectedIdx = enabled.find((idx) => options[idx].selected);
-    const nextIdx =
-      selectedIdx ?? enabled[preferLast ? enabled.length - 1 : 0];
-    this.activeOptionIndex.set(nextIdx);
-  }
-
-  private moveActiveOption(direction: 1 | -1): void {
-    const enabled = this.getEnabledOptionIndices();
-    if (!enabled.length) {
-      this.activeOptionIndex.set(null);
-      return;
-    }
-    const currentPos = enabled.indexOf(this.activeOptionIndex() ?? -1);
-    const nextPos =
-      currentPos < 0
-        ? direction === 1
-          ? 0
-          : enabled.length - 1
-        : (currentPos + direction + enabled.length) % enabled.length;
-    const nextIdx = enabled[nextPos];
-    this.activeOptionIndex.set(nextIdx);
-    requestAnimationFrame(() =>
-      document
-        .getElementById(`${this.listboxId}-option-${nextIdx}`)
-        ?.scrollIntoView?.({ block: 'nearest' })
-    );
-  }
-
-  private syncDropdownAccessibility(): void {
-    const trigger = this.selectTrigger()?.nativeElement;
-    const panels = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        '.cdk-overlay-pane .container-options'
-      )
-    );
-    if (!this.showDropdown() || !trigger || !panels.length) {
-      this.dropdownPanel = null;
-      return;
-    }
-
-    const panel =
-      panels.find(
-        (el) => el.getAttribute('data-select-field-id') === this.instanceId
-      ) ?? panels[panels.length - 1];
-
-    this.dropdownPanel = panel;
-    panel.setAttribute('data-select-field-id', this.instanceId);
-
-    const triggerWidth = trigger.getBoundingClientRect().width;
-    if (triggerWidth > 0) {
-      panel.style.width = `${triggerWidth}px`;
-    }
-
-    const listbox = panel.querySelector<HTMLElement>('.options-list');
-    if (listbox) {
-      listbox.id = this.listboxId;
-      listbox.setAttribute('role', 'listbox');
-      if (this.multiple()) {
-        listbox.setAttribute('aria-multiselectable', 'true');
-      } else {
-        listbox.removeAttribute('aria-multiselectable');
-      }
-    }
-
-    const options = this.dropdownOptions();
-    panel
-      .querySelectorAll<HTMLElement>('.ion-dropdown-item')
-      .forEach((el, index) => {
-        const option = options[index];
-        if (!option) return;
-        el.id = `${this.listboxId}-option-${index}`;
-        el.setAttribute('role', 'option');
-        el.setAttribute('aria-selected', String(!!option.selected));
-        el.setAttribute('aria-disabled', String(!!option.disabled));
-        el.classList.toggle(
-          'dropdown-item-active',
-          this.activeOptionIndex() === index
-        );
-        el.classList.toggle(
-          'dropdown-item-selected',
-          !!option.selected && !option.disabled
-        );
-      });
-  }
-
-  private setupResizeObserver(): void {
-    const trigger = this.selectTrigger()?.nativeElement;
-    if (!trigger || typeof ResizeObserver === 'undefined') {
-      return;
-    }
-
-    this.resizeObserver = new ResizeObserver(() => this.updateVisibleCount());
-    this.resizeObserver.observe(trigger);
-
-    this.destroyRef.onDestroy(() => {
-      this.resizeObserver?.disconnect();
-    });
-  }
-
-  private updateVisibleCount(): void {
-    const items = this.dropdownSelectedItems();
-
-    if (!this.multiple() || items.length === 0) {
-      this.visibleCount.set(null);
-      return;
-    }
-
-    const trigger = this.selectTrigger()?.nativeElement;
-    const measurement = this.measurementContainer()?.nativeElement;
-    const selectedValue =
-      trigger?.querySelector<HTMLElement>('.selected-value');
-
-    if (!trigger || !measurement || !selectedValue) {
-      this.visibleCount.set(null);
-      return;
-    }
-
-    const availableWidth = selectedValue.getBoundingClientRect().width;
-    const chipElements = measurement.querySelectorAll('ion-chip');
-    const chipWidths = Array.from(chipElements).map(
-      (element) => element.getBoundingClientRect().width
-    );
-
-    if (
-      availableWidth <= 0 ||
-      chipWidths.length === 0 ||
-      chipWidths.every((width) => width === 0)
-    ) {
-      this.visibleCount.set(null);
-      return;
-    }
-
-    const counterMeasure = measurement.querySelector(
-      '.overflow-counter-measure'
-    ) as HTMLElement | null;
-
-    const getCounterWidth = (hiddenCount: number): number => {
-      if (!counterMeasure) {
-        return 30;
-      }
-
-      counterMeasure.textContent = `+${hiddenCount}`;
-      return counterMeasure.getBoundingClientRect().width;
-    };
-
-    const count = calculateVisibleChipCount(
-      chipWidths,
-      availableWidth,
-      CHIP_GAP,
-      getCounterWidth
-    );
-    this.visibleCount.set(count);
-  }
-
-  private getChipCloseIcon(event: Event): Element | null {
-    const icon =
-      event.target instanceof Element ? event.target.closest('ion-icon') : null;
-    return icon && icon.closest('ion-chip') === event.currentTarget ? icon : null;
-  }
-
-  private removeChipAndRestoreFocus(item: DropdownItem, chip: HTMLElement): void {
-    const trigger = this.selectTrigger()?.nativeElement;
-    const chips = Array.from(
-      trigger?.querySelectorAll<HTMLElement>('.selected-value ion-chip') ?? []
-    );
-    const chipIndex = chips.indexOf(chip);
-    const previousCount = this.dropdownSelectedItems().length;
-
-    this.handleChipEvents(item);
-    if (this.dropdownSelectedItems().length === previousCount) return;
-
-    afterNextRender(
-      () => {
-        const currentTrigger = this.selectTrigger()?.nativeElement;
-        const closeIcons = Array.from(
-          currentTrigger?.querySelectorAll<HTMLElement>(
-            '.selected-value ion-chip ion-icon'
-          ) ?? []
-        );
-        (
-          closeIcons[Math.min(chipIndex, closeIcons.length - 1)] ?? currentTrigger
-        )?.focus();
-      },
-      { injector: this.injector }
-    );
-  }
-
-  private syncChipAccessibility(): void {
-    const trigger = this.selectTrigger()?.nativeElement;
-    if (!trigger) return;
-
-    const items = this.visibleItems();
-    const canRemove =
-      !this.disabled() && !(this.required() && this.dropdownSelectedItems().length <= 1);
-
-    trigger
-      .querySelectorAll<HTMLElement>('.selected-value ion-chip')
-      .forEach((chip, index) => {
-        const button = chip.querySelector<HTMLButtonElement>('button.ion-chip');
-        const icon = button?.querySelector<HTMLElement>('ion-icon');
-        if (!button || !icon || !items[index]) return;
-
-        button.setAttribute('tabindex', '-1');
-        button.setAttribute('role', 'none');
-        icon.setAttribute('tabindex', this.disabled() ? '-1' : '0');
-        icon.setAttribute('role', 'button');
-        icon.setAttribute('aria-label', `Remover ${this.getOptionLabel(items[index])}`);
-        icon.setAttribute('aria-disabled', String(!canRemove));
-      });
   }
 }

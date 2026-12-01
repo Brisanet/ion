@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { IonSelectComponent } from './select.component';
+import { IonSelectComponent } from '../select.component';
 
 describe('IonSelectComponent Bug Reproduction', () => {
   beforeEach(async () => {
