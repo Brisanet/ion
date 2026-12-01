@@ -14,9 +14,19 @@ export enum CalendarDirection {
 export interface IonDatePickerComponentProps {
   format?: string;
   formatInDateInput?: FormatDateInput;
+  layout?: DatePickerLayout;
+  size?: DatePickerSize;
+  icon?: boolean;
   rangePicker?: boolean;
+  predefinedRanges?: {
+    label: string;
+    duration: string;
+    isFuture?: boolean;
+  }[];
   direction?: CalendarDirection;
   disabledDate?: (currentDate: Date) => boolean;
   placeholder?: string;
-  event?: EventEmitter<string>;
+  value?: string[];
+  disabled?: boolean;
+  event?: EventEmitter<string[]>;
 }
