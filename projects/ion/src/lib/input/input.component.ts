@@ -41,6 +41,7 @@ export class IonInputComponent {
 
   // Estados e Configurações
   placeholder = input<string>('');
+  button = input<string>('Button');
   inputType = input<InputType>('text');
   disabled = input<boolean>(false);
   readonly = input<boolean>(false);
@@ -100,6 +101,10 @@ export class IonInputComponent {
 
   resolvedLeftIcon = computed(() =>
     this.leftIcon() || (this.iconDirection() === 'left' ? this.iconInput() : ''),
+  );
+
+  resolvedRightIcon = computed(() =>
+    this.iconDirection() === 'right' ? this.iconInput() : '',
   );
 
   onChange(val: string): void {

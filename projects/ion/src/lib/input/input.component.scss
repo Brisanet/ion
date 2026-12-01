@@ -188,8 +188,12 @@ div.input {
     padding-left: $input-icon-gap;
   }
 
-  &:has(.input-icon-btn, .icon-valid, .icon-invalid) input.my-input {
+  &:has(.input-icon-btn, .icon-valid, .icon-invalid, .right-icon) input.my-input {
     padding-right: $input-icon-gap;
+  }
+
+  &:has(.right-icon) input.my-input {
+    padding-right: 0;
   }
 
   ion-icon ::ng-deep svg {
@@ -197,12 +201,20 @@ div.input {
   }
 
   .left-icon,
+  .right-icon,
   .input-icon-btn {
     color: ion-theme(input-icon-color);
     transition: color 0.2s ease;
   }
 
   .left-icon {
+    flex: 0 0 $input-icon-size;
+    width: $input-icon-size;
+    height: $input-icon-size;
+    margin: 0 $input-icon-margin 0 $input-padding-inline;
+  }
+
+  .right-icon {
     flex: 0 0 $input-icon-size;
     width: $input-icon-size;
     height: $input-icon-size;
@@ -250,6 +262,7 @@ div.input {
 
   &:focus-within:not(.disabled) {
     .left-icon,
+    .right-icon,
     .input-icon-btn {
       color: var(--current-hover-color);
     }
