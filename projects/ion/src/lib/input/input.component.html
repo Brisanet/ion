@@ -48,6 +48,16 @@
       </span>
     }
 
+    @if (resolvedRightIcon() && !isClearButtonVisible()) {
+      <ion-icon
+        data-testid="icon-right"
+        class="right-icon"
+        [type]="resolvedRightIcon()"
+        [size]="24"
+        aria-hidden="true"
+      ></ion-icon>
+    }
+
     @if (inputType() === 'password') {
       <ion-button
         type="ghost"
