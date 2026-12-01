@@ -1,12 +1,9 @@
-<section
-  class="select-gallery"
-  [attr.data-theme-preview]="themePreview()"
->
+<section class="select-gallery">
   <header class="select-gallery__header">
     <div>
-      <h2>Select · Sandbox Interativo</h2>
+      <h2>Galeria do IonSelect</h2>
       <p>
-        Configure propriedades, estados e temas em tempo real para testar o
+        Configure propriedades e estados em tempo real para testar o
         <code>IonSelectComponent</code>.
       </p>
     </div>
@@ -17,25 +14,18 @@
       <h3 id="select-gallery-sandbox">Sandbox configurável</h3>
       <div class="select-gallery__actions">
         <ion-button
-          label="Testar overflow (+N)"
-          type="secondary"
-          size="md"
-          iconType="plus"
-          (ionOnClick)="applyOverflowPreset()"
-        ></ion-button>
-        <ion-button
           label="Limpar seleção"
           type="primary"
           size="md"
           iconType="trash2"
-          (ionOnClick)="clearSandboxSelection()"
+          (ionOnClick)="updateState({ value: state().multiple ? [] : null })"
         ></ion-button>
         <ion-button
           label="Resetar sandbox"
           type="secondary"
           size="md"
           iconType="refresh-cw"
-          (ionOnClick)="resetSandbox()"
+          (ionOnClick)="reset()"
         ></ion-button>
       </div>
     </div>
@@ -44,36 +34,35 @@
       <div class="select-gallery__stage">
         <div class="select-gallery__stage-preview">
           <ion-select
-            [label]="sandboxLabel()"
-            [placeholder]="sandboxPlaceholder()"
-            [supportingText]="sandboxSupportingText()"
-            [multiple]="sandboxMultiple()"
-            [size]="sandboxSize()"
-            [invalid]="sandboxInvalid()"
-            [valid]="sandboxValid()"
-            [required]="flags().required"
-            [disabled]="flags().disabled"
-            [loading]="flags().loading"
-            [enableSearch]="flags().enableSearch"
-            [returnFullObject]="flags().returnFullObject"
-            [propLabel]="activePropLabel()"
-            [propValue]="activePropValue()"
-            [options]="sandboxSourceOptions()"
-            [value]="sandboxValue()"
-            (valueChange)="onSandboxValueChange($event)"
-            (selected)="onSandboxSelected($event)"
-            (search)="onSandboxSearch($event)"
+            [label]="state().label"
+            [placeholder]="state().placeholder"
+            [supportingText]="state().supportingText"
+            [multiple]="state().multiple"
+            [size]="state().size"
+            [invalid]="state().validation === 'invalid' || state().validation === 'both'"
+            [valid]="state().validation === 'valid' || state().validation === 'both'"
+            [required]="state().required"
+            [disabled]="state().disabled"
+            [loading]="state().loading"
+            [enableSearch]="state().enableSearch"
+            [returnFullObject]="state().returnFullObject"
+            [propLabel]="propLabel()"
+            [propValue]="propValue()"
+            [options]="options()"
+            [value]="state().value"
+            [searchOptions]="{ placeholder: 'Filtrar opções...' }"
+            (valueChange)="updateState({ value: $event })"
+            (search)="updateState({ searchTerm: $event })"
           >
-            @if (flags().leadingSlot) {
+            @if (state().leadingSlot) {
               <ion-icon ionSelectLeading type="search" [size]="20"></ion-icon>
             }
-            @if (flags().actionSlot) {
+            @if (state().actionSlot) {
               <ion-button
                 ionSelectAction
                 label="Ação"
                 type="ghost"
                 size="sm"
-                (ionOnClick)="onSandboxActionClick()"
               ></ion-button>
             }
           </ion-select>
@@ -82,25 +71,15 @@
         <div class="select-gallery__telemetry">
           <div>
             <strong>Value emitido:</strong>
-            <code>{{ sandboxFormattedValue() }}</code>
-          </div>
-          <div>
-            <strong>Itens selecionados ({{ sandboxSelectedItems().length }}):</strong>
-            <span>
-              {{ sandboxSelectedItems().length ? sandboxSelectedItems().length + ' item(ns)' : 'nenhum' }}
-            </span>
+            <code>{{ formattedValue() }}</code>
           </div>
           <div>
             <strong>Props ativas:</strong>
-            <code>label="{{ activePropLabel() }}" · value="{{ activePropValue() }}"</code>
+            <code>label="{{ propLabel() }}" · value="{{ propValue() }}"</code>
           </div>
           <div>
             <strong>Termo de busca:</strong>
-            <code>{{ sandboxSearchTerm() || '""' }}</code>
-          </div>
-          <div>
-            <strong>Último evento:</strong>
-            <code>{{ sandboxEventLog() }}</code>
+            <code>{{ state().searchTerm || '""' }}</code>
           </div>
         </div>
       </div>
@@ -111,8 +90,8 @@
           size="base"
           [required]="true"
           [options]="modeOptions"
-          [value]="sandboxMultiple() ? 'multi' : 'single'"
-          (valueChange)="onSandboxModeChange($event)"
+          [value]="state().multiple ? 'multi' : 'single'"
+          (valueChange)="updateState({ multiple: $event === 'multi' })"
         ></ion-select>
 
         <ion-select
@@ -120,8 +99,8 @@
           size="base"
           [required]="true"
           [options]="sizeOptions"
-          [value]="sandboxSize()"
-          (valueChange)="onSandboxSizeChange($event)"
+          [value]="state().size"
+          (valueChange)="updateState({ size: $event })"
         ></ion-select>
 
         <ion-select
@@ -129,8 +108,8 @@
           size="base"
           [required]="true"
           [options]="validationOptions"
-          [value]="sandboxValidation()"
-          (valueChange)="onSandboxValidationChange($event)"
+          [value]="state().validation"
+          (valueChange)="updateState({ validation: $event })"
         ></ion-select>
 
         <ion-select
@@ -138,8 +117,8 @@
           size="base"
           [required]="true"
           [options]="scenarioOptions"
-          [value]="sandboxScenario()"
-          (valueChange)="onSandboxScenarioChange($event)"
+          [value]="state().scenario"
+          (valueChange)="updateState({ scenario: $event })"
         ></ion-select>
 
         <div class="select-gallery__field">
@@ -147,8 +126,8 @@
           <ion-input
             placeholder="Vazio usa placeholder no aria-label..."
             [clearButton]="true"
-            [value]="sandboxLabel()"
-            (valueChange)="onSandboxLabelChange($event)"
+            [value]="state().label"
+            (valueChange)="updateState({ label: $event })"
           ></ion-input>
         </div>
 
@@ -157,8 +136,8 @@
           <ion-input
             placeholder="Digite o texto de apoio..."
             [clearButton]="true"
-            [value]="sandboxSupportingText()"
-            (valueChange)="onSandboxSupportingTextChange($event)"
+            [value]="state().supportingText"
+            (valueChange)="updateState({ supportingText: $event })"
           ></ion-input>
         </div>
 
@@ -166,12 +145,12 @@
           <div class="select-gallery__field">
             <span class="select-gallery__field-label">{{ ctrl.fieldLabel }}</span>
             <ion-button
-              [label]="flags()[ctrl.key] ? ctrl.activeLabel : ctrl.inactiveLabel"
-              [type]="flags()[ctrl.key] ? 'primary' : 'secondary'"
-              [iconType]="flags()[ctrl.key] ? 'check' : 'close'"
+              [label]="state()[ctrl.key] ? ctrl.activeLabel : ctrl.inactiveLabel"
+              [type]="state()[ctrl.key] ? 'primary' : 'secondary'"
+              [iconType]="state()[ctrl.key] ? 'check' : 'close'"
               size="lg"
               [expand]="true"
-              (ionOnClick)="toggleFlag(ctrl.key)"
+              (ionOnClick)="toggle(ctrl.key)"
             ></ion-button>
           </div>
         }

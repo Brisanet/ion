@@ -1,6 +1,3 @@
-@use 'sass:map';
-@use '../../../../../../ion/src/styles/themes/theme' as theme;
-
 :host {
   display: block;
 }
@@ -15,7 +12,6 @@
   background: var(--ion-neutral-2);
   color: var(--ion-neutral-8);
   min-width: 0;
-
 }
 
 .select-gallery__header h2,
@@ -43,44 +39,10 @@
   gap: 12px;
 }
 
-.select-gallery__actions,
-.select-gallery__theme-buttons {
+.select-gallery__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.select-gallery__theme-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid var(--ion-neutral-3);
-  border-radius: 8px;
-  background: var(--ion-neutral-1);
-}
-
-.select-gallery__palette {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  gap: 8px;
-}
-
-.select-gallery__swatch {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-  color: var(--ion-neutral-7);
-  font-size: 12px;
-}
-
-.select-gallery__swatch-color {
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  border: 1px solid var(--ion-neutral-4);
-  border-radius: 4px;
 }
 
 .select-gallery__sandbox {
