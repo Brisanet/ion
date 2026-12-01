@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+.gallery-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.gallery-switcher__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  p {
+    margin-top: 8px;
+  }
+}
+
+.gallery-switcher__track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  scroll-behavior: smooth;
+}
+
+.gallery-switcher__content {
+  border: 1px dashed #ccc;
+  text-align: center;
+  padding: 10px;
+}
+
+@media (max-width: 600px) {
+  .gallery-switcher__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
