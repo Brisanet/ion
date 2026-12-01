@@ -3,26 +3,32 @@
 
 $split-gap: 8px;
 
-@mixin theme-states($hover-token, $focus-token) {
-  &:hover:not(:focus-within) {
-    border-color: ion-theme($hover-token);
-  }
-
-  &:focus-within {
-    border-width: 2px;
-    border-color: ion-theme($focus-token);
-  }
-}
-@mixin focus-double-ring($focus-token) {
-  outline: 2px solid ion-theme($focus-token);
+@mixin focus-double-ring($focus-color) {
+  outline: 2px solid $focus-color;
   outline-offset: 2px;
+}
+
+@keyframes picker-select-glow {
+  0% {
+    border-color: var(--picker-hover-color);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--picker-selected-color) 0%, transparent);
+  }
+  40% {
+    border-color: var(--picker-pressed-color);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--picker-pressed-color) 35%, transparent);
+  }
+  100% {
+    border-color: var(--picker-selected-color);
+    box-shadow: 0 0 2px 2px color-mix(in srgb, var(--picker-selected-color) 45%, transparent);
+  }
 }
 
 .container-input,
 .layout-split,
 .layout-joined {
-  --picker-color: #{ion-theme(date-picker-range-input-primary-color)};
   --picker-hover-color: #{ion-theme(date-picker-range-input-primary-hover-color)};
+  --picker-pressed-color: #{ion-theme(date-picker-range-input-primary-pressed-color)};
+  --picker-selected-color: #{ion-theme(date-picker-range-input-primary-selected-color)};
 
   display: flex;
   width: 100%;
@@ -43,10 +49,21 @@ $split-gap: 8px;
   }
 
   &:not(.disabled) {
-    @include theme-states(
-      date-picker-range-input-primary-hover-color,
-      date-picker-range-input-primary-hover-color
-    );
+    &:hover:not(:focus-within):not(:active) {
+      border-width: 1px;
+      border-color: var(--picker-hover-color);
+    }
+
+    &:focus-within {
+      border-width: 1px;
+      border-color: var(--picker-selected-color);
+      box-shadow: 0 0 2px 2px color-mix(in srgb, var(--picker-selected-color) 45%, transparent);
+    }
+
+    &:active {
+      border-width: 1px;
+      border-color: var(--picker-pressed-color);
+    }
   }
 
   &.disabled {
@@ -67,13 +84,27 @@ $split-gap: 8px;
   }
 }
 
-:host:not(.pointer-focus) {
-  .layout-joined:not(.disabled):has(:focus-visible),
-  .layout-split:not(.disabled):has(:focus-visible),
-  .container-input:not(:has(.disabled)):has(:focus-visible) {
-    @include focus-double-ring(
-      date-picker-range-input-primary-hover-color
-    );
+:host.pointer-focus .layout-joined:not(.disabled):focus-within {
+  animation: picker-select-glow 0.15s ease-out;
+}
+
+:host:not(.pointer-focus) ::ng-deep {
+  .layout-joined:not(.disabled):has(:focus-visible) {
+    border-width: 2px;
+    border-color: var(--picker-hover-color);
+    box-shadow: none;
+    @include focus-double-ring(var(--picker-pressed-color));
+  }
+
+  .layout-split:not(.disabled):has(:focus-visible) {
+    @include focus-double-ring(var(--picker-pressed-color));
+
+    ion-input .input {
+      border-width: 2px !important;
+      border-color: var(--picker-hover-color) !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
   }
 }
 
@@ -89,6 +120,9 @@ $split-gap: 8px;
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+    animation: none !important;
   }
 }
 
@@ -96,14 +130,10 @@ $split-gap: 8px;
   .container-input,
   .layout-joined,
   .layout-split {
-    ion-input .input {
-      outline: none !important;
-      box-shadow: none !important;
-    }
-
     ion-input:not(.disabled) {
-      --current-theme-color: var(--picker-color);
       --current-hover-color: var(--picker-hover-color);
+      --current-pressed-color: var(--picker-pressed-color);
+      --current-selected-color: var(--picker-selected-color);
     }
   }
 
@@ -112,12 +142,6 @@ $split-gap: 8px;
     ion-input {
       flex: 1 1 0;
       min-width: 0;
-    }
-    & ion-input .input:not(.disabled) {
-      @include theme-states(
-        date-picker-range-input-primary-hover-color,
-        date-picker-range-input-primary-color
-      );
     }
   }
 }
