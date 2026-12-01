@@ -245,16 +245,25 @@ div.input {
       ion-icon svg {
         fill: currentColor !important;
       }
-       &:not(:disabled):hover {
+       &:not(:disabled):hover:not(:focus-visible) {
         color: var(--current-hover-color) !important;
         background-color: color-mix(in srgb, var(--current-hover-color) 12%, transparent) !important;
       }
+      &:not(:disabled):hover:not(:focus-visible){
+        &,
+        &:hover {
+          background-color: var(--current-hover-color) !important;
+          color: #ffffff !important;
+          outline: none !important;
+          box-shadow: none !important;
 
-      &:focus-visible {
-        outline: 2px solid var(--current-hover-color);
-        outline-offset: 2px;
+          ion-icon svg {
+            fill: #ffffff !important;
+          }
+        }
       }
     }
+
     &:last-child { 
       margin-right: $input-padding-inline; 
     }
@@ -272,6 +281,11 @@ div.input {
     align-self: stretch;
     width: 1px;
     background-color: ion-theme(input-element-border-color);
+    transition: background-color 0.2s ease;
+  }
+
+  &:has(.attached-button button:focus-visible) .button-separator {
+    background-color: var(--current-hover-color);
   }
 
   &.input-button {
@@ -306,6 +320,20 @@ div.input {
 
         &.ion-remove-space {
             padding: 0 spacing(1) !important;
+        }
+
+        &:not(:disabled):focus-visible {
+          &,
+          &:hover {
+            background-color: var(--current-hover-color) !important;
+            color: #ffffff !important;
+            outline: none !important;
+            box-shadow: none !important;
+
+            ion-icon svg {
+              fill: #ffffff !important;
+            }
+          }
         }
       }
     }
