@@ -89,14 +89,14 @@ $split-gap: 8px;
 }
 
 :host:not(.pointer-focus) ::ng-deep {
-  .layout-joined:not(.disabled):has(:focus-visible) {
+  .layout-joined:not(.disabled):has(input:focus-visible) {
     border-width: 2px;
     border-color: var(--picker-hover-color);
     box-shadow: none;
     @include focus-double-ring(var(--picker-pressed-color));
   }
 
-  .layout-split:not(.disabled):has(:focus-visible) {
+  .layout-split:not(.disabled):has(input:focus-visible) {
     @include focus-double-ring(var(--picker-pressed-color));
 
     ion-input .input {

@@ -68,7 +68,9 @@ export class IonDatepickerComponent {
     CalendarDirection.bottomLeft,
   );
   disabledDate = input<IonDatePickerComponentProps['disabledDate']>();
-  placeholder = input<string | [string, string]>('Selecione a data');
+  placeholder = input<
+    NonNullable<IonDatePickerComponentProps['placeholder']>
+  >('Selecione a data');
   value = input<string[]>([]);
   event = output<string[]>();
 

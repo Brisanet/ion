@@ -1,6 +1,7 @@
 import { EventEmitter } from '@angular/core';
 
 type FormatDateInput = 'YYYY-MM-DD' | 'DD/MM/YYYY';
+export type DatePickerPlaceholder = string | [string, string];
 export type DatePickerSize = 'base' | 'large';
 export type DatePickerLayout = 'default' | 'split' | 'joined';
 
@@ -25,7 +26,7 @@ export interface IonDatePickerComponentProps {
   }[];
   direction?: CalendarDirection;
   disabledDate?: (currentDate: Date) => boolean;
-  placeholder?: string;
+  placeholder?: DatePickerPlaceholder;
   value?: string[];
   disabled?: boolean;
   event?: EventEmitter<string[]>;
