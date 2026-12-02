@@ -113,6 +113,7 @@ export class IonSelectComponent {
   accessibilityAnnouncement = computed(() => {
     return getAccessibilityAnnouncement(
       this.showDropdown(),
+      this.loading(),
       this.dropdownOptions(),
       this.multiple(),
       this.getSelectedLabel()

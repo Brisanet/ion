@@ -20,14 +20,17 @@ export function getActiveDescendantId(
 
 export function getAccessibilityAnnouncement(
   isOpen: boolean,
+  loading: boolean,
   options: DropdownItem[],
   multiple: boolean,
   selectedLabel: string
 ): string {
   const count = options.length;
-  const optionsMessage = count
-    ? `${count} ${count === 1 ? 'option available' : 'options available'}.`
-    : 'No options available.';
+  const optionsMessage = loading
+    ? 'Loading options.'
+    : count
+      ? `${count} ${count === 1 ? 'option available' : 'options available'}.`
+      : 'No options available.';
   const selectionMessage = selectedLabel
     ? `${multiple ? 'Chosen' : 'Selected'}: ${selectedLabel}.`
     : 'No option selected.';
