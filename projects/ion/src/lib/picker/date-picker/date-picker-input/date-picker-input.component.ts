@@ -95,7 +95,7 @@ export class IonDatePickerInputComponent {
     }
     return this.rangePicker() && p === 'Selecione a data'
       ? 'Data final'
-       : p;
+      : p;
   });
 
   singleInvalid = computed(() => this.rangeStartInvalid() || this.rangeEndInvalid());
