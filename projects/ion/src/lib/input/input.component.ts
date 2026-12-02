@@ -104,7 +104,7 @@ export class IonInputComponent {
 
     return ids.length ? ids.join(' ') : null;
   });
-  
+
   effectiveInputType = computed(() =>
     this.inputType() === 'password' && this.passwordVisible()
       ? 'text'
