@@ -52,8 +52,8 @@
         color: ion-theme(date-picker-month-day-text-current-color);
       }
 
-      &:has(.focus-visible){
-        outline: 2px solid ion-theme(date-picker-month-day-text-current-color);
+      &:focus-visible{
+        outline: 2px solid ion-theme(date-picker-month-day-text-today-border-color);
         outline-offset: 2px;
         position: relative;
         z-index: 1;
@@ -124,6 +124,7 @@
         ) !important;
         color: ion-theme(date-picker-month-day-text-disabled-color);
         cursor: not-allowed;
+        user-select: none;
       }
     }
   }

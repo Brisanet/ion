@@ -2,31 +2,16 @@
 @import '../../../../styles/themes/theme.scss';
 
 $split-gap: 8px;
-
+//TO DO: Ainda há necessidade de garantir pleno funcionamento dos novos estados de valid e invalid
 @mixin focus-double-ring($focus-color) {
   outline: 2px solid $focus-color;
   outline-offset: 2px;
 }
 
-@mixin validation-state($selected-token, $hover-token) {
-  border-width: 1px !important;
-  border-color: ion-theme($selected-token) !important;
-  box-shadow: none !important;
-  outline: none !important;
-  transition: none !important;
-  animation: none !important;
-
-  &:hover:not(:focus-within) {
-    border-color: ion-theme($hover-token) !important;
-  }
-
-  &:active,
-  &:focus-within {
-    border-width: 1px !important;
-    border-color: ion-theme($selected-token) !important;
-    box-shadow: none !important;
-    outline: none !important;
-  }
+@mixin picker-tokens($variant) {
+  --picker-hover-color: #{ion-theme(date-picker-range-input-#{$variant}-hover-color)};
+  --picker-pressed-color: #{ion-theme(date-picker-range-input-#{$variant}-pressed-color)};
+  --picker-selected-color: #{ion-theme(date-picker-range-input-#{$variant}-selected-color)};
 }
 
 @keyframes picker-select-glow {
@@ -51,9 +36,7 @@ $split-gap: 8px;
 .container-input,
 .layout-split,
 .layout-joined {
-  --picker-hover-color: #{ion-theme(date-picker-range-input-primary-hover-color)};
-  --picker-pressed-color: #{ion-theme(date-picker-range-input-primary-pressed-color)};
-  --picker-selected-color: #{ion-theme(date-picker-range-input-primary-selected-color)};
+  @include picker-tokens(primary);
 
   display: flex;
   width: 100%;
@@ -73,7 +56,17 @@ $split-gap: 8px;
     height: 56px;
   }
 
-  &:not(.disabled):not(.valid):not(.invalid) {
+  &.valid:not(.disabled) {
+    @include picker-tokens(success);
+    border-color: var(--picker-selected-color);
+  }
+
+  &.invalid:not(.disabled) {
+    @include picker-tokens(error);
+    border-color: var(--picker-selected-color);
+  }
+
+  &:not(.disabled) {
     &:hover:not(:focus-within):not(:active):not(.calendar-open) {
       border-color: var(--picker-hover-color);
     }
@@ -87,20 +80,6 @@ $split-gap: 8px;
     &:active {
       border-color: var(--picker-pressed-color);
     }
-  }
-
-  &.valid:not(.disabled) {
-    @include validation-state(
-      date-picker-range-input-success-selected-color,
-      date-picker-range-input-success-hover-color
-    );
-  }
-
-  &.invalid:not(.disabled) {
-    @include validation-state(
-      date-picker-range-input-error-selected-color,
-      date-picker-range-input-error-hover-color
-    );
   }
 
   &.disabled {
@@ -129,29 +108,45 @@ $split-gap: 8px;
   }
 }
 
-:host ::ng-deep .container-input:has(.disabled) {
-  pointer-events: none;
-  user-select: none;
-  cursor: not-allowed;
-}
+:host.pointer-focus {
+  .layout-joined:not(.disabled):is(:focus-within, .calendar-open) {
+    animation: picker-select-glow 0.15s ease-out;
+  }
 
-:host.pointer-focus .layout-joined:not(.disabled):not(.valid):not(.invalid):focus-within {
-  animation: picker-select-glow 0.15s ease-out;
+  ::ng-deep {
+    .container-input.calendar-open:not(.disabled) ion-input div.input:not(.disabled),
+    .layout-split:not(.disabled) ion-input.calendar-open div.input:not(.disabled) {
+      animation: picker-select-glow 0.15s ease-out;
+    }
+  }
 }
 
 :host:not(.pointer-focus) ::ng-deep {
-  .layout-joined:not(.disabled):not(.valid):not(.invalid):has(input:focus-visible) {
+  .layout-joined:not(.disabled):has(input:focus-visible) {
     border-width: 2px;
     border-color: var(--picker-hover-color);
     box-shadow: none;
     @include focus-double-ring(var(--picker-pressed-color));
   }
 
-  .container-input:not(.disabled):not(:has(.input.valid :focus-visible, .input.invalid :focus-visible)):has(input:focus-visible),
-  .layout-split:not(.disabled):not(:has(.input.valid :focus-visible, .input.invalid :focus-visible)):has(input:focus-visible) {
+  .container-input:not(.disabled) div.input:not(.disabled):has(input:focus-visible) {
+    border-width: 2px !important;
+    box-shadow: none !important;
+    @include focus-double-ring(var(--picker-pressed-color));
+  }
+
+  .layout-split:not(.disabled):has(input:focus-visible) {
     @include focus-double-ring(var(--picker-pressed-color));
 
-    ion-input .input {
+    &:has(ion-input.valid input:focus-visible, .input.valid input:focus-visible) {
+      @include focus-double-ring(ion-theme(date-picker-range-input-success-pressed-color));
+    }
+
+    &:has(ion-input.invalid input:focus-visible, .input.invalid input:focus-visible) {
+      @include focus-double-ring(ion-theme(date-picker-range-input-error-pressed-color));
+    }
+
+    ion-input:not(.disabled) div.input:not(.disabled):has(input:focus-visible) {
       border-width: 2px !important;
       border-color: var(--picker-hover-color) !important;
       outline: none !important;
@@ -161,6 +156,12 @@ $split-gap: 8px;
 }
 
 :host ::ng-deep {
+  .container-input:has(.disabled) {
+    pointer-events: none;
+    user-select: none;
+    cursor: not-allowed;
+  }
+
   .layout-joined {
     ion-input,
     ion-input .input-container {
@@ -177,15 +178,9 @@ $split-gap: 8px;
       box-shadow: none !important;
       animation: none !important;
     }
-  }
 
-  .container-input,
-  .layout-joined,
-  .layout-split {
-    ion-input:not(.disabled) {
-      --current-hover-color: var(--picker-hover-color);
-      --current-pressed-color: var(--picker-pressed-color);
-      --current-selected-color: var(--picker-selected-color);
+    ion-input .attached-button button {
+      border-radius: 0 !important;
     }
   }
 
@@ -196,27 +191,39 @@ $split-gap: 8px;
       min-width: 0;
     }
 
-    ion-input.valid:not(.disabled) div.input:not(.disabled),
-    ion-input div.input.valid:not(.disabled) {
-      @include validation-state(
-        date-picker-range-input-success-selected-color,
-        date-picker-range-input-success-hover-color
-      );
+    ion-input.valid:not(.disabled),
+    ion-input:has(div.input.valid:not(.disabled)) {
+      @include picker-tokens(success);
     }
 
+    ion-input.invalid:not(.disabled),
+    ion-input:has(div.input.invalid:not(.disabled)) {
+      @include picker-tokens(error);
+    }
+
+    ion-input.valid:not(.disabled) div.input:not(.disabled),
+    ion-input div.input.valid:not(.disabled),
     ion-input.invalid:not(.disabled) div.input:not(.disabled),
     ion-input div.input.invalid:not(.disabled) {
-      @include validation-state(
-        date-picker-range-input-error-selected-color,
-        date-picker-range-input-error-hover-color
-      );
+      &:hover:not(:focus-within):not(:active) {
+        border-color: var(--picker-hover-color);
+      }
+
+      &:active {
+        border-color: var(--picker-pressed-color);
+      }
+
+      &:focus-within {
+        border-color: var(--picker-hover-color);
+        box-shadow: 0 0 2px 2px color-mix(in srgb, var(--picker-selected-color) 45%, transparent);
+      }
     }
   }
 
-  .container-input.calendar-open:not(.disabled) ion-input:not(.valid):not(.invalid) div.input:not(.disabled):not(.valid):not(.invalid),
-  .layout-split:not(.disabled) ion-input.calendar-open:not(.valid):not(.invalid) div.input:not(.disabled):not(.valid):not(.invalid) {
-    border-width: 1px;
-    border-color: var(--picker-selected-color);
-    box-shadow: 0 0 2px 2px color-mix(in srgb, var(--picker-selected-color) 45%, transparent);
+  .container-input.calendar-open:not(.disabled) ion-input div.input:not(.disabled),
+  .layout-split:not(.disabled) ion-input.calendar-open div.input:not(.disabled) {
+    border-width: 1px !important;
+    border-color: var(--picker-hover-color) !important;
+    box-shadow: 0 0 2px 2px color-mix(in srgb, var(--picker-selected-color) 45%, transparent) !important;
   }
 }

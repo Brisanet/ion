@@ -36,12 +36,15 @@ export const DEFAULT_FINAL_FORMAT = 'DD/MM/YYYY';
 export const DEFAULT_INPUT_FORMAT = 'DD/MM/YYYY';
 
 import { OverlayModule, ConnectedPosition, CdkConnectedOverlay } from '@angular/cdk/overlay';
+import { A11yModule } from '@angular/cdk/a11y';
+
 
 @Component({
   selector: 'ion-date-picker',
   standalone: true,
   imports: [
     OverlayModule,
+    A11yModule,
     IonDatePickerInputComponent,
     IonControlPickerComponent,
     IonDatePickerCalendarComponent,
@@ -88,13 +91,12 @@ export class IonDatepickerComponent {
   >(undefined);
   goToMonth = signal<string | undefined>(undefined);
   goToYear = signal<string | undefined>(undefined);
+  activeSplitInput = signal<'start' | 'end'>('start');
   disabled = input<boolean>(false);
-
-  private ignoreNextFocusIn = false;
+  
   private returnFocusWithPointer = false;
   private elementRef!: ElementRef<HTMLElement>;
   private readonly overlay = viewChild(CdkConnectedOverlay);
-  private isPointerInteraction = false;
   private readonly controlPicker = viewChild<IonControlPickerComponent>('controlPicker');
   private readonly calendarGrid = viewChild<IonDatePickerCalendarComponent>('calendarGrid');
 
@@ -153,14 +155,16 @@ export class IonDatepickerComponent {
   onFocusOut(event: FocusEvent): void {
     if (!this.showDatepicker()) return;
 
-    const nextTarget = event.relatedTarget as Node | null;
+    const nextTarget = event.relatedTarget as Node | null
+    if (!nextTarget) return;
+
     const hostEl = this.elementRef.nativeElement;
     const overlayEl = this.overlay()?.overlayRef?.overlayElement;
 
-    if (nextTarget && (hostEl.contains(nextTarget) || overlayEl?.contains(nextTarget))) {
+    if (hostEl.contains(nextTarget)|| overlayEl?.contains(nextTarget)) {
       return;
     }
-
+    
     this.setVisibleCalendar(false);
   }
 
@@ -199,11 +203,6 @@ export class IonDatepickerComponent {
     );
   }
 
-  onTriggerPointerDown(): void {
-    this.isPointerInteraction = true;
-    this.returnFocusWithPointer = false;
-  }
-
   onCalendarPointerDown(): void {
     this.returnFocusWithPointer = true;
   }
@@ -212,19 +211,7 @@ export class IonDatepickerComponent {
     this.returnFocusWithPointer = false;
   }
 
-  onTriggerFocusIn(): void {
-    if (this.ignoreNextFocusIn) {
-      this.ignoreNextFocusIn = false;
-      return;
-    }
-
-    if (!this.isPointerInteraction && !this.disabled()) {
-      this.setVisibleCalendar(true);
-    }
-  }
-
   onTriggerClick(): void {
-    this.isPointerInteraction = false;
     this.returnFocusWithPointer = false;
     if (!this.disabled()) {
       this.setVisibleCalendar(!this.showDatepicker());
@@ -275,7 +262,7 @@ export class IonDatepickerComponent {
       ) as HTMLElement[];
 
       const targetInput =
-        this.layout() === 'split' && inputs.length > 1
+        this.layout() === 'split' && this.activeSplitInput() === 'end'
           ? inputs[1]
           : inputs[0];
 
@@ -285,7 +272,6 @@ export class IonDatepickerComponent {
             new Event('pointerdown', { bubbles: true }),
           );
         }
-        this.ignoreNextFocusIn = true;
         targetInput.focus();
       }
     });
