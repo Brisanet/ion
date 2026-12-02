@@ -6,15 +6,21 @@
   0%,
   40% {
     border-color: var(--select-pressed-border, ion-theme(select-pressed-border-color));
+    box-shadow: none;
   }
 }
 
-@mixin select-validation-state($color) {
+@mixin select-validation-state($color, $hover-color: null) {
   border-color: $color;
+  box-shadow: inset 0 0 0 1px $color;
 
   &:not(.disabled):not(.open):hover {
-    border-color: color-mix(in srgb, $color 75%, black);
-    box-shadow: 0 0 0 1px color-mix(in srgb, $color 22%, transparent);
+    @if $hover-color {
+      border-color: $hover-color;
+    } @else {
+      border-color: color-mix(in srgb, $color 75%, black);
+    }
+    box-shadow: none;
   }
 
   &.selected .leading-slot,
@@ -22,11 +28,17 @@
     color: $color;
   }
 
-  &.open,
-  &:not(.disabled):focus-visible {
+  &.open {
     outline: none;
     border-color: $color;
-    box-shadow: 0 0 0 1px $color;
+    box-shadow: inset 0 0 0 1px $color;
+  }
+
+  &:not(.disabled):focus-visible:not(.open) {
+    outline: 2px solid $color;
+    outline-offset: 2px;
+    border-color: $color;
+    box-shadow: inset 0 0 0 1px $color;
   }
 }
 
@@ -201,7 +213,10 @@
   &.invalid:not(.disabled) {
     --select-pressed-border: #{ion-theme(select-error-pressed-border-color)};
 
-    @include select-validation-state(ion-theme(select-error-color));
+    @include select-validation-state(
+      ion-theme(select-error-color),
+      ion-theme(select-error-hover-border-color)
+    );
     @include select-chip-colors(
       color-mix(
         in srgb,
