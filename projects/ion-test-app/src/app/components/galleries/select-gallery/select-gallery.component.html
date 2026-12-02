@@ -39,8 +39,8 @@
             [supportingText]="state().supportingText"
             [multiple]="state().multiple"
             [size]="state().size"
-            [invalid]="state().validation === 'invalid' || state().validation === 'both'"
-            [valid]="state().validation === 'valid' || state().validation === 'both'"
+            [invalid]="state().invalid"
+            [status]="state().status"
             [required]="state().required"
             [disabled]="state().disabled"
             [loading]="state().loading"
@@ -104,12 +104,12 @@
         ></ion-select>
 
         <ion-select
-          label="Validação (invalid / valid)"
+          label="Status (status)"
           size="base"
           [required]="true"
-          [options]="validationOptions"
-          [value]="state().validation"
-          (valueChange)="updateState({ validation: $event })"
+          [options]="statusOptions"
+          [value]="state().status"
+          (valueChange)="updateState({ status: $event })"
         ></ion-select>
 
         <ion-select

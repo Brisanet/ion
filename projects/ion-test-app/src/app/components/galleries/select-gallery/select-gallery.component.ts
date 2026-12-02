@@ -11,9 +11,9 @@ import {
   IonInputComponent,
   IonSelectComponent,
   IonSelectSize,
+  IonSelectStatus,
 } from 'ion';
 
-type ValidationMode = 'default' | 'invalid' | 'valid' | 'both';
 type OptionsScenario =
   | 'default'
   | 'with-disabled'
@@ -24,6 +24,7 @@ type ToggleKey =
   | 'enableSearch'
   | 'required'
   | 'disabled'
+  | 'invalid'
   | 'loading'
   | 'returnFullObject'
   | 'leadingSlot'
@@ -33,7 +34,7 @@ type SelectOption = DropdownItem & { nome?: string; codigo?: number };
 type SandboxState = {
   multiple: boolean;
   size: IonSelectSize;
-  validation: ValidationMode;
+  status: IonSelectStatus;
   scenario: OptionsScenario;
   label: string;
   placeholder: string;
@@ -41,6 +42,7 @@ type SandboxState = {
   enableSearch: boolean;
   required: boolean;
   disabled: boolean;
+  invalid: boolean;
   loading: boolean;
   returnFullObject: boolean;
   leadingSlot: boolean;
@@ -49,17 +51,16 @@ type SandboxState = {
   value: unknown;
 };
 
-const SUPPORTING_MESSAGES: Record<ValidationMode, string> = {
+const SUPPORTING_MESSAGES: Record<IonSelectStatus, string> = {
   default: 'Texto de apoio configurado no sandbox.',
-  invalid: 'Selecione uma opção válida para continuar.',
-  valid: 'Seleção validada com sucesso.',
-  both: 'Invalid sobrepõe valid quando ambos estão ativos.',
+  error: 'Selecione uma opção válida para continuar.',
+  success: 'Seleção validada com sucesso.',
 };
 
 const INITIAL_STATE: SandboxState = {
   multiple: false,
   size: 'base',
-  validation: 'default',
+  status: 'default',
   scenario: 'default',
   label: 'Frutas selecionadas',
   placeholder: 'Selecione uma opção',
@@ -67,6 +68,7 @@ const INITIAL_STATE: SandboxState = {
   enableSearch: true,
   required: false,
   disabled: false,
+  invalid: false,
   loading: false,
   returnFullObject: false,
   leadingSlot: false,
@@ -98,11 +100,10 @@ export class SelectGalleryComponent {
     { label: 'Base (48px)', key: 'base' },
     { label: 'Large (56px)', key: 'large' },
   ];
-  readonly validationOptions: DropdownItem[] = [
+  readonly statusOptions: DropdownItem[] = [
     { label: 'Default', key: 'default' },
-    { label: 'Inválido (invalid)', key: 'invalid' },
-    { label: 'Válido (valid)', key: 'valid' },
-    { label: 'Ambos (precedência invalid)', key: 'both' },
+    { label: 'Erro (error)', key: 'error' },
+    { label: 'Sucesso (success)', key: 'success' },
   ];
   readonly scenarioOptions: DropdownItem[] = [
     { label: 'Padrão (8 frutas)', key: 'default' },
@@ -134,6 +135,12 @@ export class SelectGalleryComponent {
       fieldLabel: 'Desabilitado (disabled)',
       activeLabel: 'Disabled: Sim',
       inactiveLabel: 'Disabled: Não',
+    },
+    {
+      key: 'invalid',
+      fieldLabel: 'Inválido (invalid) - Antigo select',
+      activeLabel: 'Invalid: Sim',
+      inactiveLabel: 'Invalid: Não',
     },
     {
       key: 'loading',
@@ -207,11 +214,11 @@ export class SelectGalleryComponent {
 
   updateState(patch: Partial<SandboxState>): void {
     const current = this.state();
-    const validationChanged =
-      patch.validation !== undefined && patch.validation !== current.validation;
+    const statusChanged =
+      patch.status !== undefined && patch.status !== current.status;
     const supportingText =
-      validationChanged && patch.validation !== undefined
-        ? SUPPORTING_MESSAGES[patch.validation]
+      statusChanged && patch.status !== undefined
+        ? SUPPORTING_MESSAGES[patch.status]
         : undefined;
     const scenarioChanged =
       patch.scenario !== undefined && patch.scenario !== current.scenario;
