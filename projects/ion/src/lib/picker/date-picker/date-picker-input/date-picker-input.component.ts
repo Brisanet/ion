@@ -73,7 +73,6 @@ export class IonDatePickerInputComponent {
     }
     return this.layout();
   });
-
   singleInputValue = computed(() => {
     const dates = this.dateParts();
     return dates.length > 1 ? `${dates[0]} - ${dates[1]}` : (dates[0] ?? '');
@@ -81,12 +80,22 @@ export class IonDatePickerInputComponent {
 
   startPlaceholder = computed(() => {
     const p = this.placeholder();
-    return Array.isArray(p) ? p[0] ?? 'Selecione a data' : p;
+    if (Array.isArray(p)) {
+      return p[0] ?? 'Data inicial';
+    }
+    return this.rangePicker() && p === 'Selecione a data'
+      ? 'Data inicial'
+      : p;
   });
 
   endPlaceholder = computed(() => {
     const p = this.placeholder();
-    return Array.isArray(p) ? p[1] ?? 'Selecione a data' : p;
+    if (Array.isArray(p)) {
+      return p[1] ?? 'Data final';
+    }
+    return this.rangePicker() && p === 'Selecione a data'
+      ? 'Data final'
+       : p;
   });
 
   singleInvalid = computed(() => this.rangeStartInvalid() || this.rangeEndInvalid());
