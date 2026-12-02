@@ -35,10 +35,7 @@ export class TextInputRangeGalleryComponent {
 
   readonly CalendarDirection = CalendarDirection;
 
-  readonly preselectedSingleDate: string[] = ['10/11/2026'];
   readonly preselectedRangeDates: string[] = ['10/11/2026', '25/11/2026'];
-
-  selectedValues = signal<Record<string, string>>({});
 
   sandboxRange = signal<boolean>(false);
   sandboxLayout = signal<DatePickerLayout>('default');
@@ -48,7 +45,6 @@ export class TextInputRangeGalleryComponent {
   sandboxBlockWeekends = signal<boolean>(false);
   sandboxIsoFormat = signal<boolean>(false);
   sandboxResetKey = signal<number>(0);
-  sandboxLastEvent = signal<string>('Aguardando interação...');
 
   availableLayouts = computed<DatePickerLayout[]>(() =>
     this.sandboxRange() ? this.rangeLayouts : this.singleLayouts,
@@ -69,7 +65,6 @@ export class TextInputRangeGalleryComponent {
     }
 
     this.sandboxResetKey.update((k) => k + 1);
-    this.sandboxLastEvent.set('Aguardando interação...');
   }
 
   setSandboxLayout(layout: DatePickerLayout): void {
@@ -78,33 +73,8 @@ export class TextInputRangeGalleryComponent {
     }
   }
 
-  onDateChange(key: string, dates: string[]): void {
-    this.selectedValues.update((current) => ({
-      ...current,
-      [key]: this.formatDates(dates),
-    }));
-  }
-
-  onSandboxEvent(dates: string[]): void {
-    this.sandboxLastEvent.set(
-      dates.length ? JSON.stringify(dates) : '[] (limpo)',
-    );
-  }
-
-  getSelection(key: string): string {
-    return this.selectedValues()[key] || 'nenhuma data';
-  }
-
-  private formatDates(dates: string[]): string {
-    if (!dates || dates.length === 0) {
-      return 'nenhuma data';
-    }
-    return dates.join(' → ');
-  }
-
   toggleSandboxIsoFormat(): void {
     this.sandboxIsoFormat.update((v) => !v);
     this.sandboxResetKey.update((k) => k + 1);
-    this.sandboxLastEvent.set('Aguardando interação...');
   }
 }
