@@ -54,17 +54,6 @@
             (valueChange)="updateState({ value: $event })"
             (search)="updateState({ searchTerm: $event })"
           >
-            @if (state().leadingSlot) {
-              <ion-icon ionSelectLeading type="search" [size]="20"></ion-icon>
-            }
-            @if (state().actionSlot) {
-              <ion-button
-                ionSelectAction
-                label="Ação"
-                type="ghost"
-                size="sm"
-              ></ion-button>
-            }
           </ion-select>
         </div>
 

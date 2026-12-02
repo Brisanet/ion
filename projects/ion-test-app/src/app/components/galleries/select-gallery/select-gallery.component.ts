@@ -27,8 +27,6 @@ type ToggleKey =
   | 'invalid'
   | 'loading'
   | 'returnFullObject'
-  | 'leadingSlot'
-  | 'actionSlot';
 type SelectOption = DropdownItem & { nome?: string; codigo?: number };
 
 type SandboxState = {
@@ -45,8 +43,6 @@ type SandboxState = {
   invalid: boolean;
   loading: boolean;
   returnFullObject: boolean;
-  leadingSlot: boolean;
-  actionSlot: boolean;
   searchTerm: string;
   value: unknown;
 };
@@ -71,8 +67,6 @@ const INITIAL_STATE: SandboxState = {
   invalid: false,
   loading: false,
   returnFullObject: false,
-  leadingSlot: false,
-  actionSlot: false,
   searchTerm: '',
   value: null,
 };
@@ -154,18 +148,6 @@ export class SelectGalleryComponent {
       activeLabel: 'Objeto completo',
       inactiveLabel: 'Apenas chave',
     },
-    {
-      key: 'leadingSlot',
-      fieldLabel: 'Slot inicial (ionSelectLeading)',
-      activeLabel: 'Leading: Visível',
-      inactiveLabel: 'Leading: Oculto',
-    },
-    {
-      key: 'actionSlot',
-      fieldLabel: 'Slot de ação (ionSelectAction)',
-      activeLabel: 'Action: Visível',
-      inactiveLabel: 'Action: Oculto',
-    },
   ];
 
   private readonly baseOptions: SelectOption[] = [
@@ -192,9 +174,9 @@ export class SelectGalleryComponent {
       { label: 'Arquivados (indisponível)', key: 'archived', icon: 'trash', disabled: true },
     ],
     'custom-props': [
-      { label: 'Fibra 500 Mega', nome: 'Fibra 500 Mega', codigo: 101 },
-      { label: 'Fibra 1 Giga', nome: 'Fibra 1 Giga', codigo: 102 },
-      { label: 'Link Dedicado Pro', nome: 'Link Dedicado Pro', codigo: 103 },
+      { label: 'Fibra 600 Mega', nome: 'Fibra 600 Mega', codigo: 101 },
+      { label: 'Fibra 800 Mega', nome: 'Fibra 800 Mega', codigo: 102 },
+      { label: 'Fibra + Móvel 5G ', nome: 'Fibra + Móvel 5G', codigo: 103 },
     ],
     empty: [],
   };
