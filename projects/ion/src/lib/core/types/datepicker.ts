@@ -1,6 +1,9 @@
 import { EventEmitter } from '@angular/core';
 
 type FormatDateInput = 'YYYY-MM-DD' | 'DD/MM/YYYY';
+export type DatePickerPlaceholder = string | [string, string];
+export type DatePickerSize = 'base' | 'large';
+export type DatePickerLayout = 'default' | 'split' | 'joined';
 
 export enum CalendarDirection {
   topLeft = 'TOPLEFT',
@@ -12,9 +15,19 @@ export enum CalendarDirection {
 export interface IonDatePickerComponentProps {
   format?: string;
   formatInDateInput?: FormatDateInput;
+  layout?: DatePickerLayout;
+  size?: DatePickerSize;
+  icon?: boolean;
   rangePicker?: boolean;
+  predefinedRanges?: {
+    label: string;
+    duration: string;
+    isFuture?: boolean;
+  }[];
   direction?: CalendarDirection;
   disabledDate?: (currentDate: Date) => boolean;
-  placeholder?: string;
-  event?: EventEmitter<string>;
+  placeholder?: DatePickerPlaceholder;
+  value?: string[];
+  disabled?: boolean;
+  event?: EventEmitter<string[]>;
 }

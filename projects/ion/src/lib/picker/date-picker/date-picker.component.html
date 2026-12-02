@@ -2,7 +2,10 @@
   cdkOverlayOrigin
   #trigger="cdkOverlayOrigin"
   [date]="inputDate()"
-  [rangePicker]="rangePicker()"
+  [rangePicker]="rangePickerEnabled()"
+  [layout]="layout()"
+  [size]="size()"
+  [icon]="icon()"
   [disabled]="disabled()"
   [placeholder]="placeholder()"
   (click)="setVisibleCalendar(!showDatepicker())"
@@ -17,7 +20,7 @@
   (overlayOutsideClick)="setVisibleCalendar(false)"
 >
   <div class="container-calendar" data-testid="container-calendar">
-    <div class="container-body" [class.container-range-body]="rangePicker()">
+    <div class="container-body" [class.container-range-body]="rangePickerEnabled()">
       <div class="header">
         <ion-control-picker
           [month]="calendarMonth()"
@@ -31,7 +34,7 @@
           [goToMonthInCalendar]="goToMonth()"
           [goToYearInCalendar]="goToYear()"
           [currentDate]="currentDate()"
-          [rangePicker]="rangePicker()"
+          [rangePicker]="rangePickerEnabled()"
           [selectedDaysInput]="selectedDay()"
           [disabledDate]="disabledDate()"
           (updateLabelCalendar)="updateLabelCalendar($event)"
@@ -39,7 +42,7 @@
         ></date-picker-calendar>
       </div>
     </div>
-    @if (rangePicker() && predefinedRanges().length) {
+    @if (rangePickerEnabled() && predefinedRanges().length) {
       <div class="container-footer">
         <ion-predefined-range-picker
           [config]="predefinedRanges()"
