@@ -83,7 +83,7 @@
         [size]="size()"
         [value]="singleInputValue()"
         [placeholder]="startPlaceholder()"
-        [iconInput]="hasDate() ? '' : 'calendar'"
+        [iconInput]="icon() ? 'calendar' : ''"
         iconDirection="right"
         [inputButton]="hasDate()"
         [inputButtonConfig]="clearButtonConfig()"
