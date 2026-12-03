@@ -103,8 +103,8 @@ export class ButtonsGalleryComponent {
     { label: 'Disabled', selected: false },
     { label: 'Loading', selected: false },
     { label: 'Expand', selected: false },
-    { label: 'Circular', selected: false },
-    { label: 'Right Icon', selected: false },
+    { label: 'Circular', selected: false, disabled: true },
+    { label: 'Right Icon', selected: false, disabled: true },
   ]);
 
   iconButtonTypeChips = signal([
@@ -170,7 +170,31 @@ export class ButtonsGalleryComponent {
   }
 
   onButtonIconChange(value: unknown): void {
-    this.buttonIcon.set(typeof value === 'string' ? value : '');
+    const icon = typeof value === 'string' ? value : '';
+    this.buttonIcon.set(icon);
+    if (!icon) {
+      this.buttonCircular.set(false);
+      this.buttonRightIcon.set(false);
+    }
+
+    const circular = this.buttonCircular();
+    this.buttonFlagChips.update((chips) =>
+      chips.map((chip) => {
+        if (chip.label !== 'Circular' && chip.label !== 'Right Icon') {
+          return chip;
+        }
+
+        const isRightIcon = chip.label === 'Right Icon';
+        const selected =
+          !!icon && !!chip.selected && !(isRightIcon && circular);
+        return {
+          ...chip,
+          disabled: !icon || (isRightIcon && circular),
+          selected,
+          icon: selected ? 'check' : undefined,
+        };
+      }),
+    );
     this.buttonIconSearch.set('');
   }
 
@@ -227,6 +251,22 @@ export class ButtonsGalleryComponent {
         break;
       case 'Circular':
         this.buttonCircular.set(active);
+        if (active) {
+          this.buttonRightIcon.set(false);
+          this.updateFlagIndicator(this.buttonFlagChips, 'Right Icon', false);
+        }
+        this.buttonFlagChips.update((chips) =>
+          chips.map((chip) =>
+            chip.label === 'Right Icon'
+              ? {
+                  ...chip,
+                  disabled: !this.buttonIcon() || active,
+                  selected: active ? false : !!chip.selected,
+                  icon: active ? undefined : chip.icon,
+                }
+              : chip,
+          ),
+        );
         break;
       case 'Right Icon':
         this.buttonRightIcon.set(active);
