@@ -10,11 +10,6 @@
 .gallery-intro {
   display: grid;
   gap: 8px;
-
-  p {
-    margin: 0;
-    opacity: 0.75;
-  }
 }
 
 .gallery-grid {
@@ -29,10 +24,6 @@
   align-content: start;
   gap: 20px;
   min-width: 0;
-}
-
-.gallery-section + .gallery-section {
-  padding-left: 0;
 }
 
 .gallery-section:first-child {
@@ -127,10 +118,5 @@ ion-divider {
   .gallery-section:first-child {
     padding-right: 0;
     border-right: 0;
-  }
-
-  .gallery-section + .gallery-section {
-    padding-left: 0;
-    border-left: 0;
   }
 }
