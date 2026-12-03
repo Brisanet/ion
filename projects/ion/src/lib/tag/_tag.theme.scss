@@ -2,57 +2,57 @@
 
 $default: (
   success: (
-    background-color: var(--ion-positive-1),
-    border-color: var(--ion-positive-7),
-    color: var(--ion-positive-7),
+    background-color: ion-theme(positive-1),
+    border-color: ion-theme(positive-7),
+    color: ion-theme(positive-7),
   ),
   warning: (
-    background-color: var(--ion-warning-1),
-    border-color: var(--ion-warning-7),
-    color: var(--ion-warning-7),
+    background-color: ion-theme(warning-1),
+    border-color: ion-theme(warning-7),
+    color: ion-theme(warning-7),
   ),
   info: (
-    background-color: var(--ion-info-1),
-    border-color: var(--ion-info-7),
-    color: var(--ion-info-7),
+    background-color: ion-theme(info-1),
+    border-color: ion-theme(info-7),
+    color: ion-theme(info-7),
   ),
   negative: (
-    background-color: var(--ion-negative-1),
-    border-color: var(--ion-negative-7),
-    color: var(--ion-negative-7),
+    background-color: ion-theme(negative-1),
+    border-color: ion-theme(negative-7),
+    color: ion-theme(negative-7),
   ),
   neutral: (
-    background-color: var(--ion-neutral-2),
-    border-color: var(--ion-neutral-7),
-    color: var(--ion-neutral-7),
+    background-color: ion-theme(neutral-2),
+    border-color: ion-theme(neutral-7),
+    color: ion-theme(neutral-7),
   ),
 );
 
 $dark: (
   success: (
-    background-color: var(--ion-neutral-6),
-    border-color: var(--ion-positive-4),
-    color: var(--ion-positive-4),
+    background-color: ion-theme(neutral-6),
+    border-color: ion-theme(positive-4),
+    color: ion-theme(positive-4),
   ),
   warning: (
-    background-color: var(--ion-neutral-6),
-    border-color: var(--ion-warning-4),
-    color: var(--ion-warning-4),
+    background-color: ion-theme(neutral-6),
+    border-color: ion-theme(warning-4),
+    color: ion-theme(warning-4),
   ),
   info: (
-    background-color: var(--ion-neutral-6),
-    border-color: var(--ion-info-5),
-    color: var(--ion-info-5),
+    background-color: ion-theme(neutral-6),
+    border-color: ion-theme(info-5),
+    color: ion-theme(info-5),
   ),
   negative: (
-    background-color: var(--ion-neutral-6),
-    border-color: var(--ion-negative-4),
-    color: var(--ion-negative-4),
+    background-color: ion-theme(neutral-6),
+    border-color: ion-theme(negative-4),
+    color: ion-theme(negative-4),
   ),
   neutral: (
-    background-color: var(--ion-neutral-6),
-    border-color: var(--ion-neutral-1),
-    color: var(--ion-neutral-1),
+    background-color: ion-theme(neutral-6),
+    border-color: ion-theme(neutral-1),
+    color: ion-theme(neutral-1),
   ),
 );
 
