@@ -1,0 +1,149 @@
+<section class="select-gallery">
+  <header class="select-gallery__header">
+    <div>
+      <h2>Galeria do IonSelect</h2>
+      <p>
+        Configure propriedades e estados em tempo real para testar o
+        <code>IonSelectComponent</code>.
+      </p>
+    </div>
+  </header>
+
+  <section class="select-gallery__group" aria-labelledby="select-gallery-sandbox">
+    <div class="select-gallery__section-bar">
+      <h3 id="select-gallery-sandbox">Sandbox configurável</h3>
+      <div class="select-gallery__actions">
+        <ion-button
+          label="Limpar seleção"
+          type="primary"
+          size="md"
+          iconType="trash2"
+          (ionOnClick)="updateState({ value: state().multiple ? [] : null })"
+        ></ion-button>
+        <ion-button
+          label="Resetar sandbox"
+          type="secondary"
+          size="md"
+          iconType="refresh-cw"
+          (ionOnClick)="reset()"
+        ></ion-button>
+      </div>
+    </div>
+
+    <div class="select-gallery__sandbox">
+      <div class="select-gallery__stage">
+        <div class="select-gallery__stage-preview">
+          <ion-select
+            [label]="state().label"
+            [placeholder]="state().placeholder"
+            [supportingText]="state().supportingText"
+            [multiple]="state().multiple"
+            [size]="state().size"
+            [invalid]="state().invalid"
+            [status]="state().status"
+            [required]="state().required"
+            [disabled]="state().disabled"
+            [loading]="state().loading"
+            [enableSearch]="state().enableSearch"
+            [returnFullObject]="state().returnFullObject"
+            [propLabel]="propLabel()"
+            [propValue]="propValue()"
+            [options]="options()"
+            [value]="state().value"
+            [searchOptions]="{ placeholder: 'Filtrar opções...' }"
+            (valueChange)="updateState({ value: $event })"
+            (search)="updateState({ searchTerm: $event })"
+          >
+          </ion-select>
+        </div>
+
+        <div class="select-gallery__telemetry">
+          <div>
+            <strong>Value emitido:</strong>
+            <code>{{ formattedValue() }}</code>
+          </div>
+          <div>
+            <strong>Props ativas:</strong>
+            <code>label="{{ propLabel() }}" · value="{{ propValue() }}"</code>
+          </div>
+          <div>
+            <strong>Termo de busca:</strong>
+            <code>{{ state().searchTerm || '""' }}</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="select-gallery__control-row">
+        <ion-select
+          label="Modo (multiple)"
+          size="base"
+          [required]="true"
+          [options]="modeOptions"
+          [value]="state().multiple ? 'multi' : 'single'"
+          (valueChange)="updateState({ multiple: $event === 'multi' })"
+        ></ion-select>
+
+        <ion-select
+          label="Tamanho (size)"
+          size="base"
+          [required]="true"
+          [options]="sizeOptions"
+          [value]="state().size"
+          (valueChange)="updateState({ size: $event })"
+        ></ion-select>
+
+        <ion-select
+          label="Status (status)"
+          size="base"
+          [required]="true"
+          [options]="statusOptions"
+          [value]="state().status"
+          (valueChange)="updateState({ status: $event })"
+        ></ion-select>
+
+        <ion-select
+          label="Conjunto de opções"
+          size="base"
+          [required]="true"
+          [options]="scenarioOptions"
+          [value]="state().scenario"
+          (valueChange)="updateState({ scenario: $event })"
+        ></ion-select>
+
+        <div class="select-gallery__field">
+          <span class="select-gallery__field-label">Rótulo (label)</span>
+          <ion-input
+            placeholder="Vazio usa placeholder no aria-label..."
+            [clearButton]="true"
+            [value]="state().label"
+            (valueChange)="updateState({ label: $event })"
+          ></ion-input>
+        </div>
+
+        <div class="select-gallery__field">
+          <span class="select-gallery__field-label">Texto de apoio (supportingText)</span>
+          <ion-input
+            placeholder="Digite o texto de apoio..."
+            [clearButton]="true"
+            [value]="state().supportingText"
+            (valueChange)="updateState({ supportingText: $event })"
+          ></ion-input>
+        </div>
+
+        @for (ctrl of toggleControls; track ctrl.key) {
+          <div class="select-gallery__field">
+            <span class="select-gallery__field-label">{{ ctrl.fieldLabel }}</span>
+            <ion-button
+              [label]="state()[ctrl.key] ? ctrl.activeLabel : ctrl.inactiveLabel"
+              [type]="state()[ctrl.key] ? 'primary' : 'secondary'"
+              [iconType]="state()[ctrl.key] ? 'check' : 'close'"
+              size="lg"
+              [expand]="true"
+              (ionOnClick)="toggle(ctrl.key)"
+            ></ion-button>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+</section>
