@@ -7,7 +7,6 @@ import {
 import {
   DropdownItem,
   IonButtonComponent,
-  IonIconComponent,
   IonInputComponent,
   IonSelectComponent,
   IonSelectSize,
@@ -77,7 +76,6 @@ const INITIAL_STATE: SandboxState = {
     IonSelectComponent,
     IonButtonComponent,
     IonInputComponent,
-    IonIconComponent,
   ],
   templateUrl: './select-gallery.component.html',
   styleUrl: './select-gallery.component.scss',
@@ -226,6 +224,7 @@ export class SelectGalleryComponent {
         ...state,
         [key]: enabled,
         ...(key === 'enableSearch' && !enabled ? { searchTerm: '' } : {}),
+        ...(key === 'returnFullObject' ? { value: state.multiple ? [] : null } : {}),
       };
     });
   }
