@@ -37,7 +37,7 @@
 
 .gallery-section:first-child {
   padding-right: 24px;
-  border-right: 1px solid var(--ion-color-border, #e0e0e0);
+  border-right: 1px solid var(--ion-neutral-3);
 }
 
 .gallery-card {
@@ -90,9 +90,9 @@
   gap: 12px;
   min-height: 64px;
   padding: 16px;
-  border: 1px solid var(--ion-color-border, #e0e0e0);
+  border: 1px solid var(--ion-neutral-3);
   border-radius: 8px;
-  background: var(--ion-color-background, #fff);
+  background: var(--ion-neutral-1);
   box-sizing: border-box;
 }
 
