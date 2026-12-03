@@ -114,6 +114,146 @@ describe('IonSelectComponent', () => {
     ).toHaveLength(2);
   });
 
+  describe('multiple selection with remote search', () => {
+    it('should not duplicate hidden selected items when selecting a new option by click after options change', async () => {
+      const fixture = TestBed.createComponent(IonSelectComponent);
+      const valueChangeSpy = jest.fn((val) => {
+        fixture.componentRef.setInput('value', val);
+      });
+      fixture.componentInstance.valueChange.subscribe(valueChangeSpy);
+
+      const initialOptions: DropdownItem[] = [
+        { label: 'Fortaleza', key: 'fortaleza' },
+        { label: 'Pereiro', key: 'pereiro' },
+      ];
+      fixture.componentRef.setInput('options', initialOptions);
+      fixture.componentRef.setInput('multiple', true);
+      fixture.componentRef.setInput('enableSearch', true);
+      fixture.componentRef.setInput('returnFullObject', true);
+      fixture.componentRef.setInput('value', []);
+      fixture.detectChanges();
+
+      // Select the first option
+      fixture.componentInstance.handleDropdownSelection([initialOptions[0]]);
+      fixture.detectChanges();
+
+      // Simulate remote search removing the already selected option from the list
+      const remoteOptions: DropdownItem[] = [
+        { label: 'Quixadá', key: 'quixada' },
+      ];
+      fixture.componentRef.setInput('options', remoteOptions);
+      fixture.detectChanges();
+
+      valueChangeSpy.mockClear();
+
+      // Select the new option by clicking in the dropdown
+      fixture.componentInstance.handleDropdownSelection([remoteOptions[0]]);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.dropdownSelectedItems()).toHaveLength(2);
+      expect(valueChangeSpy).toHaveBeenCalledWith([
+        initialOptions[0],
+        remoteOptions[0],
+      ]);
+    });
+
+    it('should not duplicate hidden selected items when selecting a new option by keyboard after options change', async () => {
+      const fixture = TestBed.createComponent(IonSelectComponent);
+      const valueChangeSpy = jest.fn((val) => {
+        fixture.componentRef.setInput('value', val);
+      });
+      fixture.componentInstance.valueChange.subscribe(valueChangeSpy);
+
+      const initialOptions: DropdownItem[] = [
+        { label: 'Fortaleza', key: 'fortaleza' },
+        { label: 'Pereiro', key: 'pereiro' },
+      ];
+      fixture.componentRef.setInput('options', initialOptions);
+      fixture.componentRef.setInput('multiple', true);
+      fixture.componentRef.setInput('enableSearch', true);
+      fixture.componentRef.setInput('returnFullObject', true);
+      fixture.componentRef.setInput('value', []);
+      fixture.detectChanges();
+
+      // Select the first option via keyboard
+      fixture.componentInstance.selectOption(initialOptions[0]);
+      fixture.detectChanges();
+
+      // Simulate remote search removing the already selected option from the list
+      const remoteOptions: DropdownItem[] = [
+        { label: 'Quixadá', key: 'quixada' },
+      ];
+      fixture.componentRef.setInput('options', remoteOptions);
+      fixture.detectChanges();
+
+      valueChangeSpy.mockClear();
+
+      // Select the new option via keyboard
+      fixture.componentInstance.selectOption(remoteOptions[0]);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.dropdownSelectedItems()).toHaveLength(2);
+      expect(valueChangeSpy).toHaveBeenCalledWith([
+        initialOptions[0],
+        remoteOptions[0],
+      ]);
+    });
+  });
+
+  describe('search and localFilter behavior', () => {
+    it('should not filter options locally by default (localFilter = false) when remote search returns non-exact matches', () => {
+      const fixture = TestBed.createComponent(IonSelectComponent);
+      const searchSpy = jest.fn();
+      fixture.componentInstance.search.subscribe(searchSpy);
+
+      fixture.componentRef.setInput('enableSearch', true);
+      fixture.componentRef.setInput('options', [
+        { label: 'São Paulo', key: 'sp' },
+      ]);
+      fixture.detectChanges();
+
+      // Simulate accent-insensitive remote search
+      fixture.componentInstance.handleSearch('sao');
+      fixture.detectChanges();
+
+      expect(searchSpy).toHaveBeenCalledWith('sao');
+      expect(fixture.componentInstance.dropdownOptions()).toHaveLength(1);
+      expect(fixture.componentInstance.dropdownOptions()[0].label).toBe(
+        'São Paulo'
+      );
+    });
+
+    it('should filter options locally when enableSearch and localFilter are both true', () => {
+      const fixture = TestBed.createComponent(IonSelectComponent);
+      const searchSpy = jest.fn();
+      fixture.componentInstance.search.subscribe(searchSpy);
+
+      fixture.componentRef.setInput('enableSearch', true);
+      fixture.componentRef.setInput('localFilter', true);
+      fixture.componentRef.setInput('options', [
+        { label: 'Fortaleza', key: 'fortaleza' },
+        { label: 'Quixadá', key: 'quixada' },
+        { label: 'Sobral', key: 'sobral' },
+      ]);
+      fixture.detectChanges();
+
+      fixture.componentInstance.handleSearch('qui');
+      fixture.detectChanges();
+
+      expect(searchSpy).toHaveBeenCalledWith('qui');
+      expect(fixture.componentInstance.dropdownOptions()).toHaveLength(1);
+      expect(fixture.componentInstance.dropdownOptions()[0].label).toBe(
+        'Quixadá'
+      );
+
+      // Clear local filter term when closing the dropdown
+      fixture.componentInstance.closeDropdown();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.dropdownOptions()).toHaveLength(3);
+    });
+  });
+
   it('should not open dropdown when disabled and close if disabled becomes true', async () => {
     const fixture = TestBed.createComponent(IonSelectComponent);
     fixture.componentRef.setInput('options', options);
@@ -316,7 +456,7 @@ describe('IonSelectComponent', () => {
       fixture.detectChanges();
 
       expect(screen.getByRole('status').textContent).toContain(
-        '3 options available. No option selected.'
+        '3 opções disponíveis. Nenhuma opção selecionada.'
       );
       expect(trigger.getAttribute('aria-activedescendant')).toBe(
         `${fixture.componentInstance.listboxId}-option-0`
