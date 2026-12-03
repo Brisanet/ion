@@ -50,12 +50,14 @@ export class ButtonsGalleryComponent {
 
   buttonIconSearch = signal('');
   iconButtonSearch = signal('');
+  private readonly iconButtonOptionsRevision = signal(0);
   buttonIconOptions = computed(() =>
     this.filterIconOptions(this.buttonIconSearch()),
   );
-  iconButtonOptions = computed(() =>
-    this.filterIconOptions(this.iconButtonSearch()),
-  );
+  iconButtonOptions = computed(() => {
+    this.iconButtonOptionsRevision();
+    return this.filterIconOptions(this.iconButtonSearch());
+  });
 
   // ==== Shared Controls ====================================================
   // Button controls
@@ -177,9 +179,11 @@ export class ButtonsGalleryComponent {
   }
 
   onIconButtonChange(value: unknown): void {
-    this.iconType.set(
-      typeof value === 'string' && value ? (value as IconType) : 'pencil',
-    );
+    const hasSelection = typeof value === 'string' && value.length > 0;
+    this.iconType.set(hasSelection ? (value as IconType) : 'pencil');
+    if (!hasSelection) {
+      this.iconButtonOptionsRevision.update((revision) => revision + 1);
+    }
     this.iconButtonSearch.set('');
   }
 
