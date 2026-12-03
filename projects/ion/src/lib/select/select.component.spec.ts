@@ -200,6 +200,60 @@ describe('IonSelectComponent', () => {
     });
   });
 
+  describe('search and localFilter behavior', () => {
+    it('should not filter options locally by default (localFilter = false) when remote search returns non-exact matches', () => {
+      const fixture = TestBed.createComponent(IonSelectComponent);
+      const searchSpy = jest.fn();
+      fixture.componentInstance.search.subscribe(searchSpy);
+
+      fixture.componentRef.setInput('enableSearch', true);
+      fixture.componentRef.setInput('options', [
+        { label: 'São Paulo', key: 'sp' },
+      ]);
+      fixture.detectChanges();
+
+      // Simulate accent-insensitive remote search
+      fixture.componentInstance.handleSearch('sao');
+      fixture.detectChanges();
+
+      expect(searchSpy).toHaveBeenCalledWith('sao');
+      expect(fixture.componentInstance.dropdownOptions()).toHaveLength(1);
+      expect(fixture.componentInstance.dropdownOptions()[0].label).toBe(
+        'São Paulo'
+      );
+    });
+
+    it('should filter options locally when enableSearch and localFilter are both true', () => {
+      const fixture = TestBed.createComponent(IonSelectComponent);
+      const searchSpy = jest.fn();
+      fixture.componentInstance.search.subscribe(searchSpy);
+
+      fixture.componentRef.setInput('enableSearch', true);
+      fixture.componentRef.setInput('localFilter', true);
+      fixture.componentRef.setInput('options', [
+        { label: 'Fortaleza', key: 'fortaleza' },
+        { label: 'Quixadá', key: 'quixada' },
+        { label: 'Sobral', key: 'sobral' },
+      ]);
+      fixture.detectChanges();
+
+      fixture.componentInstance.handleSearch('qui');
+      fixture.detectChanges();
+
+      expect(searchSpy).toHaveBeenCalledWith('qui');
+      expect(fixture.componentInstance.dropdownOptions()).toHaveLength(1);
+      expect(fixture.componentInstance.dropdownOptions()[0].label).toBe(
+        'Quixadá'
+      );
+
+      // Clear local filter term when closing the dropdown
+      fixture.componentInstance.closeDropdown();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.dropdownOptions()).toHaveLength(3);
+    });
+  });
+
   it('should not open dropdown when disabled and close if disabled becomes true', async () => {
     const fixture = TestBed.createComponent(IonSelectComponent);
     fixture.componentRef.setInput('options', options);

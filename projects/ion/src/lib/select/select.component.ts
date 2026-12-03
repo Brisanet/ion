@@ -75,6 +75,7 @@ export class IonSelectComponent {
   invalid = input<boolean>(false);
   status = input<IonSelectStatus>('default');
   enableSearch = input<boolean>(false);
+  localFilter = input<boolean>(false);
   searchOptions = input<DropdownParams['searchOptions']>();
   propLabel = input<string>('label');
   propValue = input<string>('key');
@@ -142,9 +143,11 @@ export class IonSelectComponent {
 
   dropdownOptions = computed(() => {
     const selectedItems = this.dropdownSelectedItems();
-    const searchTerm = this.enableSearch()
-      ? this.searchTerm().trim().toLowerCase()
-      : '';
+    const term =
+      this.enableSearch() && this.localFilter()
+        ? this.searchTerm().trim().toLowerCase()
+        : '';
+
     return this.options()
       .map((option) => ({
         ...option,
@@ -152,8 +155,7 @@ export class IonSelectComponent {
       }))
       .filter(
         (option) =>
-          !searchTerm ||
-          this.getOptionLabel(option).toLowerCase().includes(searchTerm)
+          !term || this.getOptionLabel(option).toLowerCase().includes(term)
       );
   });
 
