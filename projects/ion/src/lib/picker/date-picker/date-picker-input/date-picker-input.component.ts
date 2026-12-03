@@ -7,6 +7,7 @@ import {
   inject,
   input,
   output,
+  model,
   signal,
 } from '@angular/core';
 import { IonInputComponent } from '../../../input/input.component';
@@ -58,7 +59,7 @@ export class IonDatePickerInputComponent {
   valid = input<boolean | [boolean, boolean]>(false);
 
   pointerFocus = signal<boolean>(false);
-  activeSplitInput = signal<'start' | 'end'>('start');
+  activeSplitInput = model<'start' | 'end'>('start');
   
   dateParts = computed(() => {
     const date = this.date();

@@ -7,6 +7,7 @@ import {
   effect,
   input,
   output,
+  inject,
   signal,
   viewChild,
 } from '@angular/core';
@@ -52,6 +53,7 @@ import { A11yModule } from '@angular/cdk/a11y';
 ],
   templateUrl: './date-picker.component.html',
   styleUrls: ['./date-picker.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[attr.layout]': 'layout()',
     '[attr.size]': 'size()',
@@ -86,6 +88,7 @@ export class IonDatepickerComponent {
   showDatepicker = signal(false);
   calendarMonth = signal<string>('');
   calendarYear = signal<string>('');
+  calendarAnnouncement = signal<string>('');
   calendarControlAction = signal<
     { action: CalendarControlActions } | undefined
   >(undefined);
@@ -95,10 +98,15 @@ export class IonDatepickerComponent {
   disabled = input<boolean>(false);
   
   private returnFocusWithPointer = false;
-  private elementRef!: ElementRef<HTMLElement>;
+  private hasInitializedLabel = false;
+  private readonly elementRef!: ElementRef<HTMLElement>;
   private readonly overlay = viewChild(CdkConnectedOverlay);
   private readonly controlPicker = viewChild<IonControlPickerComponent>('controlPicker');
   private readonly calendarGrid = viewChild<IonDatePickerCalendarComponent>('calendarGrid');
+  private static nextId = 0;
+  readonly pickerId = `ion-date-picker-${IonDatepickerComponent.nextId++}`;
+  readonly monthLabelId = `${this.pickerId}-month`;
+  readonly yearLabelId = `${this.pickerId}-year`;
 
   rangePickerEnabled = computed(
     () => this.rangePicker() && this.layout() !== 'joined',
@@ -185,9 +193,7 @@ export class IonDatepickerComponent {
     return [selected[INITIAL_RANGE].format(format)];
   });
 
-  constructor(private host: ElementRef<HTMLElement>) {
-    this.elementRef = host;
-
+  constructor() {
     effect(
       () => {
         const value = this.value();
@@ -214,7 +220,11 @@ export class IonDatepickerComponent {
   onTriggerClick(): void {
     this.returnFocusWithPointer = false;
     if (!this.disabled()) {
-      this.setVisibleCalendar(!this.showDatepicker());
+      const nextState = !this.showDatepicker();
+      this.setVisibleCalendar(nextState);
+      if (nextState) {
+        setTimeout(() => this.focusCalendarGrid());
+      }
     }
   }
 
@@ -232,7 +242,7 @@ export class IonDatepickerComponent {
     }
 
     setTimeout(() => {
-      this.controlPicker()?.focusFirstControl();
+      this.focusCalendarGrid();
     });
   }
 
@@ -301,8 +311,14 @@ export class IonDatepickerComponent {
   }
 
   updateLabelCalendar({ month, year }: UpdateLabelCalendar): void {
-    this.calendarMonth.set(month[0].toLocaleUpperCase() + month.substring(1));
+    const formattedMonth = month[0].toLocaleUpperCase() + month.substring(1);
+    this.calendarMonth.set(formattedMonth);
     this.calendarYear.set(year);
+
+    if (this.hasInitializedLabel) {
+      this.calendarAnnouncement.set(`${formattedMonth} de ${year} carregado`);
+    }
+    this.hasInitializedLabel = true;
   }
 
   onSelectPredefinedRange(predefinedRange: PreDefinedRangeConfig): void {
@@ -322,14 +338,17 @@ export class IonDatepickerComponent {
   }
 
   dateSelected(data: Day[]): void {
+    const wasOpen = this.showDatepicker();
     const selected = this.rangePickerEnabled() ? [...data] : data.slice(0, 1);
     arrangeDates(selected);
     this.selectedDay.set(selected);
     const formatted = this.getFinalFormatDate(selected);
     this.event.emit(formatted);
     this.currentDate.set(formatted);
-    this.setVisibleCalendar(false);
-    this.closeAndReturnFocus();
+
+    if (wasOpen){
+      this.closeAndReturnFocus();
+    }
   }
 
   clearDate(): void {

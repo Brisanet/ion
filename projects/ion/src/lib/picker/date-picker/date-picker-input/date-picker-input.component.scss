@@ -2,16 +2,30 @@
 @import '../../../../styles/themes/theme.scss';
 
 $split-gap: 8px;
-//TO DO: Ainda há necessidade de garantir pleno funcionamento dos novos estados de valid e invalid
+
 @mixin focus-double-ring($focus-color) {
   outline: 2px solid $focus-color;
   outline-offset: 2px;
 }
 
 @mixin picker-tokens($variant) {
-  --picker-hover-color: #{ion-theme(date-picker-range-input-#{$variant}-hover-color)};
-  --picker-pressed-color: #{ion-theme(date-picker-range-input-#{$variant}-pressed-color)};
-  --picker-selected-color: #{ion-theme(date-picker-range-input-#{$variant}-selected-color)};
+  @if $variant == primary {
+    --picker-border-width: 1px;
+    --picker-base-color: #{ion-theme(date-picker-range-input-border-color)};
+    --picker-hover-color: #{ion-theme(date-picker-range-input-primary-hover-color)};
+    --picker-pressed-color: #{ion-theme(date-picker-range-input-primary-pressed-color)};
+    --picker-selected-color: #{ion-theme(date-picker-range-input-primary-selected-color)};
+    --picker-active-border-color: var(--picker-selected-color);
+    --picker-focus-border-color: var(--picker-hover-color);
+  } @else {
+    --picker-border-width: 2px;
+    --picker-base-color: #{ion-theme(date-picker-range-input-#{$variant}-color)};
+    --picker-hover-color: #{ion-theme(date-picker-range-input-#{$variant}-hover-color)};
+    --picker-pressed-color: #{ion-theme(date-picker-range-input-#{$variant}-pressed-color)};
+    --picker-selected-color: #{ion-theme(date-picker-range-input-#{$variant}-selected-color)};
+    --picker-active-border-color: var(--picker-pressed-color);
+    --picker-focus-border-color: var(--picker-hover-color);
+  }
 }
 
 @keyframes picker-select-glow {
@@ -24,7 +38,7 @@ $split-gap: 8px;
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--picker-pressed-color) 35%, transparent);
   }
   100% {
-    border-color: var(--picker-selected-color);
+    border-color: var(--picker-active-border-color);
     box-shadow: 0 0 2px 2px color-mix(in srgb, var(--picker-selected-color) 45%, transparent);
   }
 }
@@ -37,6 +51,9 @@ $split-gap: 8px;
 .layout-split,
 .layout-joined {
   @include picker-tokens(primary);
+  --current-hover-color: #{ion-theme(date-picker-range-input-primary-hover-color)};
+  --current-pressed-color: #{ion-theme(date-picker-range-input-primary-pressed-color)};
+  --current-selected-color: #{ion-theme(date-picker-range-input-primary-selected-color)};
 
   display: flex;
   width: 100%;
@@ -48,9 +65,9 @@ $split-gap: 8px;
   align-items: center;
   height: 48px;
   overflow: hidden;
-  border: 1px solid ion-theme(date-picker-range-input-border-color);
+  border: 1px solid var(--picker-base-color);
   background-color: ion-theme(date-picker-range-input-background-color);
-  transition: border-color 0.15s ease;
+  transition: border-color 90ms ease;
 
   &.size-large {
     height: 56px;
@@ -58,27 +75,28 @@ $split-gap: 8px;
 
   &.valid:not(.disabled) {
     @include picker-tokens(success);
-    border-color: var(--picker-selected-color);
+    border-width: 2px;
   }
 
   &.invalid:not(.disabled) {
     @include picker-tokens(error);
-    border-color: var(--picker-selected-color);
+    border-width: 2px;
   }
 
   &:not(.disabled) {
     &:hover:not(:focus-within):not(:active):not(.calendar-open) {
       border-color: var(--picker-hover-color);
+      box-shadow: none;
     }
 
-    &:focus-within,
-    &.calendar-open {
-      border-color: var(--picker-selected-color);
+    &:is(:focus-within, .calendar-open):not(:active) {
+      border-color: var(--picker-active-border-color);
       box-shadow: 0 0 2px 2px color-mix(in srgb, var(--picker-selected-color) 45%, transparent);
     }
 
     &:active {
       border-color: var(--picker-pressed-color);
+      box-shadow: none;
     }
   }
 
@@ -105,53 +123,6 @@ $split-gap: 8px;
     flex-shrink: 0;
     color: ion-theme(date-picker-range-input-text-color);
     user-select: none;
-  }
-}
-
-:host.pointer-focus {
-  .layout-joined:not(.disabled):is(:focus-within, .calendar-open) {
-    animation: picker-select-glow 0.15s ease-out;
-  }
-
-  ::ng-deep {
-    .container-input.calendar-open:not(.disabled) ion-input div.input:not(.disabled),
-    .layout-split:not(.disabled) ion-input.calendar-open div.input:not(.disabled) {
-      animation: picker-select-glow 0.15s ease-out;
-    }
-  }
-}
-
-:host:not(.pointer-focus) ::ng-deep {
-  .layout-joined:not(.disabled):has(input:focus-visible) {
-    border-width: 2px;
-    border-color: var(--picker-hover-color);
-    box-shadow: none;
-    @include focus-double-ring(var(--picker-pressed-color));
-  }
-
-  .container-input:not(.disabled) div.input:not(.disabled):has(input:focus-visible) {
-    border-width: 2px !important;
-    box-shadow: none !important;
-    @include focus-double-ring(var(--picker-pressed-color));
-  }
-
-  .layout-split:not(.disabled):has(input:focus-visible) {
-    @include focus-double-ring(var(--picker-pressed-color));
-
-    &:has(ion-input.valid input:focus-visible, .input.valid input:focus-visible) {
-      @include focus-double-ring(ion-theme(date-picker-range-input-success-pressed-color));
-    }
-
-    &:has(ion-input.invalid input:focus-visible, .input.invalid input:focus-visible) {
-      @include focus-double-ring(ion-theme(date-picker-range-input-error-pressed-color));
-    }
-
-    ion-input:not(.disabled) div.input:not(.disabled):has(input:focus-visible) {
-      border-width: 2px !important;
-      border-color: var(--picker-hover-color) !important;
-      outline: none !important;
-      box-shadow: none !important;
-    }
   }
 }
 
@@ -201,29 +172,85 @@ $split-gap: 8px;
       @include picker-tokens(error);
     }
 
-    ion-input.valid:not(.disabled) div.input:not(.disabled),
-    ion-input div.input.valid:not(.disabled),
-    ion-input.invalid:not(.disabled) div.input:not(.disabled),
-    ion-input div.input.invalid:not(.disabled) {
-      &:hover:not(:focus-within):not(:active) {
-        border-color: var(--picker-hover-color);
-      }
-
-      &:active {
-        border-color: var(--picker-pressed-color);
-      }
-
-      &:focus-within {
-        border-color: var(--picker-hover-color);
-        box-shadow: 0 0 2px 2px color-mix(in srgb, var(--picker-selected-color) 45%, transparent);
-      }
+    ion-input:not(.disabled) div.input:not(.disabled) {
+      border-width: var(--picker-border-width);
+      border-color: var(--picker-base-color);
+      box-shadow: none;
     }
   }
 
-  .container-input.calendar-open:not(.disabled) ion-input div.input:not(.disabled),
-  .layout-split:not(.disabled) ion-input.calendar-open div.input:not(.disabled) {
-    border-width: 1px !important;
-    border-color: var(--picker-hover-color) !important;
-    box-shadow: 0 0 2px 2px color-mix(in srgb, var(--picker-selected-color) 45%, transparent) !important;
+  .container-input:not(.calendar-open):not(.disabled) ion-input:not(.disabled) div.input:not(.disabled):hover:not(:focus-within):not(:active),
+  .layout-split:not(.disabled) ion-input:not(.calendar-open):not(.disabled) div.input:not(.disabled):hover:not(:focus-within):not(:active) {
+    border-width: var(--picker-border-width);
+    border-color: var(--picker-hover-color);
+    box-shadow: none;
+  }
+
+  .container-input:not(.disabled) ion-input:not(.disabled) div.input:not(.disabled):focus-within:not(:active),
+  .container-input.calendar-open:not(.disabled) ion-input:not(.disabled) div.input:not(.disabled):not(:active),
+  .layout-split:not(.disabled) ion-input:not(.disabled) div.input:not(.disabled):focus-within:not(:active),
+  .layout-split:not(.disabled) ion-input.calendar-open:not(.disabled) div.input:not(.disabled):not(:active) {
+    border-width: var(--picker-border-width);
+    border-color: var(--picker-active-border-color);
+    box-shadow: 0 0 2px 2px color-mix(in srgb, var(--picker-selected-color) 45%, transparent);
+  }
+
+  .container-input:not(.disabled) ion-input:not(.disabled) div.input:not(.disabled):active,
+  .layout-split:not(.disabled) ion-input:not(.disabled) div.input:not(.disabled):active {
+    border-width: var(--picker-border-width);
+    border-color: var(--picker-pressed-color);
+    box-shadow: none;
+    animation: none !important;
+  }
+}
+
+
+:host.pointer-focus {
+  .layout-joined:not(.disabled):is(:focus-within, .calendar-open):not(:active) {
+    animation: picker-select-glow 90ms ease-out;
+  }
+
+  ::ng-deep {
+    .container-input:not(.disabled) ion-input div.input:not(.disabled):focus-within:not(:active),
+    .container-input.calendar-open:not(.disabled) ion-input div.input:not(.disabled):not(:active),
+    .layout-split:not(.disabled) ion-input div.input:not(.disabled):focus-within:not(:active),
+    .layout-split:not(.disabled) ion-input.calendar-open div.input:not(.disabled):not(:active) {
+      animation: picker-select-glow 90ms ease-out;
+    }
+  }
+}
+
+:host:not(.pointer-focus) ::ng-deep {
+  .layout-joined:not(.disabled):has(input:focus-visible) {
+    border-width: 2px !important;
+    border-color: var(--picker-focus-border-color) !important;
+    box-shadow: none !important;
+    @include focus-double-ring(var(--picker-pressed-color));
+  }
+
+  .container-input:not(.disabled) ion-input div.input:not(.disabled):has(input:focus-visible) {
+    border-width: 2px !important;
+    border-color: var(--picker-focus-border-color) !important;
+    box-shadow: none !important;
+    @include focus-double-ring(var(--picker-pressed-color));
+  }
+
+  .layout-split:not(.disabled):has(input:focus-visible) {
+    @include focus-double-ring(var(--picker-pressed-color));
+
+    &:has(ion-input.valid input:focus-visible, div.input.valid input:focus-visible) {
+      @include focus-double-ring(ion-theme(date-picker-range-input-success-pressed-color));
+    }
+
+    &:has(ion-input.invalid input:focus-visible, div.input.invalid input:focus-visible) {
+      @include focus-double-ring(ion-theme(date-picker-range-input-error-pressed-color));
+    }
+
+    ion-input:not(.disabled) div.input:not(.disabled):has(input:focus-visible) {
+      border-width: 2px !important;
+      border-color: var(--picker-focus-border-color) !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
   }
 }

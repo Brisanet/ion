@@ -5,7 +5,6 @@
       type="ghost"
       iconType="left3"
       aria-label="Ano anterior"
-      [circularButton]="true"
       ionTooltip
       ionTooltipTitle="Ano anterior"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -14,7 +13,6 @@
     <ion-button
       data-testid="btn-previous-month"
       iconType="left2"
-      [circularButton]="true"
       type="ghost"
       aria-label="Mês anterior"
       ionTooltip
@@ -26,6 +24,7 @@
   <div class="container-labels">
     <label
       #monthLabel
+      [id]="monthLabelId()"
       data-testid="label-month"
       role="button"
       tabindex="0"
@@ -43,6 +42,7 @@
     -
     <label
       #yearLabel
+      [id]="yearLabelId()"
       data-testid="label-year"
       role="button"
       tabindex="0"
@@ -62,7 +62,6 @@
     <ion-button
       data-testid="btn-next-month"
       iconType="right2"
-      [circularButton]="true"
       type="ghost"
       aria-label="Próximo mês"
       ionTooltip
@@ -74,7 +73,6 @@
       data-testid="btn-next-year"
       type="ghost"
       iconType="right3"
-      [circularButton]="true"
       aria-label="Próximo ano"
       ionTooltip
       ionTooltipTitle="Próximo ano"
@@ -120,7 +118,6 @@
         type="ghost"
         iconType="left3"
         aria-label="Intervalo de anos anterior"
-        [circularButton]="true"
         ionTooltip
         ionTooltipTitle="Anos anteriores"
         [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -134,7 +131,6 @@
         type="ghost"
         iconType="right3"
         aria-label="Próximo intervalo de anos"
-        [circularButton]="true"
         ionTooltip
         ionTooltipTitle="Próximos anos"
         [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"

@@ -4,6 +4,7 @@
   [date]="inputDate()"
   [rangePicker]="rangePickerEnabled()"
   [layout]="layout()"
+  [(activeSplitInput)]="activeSplitInput"
   [isOpen]="showDatepicker()"
   [size]="size()"
   [icon]="icon()"
@@ -29,17 +30,25 @@
   <div
     class="container-calendar"
     data-testid="container-calendar"
+    role="dialog"
+    aria-modal="false"
+    aria-label="Seletor de data"
     cdkTrapFocus
     (keydown)="onCalendarKeydown()"
     (keydown.escape)="closeAndReturnFocus($event)"
     (pointerdown)="onCalendarPointerDown()"
   >
+    <span class="sr-only" aria-live="polite" aria-atomic="true">
+      {{ calendarAnnouncement() }}
+    </span>
     <div class="container-body" [class.container-range-body]="rangePickerEnabled()">
       <div class="header">
         <ion-control-picker
           #controlPicker
           [month]="calendarMonth()"
+          [monthLabelId]="monthLabelId"
           [year]="calendarYear()"
+          [yearLabelId]="yearLabelId"
           (controlPickerEvent)="events($event)"
           (focusCalendar)="focusCalendarGrid()"    
         ></ion-control-picker>
@@ -47,6 +56,7 @@
       <div class="content">
         <date-picker-calendar
           #calendarGrid
+          [labelledBy]="monthLabelId + ' ' + yearLabelId"
           [calendarControlAction]="calendarControlAction()"
           [goToMonthInCalendar]="goToMonth()"
           [goToYearInCalendar]="goToYear()"

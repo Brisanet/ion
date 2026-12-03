@@ -27,11 +27,17 @@
   }
 
   .month-days {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    grid-row-gap: spacing(2);
-    justify-items: center;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: spacing(2);
+
+    .calendar-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      justify-items: center;
+      align-items: center;
+      width: 100%;
+    }
 
     & button.month-day {
       display: flex;
@@ -102,15 +108,23 @@
       width: 100%;
 
       &.initial {
-        border-radius: 50% 0 0 50%;
+        border-top-left-radius: 12px;
+        border-bottom-left-radius: 12px;
         justify-content: flex-start;
         margin-left: 13px;
       }
 
       &.final {
-        border-radius: 0 50% 50% 0;
+        border-top-left-radius: 12px;
+        border-bottom-left-radius: 12px;
         justify-content: flex-end;
         margin-right: 13px;
+      }
+      &initial.final{
+        width: 24px;
+        margin: 0;
+        border-radius: 12px;
+        justify-content: center;
       }
     }
 
@@ -118,10 +132,7 @@
     .disabled button {
       &,
       &:hover {
-        width: 100%;
-        background-color: ion-theme(
-          date-picker-month-day-text-disabled-background-color
-        ) !important;
+        background-color: transparent;
         color: ion-theme(date-picker-month-day-text-disabled-color);
         cursor: not-allowed;
         user-select: none;

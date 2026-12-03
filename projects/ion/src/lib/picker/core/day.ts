@@ -70,6 +70,18 @@ export class Day {
   }
 
   getAriaLabel(): string {
-    return this.format('YYYY-MM-DD');
+    const locale = this.lang === 'default' ? 'pt-BR' : this.lang;
+    const isPortuguese = locale.toLowerCase().startsWith('pt');
+
+    if (isPortuguese) {
+      return `${this.date} de ${this.month.toLowerCase()} de ${this.year}, ${this.day.toLowerCase()}`;
+    }
+
+    const formattedDate = this.Date.toLocaleDateString(locale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    return `${formattedDate}, ${this.day}`;
   }
 }

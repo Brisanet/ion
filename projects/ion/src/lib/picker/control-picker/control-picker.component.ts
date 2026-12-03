@@ -3,14 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  QueryList,
   Signal,
-  ViewChildren,
   input,
   output,
   signal,
-  effect,
   viewChild,
+  viewChildren,
   inject,
 } from '@angular/core';
 import { IonButtonComponent } from '../../button/button.component';
@@ -50,6 +48,7 @@ export interface IonControlPickerComponentProps {
 ],
   templateUrl: './control-picker.component.html',
   styleUrls: ['./control-picker.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'group',
     'aria-label': 'Datepicker navigation',
@@ -57,7 +56,9 @@ export interface IonControlPickerComponentProps {
 })
 export class IonControlPickerComponent {
   month = input<string>('');
+  monthLabelId = input<string>('calendar-month-label');
   year = input<string>('');
+  yearLabelId = input<string>('calendar-year-label');
   controlPickerEvent = output<ControlEvent>();
   TooltipPosition = TooltipPosition;
 
@@ -81,18 +82,10 @@ export class IonControlPickerComponent {
 
   private readonly monthLabel = viewChild<ElementRef<HTMLElement>>('monthLabel');
   private readonly yearLabel = viewChild<ElementRef<HTMLElement>>('yearLabel');
-  @ViewChildren('monthOption', { read: ElementRef })
-  private monthOptions!: QueryList<ElementRef<HTMLElement>>;
-  @ViewChildren('yearOption', { read: ElementRef })
-  private yearOptions!: QueryList<ElementRef<HTMLElement>>;
-
-  constructor() {
-    effect(() => {
-      if (this.showContainerToChooseYear()) {
-        this.setRangeYear();
-      }
-    });
-  }
+  private readonly monthOptions =
+    viewChildren<ElementRef<HTMLElement>>('monthOption');
+  private readonly yearOptions =
+    viewChildren<ElementRef<HTMLElement>>('yearOption');
 
   handlePreviousYear(): void {
     this.controlPickerEvent.emit({ event: { type: 'previousYear' } });
@@ -177,7 +170,7 @@ export class IonControlPickerComponent {
   }
 
   onMonthOptionKeydown(event: KeyboardEvent, index: number): void {
-    this.moveOptionFocus(event, index, 12, this.monthOptions.toArray());
+    this.moveOptionFocus(event, index, 12, this.monthOptions());
   }
 
   onYearOptionKeydown(event: KeyboardEvent, index: number): void {
@@ -195,7 +188,7 @@ export class IonControlPickerComponent {
       event,
       index,
       this.rangeYear().length,
-      this.yearOptions.toArray(),
+      this.yearOptions(),
     );
   }
 
@@ -233,11 +226,11 @@ export class IonControlPickerComponent {
   }
 
   private focusMonthOption(index: number): void {
-    this.focusOptionAt(this.monthOptions.toArray(), index);
+    this.focusOptionAt(this.monthOptions(), index);
   }
 
   private focusYearOption(index: number): void {
-    this.focusOptionAt(this.yearOptions.toArray(), index);
+    this.focusOptionAt(this.yearOptions(), index);
   }
 
   private focusOptionAt(
