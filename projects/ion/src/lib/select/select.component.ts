@@ -335,7 +335,9 @@ export class IonSelectComponent {
 
     if (this.multiple()) {
       const itemsNotInOptions = currentSelected.filter(
-        (item) => !options.some((opt) => this.sameOption(opt, item))
+        (item) =>
+          !options.some((opt) => this.sameOption(opt, item)) &&
+          !finalSelected.some((selected) => this.sameOption(selected, item))
       );
       finalSelected = [...itemsNotInOptions, ...finalSelected];
     }
@@ -357,6 +359,7 @@ export class IonSelectComponent {
               !visibleOptions.some((option) => this.sameOption(item, option))
           );
           this.handleSelect(hiddenSelectedItems);
+          this.selectTrigger()?.nativeElement.focus();
         }
         this.clearButtonActivated = false;
       });
@@ -368,6 +371,7 @@ export class IonSelectComponent {
         (item) => !visibleOptions.some((option) => this.sameOption(item, option))
       );
       this.handleSelect([...hiddenSelectedItems, ...selectedItems]);
+      this.selectTrigger()?.nativeElement.focus();
       return;
     }
     this.handleSelect(selectedItems);

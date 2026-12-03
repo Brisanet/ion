@@ -27,13 +27,13 @@ export function getAccessibilityAnnouncement(
 ): string {
   const count = options.length;
   const optionsMessage = loading
-    ? 'Loading options.'
+    ? 'Carregando opções.'
     : count
-      ? `${count} ${count === 1 ? 'option available' : 'options available'}.`
-      : 'No options available.';
+      ? `${count} ${count === 1 ? 'opção disponível' : 'opções disponíveis'}.`
+      : 'Nenhuma opção disponível.';
   const selectionMessage = selectedLabel
-    ? `${multiple ? 'Chosen' : 'Selected'}: ${selectedLabel}.`
-    : 'No option selected.';
+    ? `${multiple ? 'Selecionados' : 'Selecionado'}: ${selectedLabel}.`
+    : 'Nenhuma opção selecionada.';
 
   return isOpen
     ? `${optionsMessage} ${selectionMessage}`

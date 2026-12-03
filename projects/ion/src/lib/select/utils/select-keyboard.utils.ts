@@ -187,6 +187,12 @@ export function handleOverlayKeydown(
     return;
   }
 
+  if (event.key === 'Tab') {
+    context.closeDropdown();
+    context.selectTrigger()?.focus();
+    return;
+  }
+
   const isClear = target.classList.contains('clear-button');
   const isInput = target.tagName === 'INPUT';
   if ((!isClear && !isInput) || !['ArrowDown', 'ArrowUp'].includes(event.key)) {
