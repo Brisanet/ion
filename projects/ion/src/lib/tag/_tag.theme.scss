@@ -1,6 +1,6 @@
 @use 'sass:map';
-
-@import '../../styles/themes/theme.scss';
+@use '../../styles/themes/theme.scss' as *;
+@use '../../styles/colors/colors.scss' as colors;
 
 $shared-base: (
   border-radius: 50px,
@@ -47,6 +47,38 @@ $default: map.merge(
   )
 );
 
+$light-v2: map.merge(
+  $shared-base,
+  (
+    success: (
+      background-color: ion-theme(positive-1),
+      border-color: ion-theme(positive-5),
+      color: ion-theme(positive-6),
+    ),
+    warning: (
+      background-color: ion-theme(warning-1),
+      border-color: ion-theme(warning-5),
+      color: ion-theme(warning-7),
+    ),
+    info: (
+      background-color: colors.$primary-internal-1,
+      border-color: colors.$primary-internal-4,
+      color: colors.$primary-internal-6,
+    ),
+    negative: (
+      background-color: ion-theme(negative-1),
+      border-color: ion-theme(negative-5),
+      color: ion-theme(negative-6),
+    ),
+    neutral: (
+      background-color: ion-theme(neutral-2),
+      border-color: ion-theme(neutral-5),
+      color: ion-theme(neutral-7),
+    ),
+  )
+);
+
+
 $dark: map.merge(
   $shared-base,
   (
@@ -77,11 +109,14 @@ $dark: map.merge(
     ),
   )
 );
+$orange-light-v2: $light-v2;
 
 @include register-component(
   tag,
   (
     default: $default,
     dark: $dark,
+    'light-v2':  $light-v2,
+    'orange-light-v2': $orange-light-v2,
   )
 );
