@@ -5,6 +5,7 @@
       type="ghost"
       iconType="left3"
       aria-label="Ano anterior"
+      [disabled]="!canGoPreviousYear()"
       ionTooltip
       ionTooltipTitle="Ano anterior"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -74,6 +75,7 @@
       type="ghost"
       iconType="right3"
       aria-label="Próximo ano"
+      [disabled]="!canGoNextYear()"
       ionTooltip
       ionTooltipTitle="Próximo ano"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -123,6 +125,7 @@
         type="ghost"
         iconType="left3"
         aria-label="Intervalo de anos anterior"
+        [disabled]="!canGoPreviousYear()"
         ionTooltip
         ionTooltipTitle="Anos anteriores"
         [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -137,6 +140,7 @@
         type="ghost"
         iconType="right3"
         aria-label="Próximo intervalo de anos"
+        [disabled]="!canGoNextYear()"
         ionTooltip
         ionTooltipTitle="Próximos anos"
         [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"

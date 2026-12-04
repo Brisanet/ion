@@ -40,6 +40,10 @@ export interface IonControlPickerComponentProps {
   year: string;
 }
 
+const MIN_YEAR = 1;
+const MAX_YEAR = 9999;
+const YEAR_RANGE_SIZE = 15;
+
 @Component({
   selector: 'ion-control-picker',
   standalone: true,
@@ -84,7 +88,17 @@ export class IonControlPickerComponent {
     () => this.showContainerToChooseMonth() || this.showContainerToChooseYear(),
   );
   rangeYear = signal<number[]>([]);
-  
+
+  canShowPreviousYears = computed(
+    () => (this.rangeYear()[0] ?? MIN_YEAR) > MIN_YEAR,
+  );
+  canShowNextYears = computed(() => {
+    const range = this.rangeYear();
+    return (range[range.length - 1] ?? MAX_YEAR) < MAX_YEAR;
+  });
+  canGoPreviousYear = computed(() => Number(this.year() || MIN_YEAR) > MIN_YEAR);
+  canGoNextYear = computed(() => Number(this.year() || MIN_YEAR) < MAX_YEAR);
+
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly monthLabel = viewChild<ElementRef<HTMLElement>>('monthLabel');
   private readonly yearLabel = viewChild<ElementRef<HTMLElement>>('yearLabel');
@@ -93,6 +107,7 @@ export class IonControlPickerComponent {
   private activeYearOptionIndex = 0;
 
   handlePreviousYear(): void {
+    if (!this.canGoPreviousYear()) return;
     this.controlPickerEvent.emit({ event: { type: 'previousYear' } });
   }
 
@@ -105,6 +120,7 @@ export class IonControlPickerComponent {
   }
 
   handleNextYear(): void {
+    if (!this.canGoNextYear()) return;
     this.controlPickerEvent.emit({ event: { type: 'nextYear' } });
   }
 
@@ -150,11 +166,13 @@ export class IonControlPickerComponent {
     this.setVisibleContainerToChooseYear(false);
   }
 
-  setRangeYear(currentYear?: number): void {
-    const maxRangeYear = 7;
-    const year = currentYear ?? Number(this.year() || new Date().getFullYear());
-    const initialYear = year - maxRangeYear;
-    const finalYear = year + maxRangeYear;
+  setRangeYear(referenceYear?: number): void {
+    const year = referenceYear ?? Number(this.year() || new Date().getFullYear());
+    const clampedYear = Math.max(MIN_YEAR, Math.min(MAX_YEAR, year));
+    const initialYear =
+      Math.floor((clampedYear - MIN_YEAR) / YEAR_RANGE_SIZE) * YEAR_RANGE_SIZE +
+      MIN_YEAR;
+    const finalYear = Math.min(MAX_YEAR, initialYear + YEAR_RANGE_SIZE - 1);
     const range: number[] = [];
 
     for (let newYear = initialYear; newYear <= finalYear; newYear++) {
@@ -165,13 +183,15 @@ export class IonControlPickerComponent {
   }
 
   handleShowPreviousYears(): void {
+    if (!this.canShowPreviousYears()) return;
     const firstYear = this.rangeYear()[0];
-    this.setRangeYear(firstYear);
+    this.setRangeYear(firstYear - YEAR_RANGE_SIZE);
   }
 
   handleShowNextYears(): void {
-    const lastYear = this.rangeYear()[this.rangeYear().length - 1];
-    this.setRangeYear(lastYear);
+    if (!this.canShowNextYears()) return;
+    const firstYear = this.rangeYear()[0];
+    this.setRangeYear(firstYear + YEAR_RANGE_SIZE);
   }
 
   onMonthOptionKeydown(event: KeyboardEvent, index: number): void {
@@ -254,9 +274,19 @@ export class IonControlPickerComponent {
   onYearOptionKeydown(event: KeyboardEvent, index: number): void {
     const total = this.rangeYear().length;
 
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.focusYearOption(event.key === 'Home' ? 0 : total - 1);
+      return;
+    }
+    
     if (event.key === 'PageUp' || event.key === 'PageDown') {
       event.preventDefault();
       event.stopPropagation();
+      if (event.key === 'PageUp' && !this.canShowPreviousYears()) return;
+      if (event.key === 'PageDown' && !this.canShowNextYears()) return;
+
       event.key === 'PageUp'
         ? this.handleShowPreviousYears()
         : this.handleShowNextYears();
@@ -278,6 +308,7 @@ export class IonControlPickerComponent {
     if (event.key === 'ArrowLeft' && index === 0) {
       event.preventDefault();
       event.stopPropagation();
+      if (!this.canShowPreviousYears()) return;
       this.handleShowPreviousYears();
       this.cdr.detectChanges();
       this.focusYearOption(this.rangeYear().length - 1);
@@ -290,6 +321,7 @@ export class IonControlPickerComponent {
     ) {
       event.preventDefault();
       event.stopPropagation();
+      if (!this.canShowNextYears()) return;
       const targetIndex = event.key === 'ArrowRight' ? 0 : index % 3;
       this.handleShowNextYears();
       this.cdr.detectChanges();
