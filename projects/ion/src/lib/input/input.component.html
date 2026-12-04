@@ -10,6 +10,7 @@
     [class.disabled]="disabled()"
     [class.invalid]="invalid()"
     [class.valid]="valid()"
+    (mousedown)="onInputContainerMouseDown($event)"
     (click)="onInputContainerClick($event)"
   >
     @if (prefix()) {
@@ -57,7 +58,7 @@
         aria-hidden="true"
       ></ion-icon>
     }
-    
+
     @if (
       validationIcon() &&
       !resolvedRightIcon() &&
@@ -80,8 +81,8 @@
         type="ghost"
         data-testid="password-toggle"
         class="input-icon-btn"
-        [aria-label]="passwordToggleAriaLabel()"
-        [aria-pressed]="passwordVisible()"
+        [ariaLabel]="passwordToggleAriaLabel()"
+        [ariaPressed]="passwordVisible()"
         [disabled]="disabled()"
         [iconType]="passwordVisible() ? 'eye-off' : 'eye'"
         [rightSideIcon]="true"
@@ -99,7 +100,7 @@
         [size]="internalButtonSize()"
         iconType="x-close"
         (ionOnClick)="clearInput(inputModel)"
-        [aria-label]="'Limpar campo'"
+        [ariaLabel]="'Limpar campo'"
       >
       </ion-button>
     }

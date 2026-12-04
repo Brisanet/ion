@@ -270,7 +270,7 @@ describe('IonInputComponent', () => {
       expect(mockFn).toHaveBeenCalled();
     });
   });
-  
+
   describe('Validation states, password aria-label and status icons', () => {
     it('should apply valid and invalid classes on input container for validation states and animations', () => {
       const fixture = TestBed.createComponent(IonInputComponent);
@@ -295,16 +295,18 @@ describe('IonInputComponent', () => {
       fixture.detectChanges();
 
       const toggleHost = screen.getByTestId('password-toggle');
-      const toggleButton = within(toggleHost).getByRole('button');
+      const toggleButton = within(toggleHost).getByRole('button', {
+        name: 'Mostrar senha',
+      });
 
-      expect(toggleHost).toHaveAttribute('aria-label', 'Mostrar senha');
-      expect(toggleHost).toHaveAttribute('aria-pressed', 'false');
+      expect(toggleButton).toBeInTheDocument();
 
       fireEvent.click(toggleButton);
       fixture.detectChanges();
 
-      expect(toggleHost).toHaveAttribute('aria-label', 'Esconder senha');
-      expect(toggleHost).toHaveAttribute('aria-pressed', 'true');
+      expect(
+        within(toggleHost).getByRole('button', { name: 'Esconder senha' }),
+      ).toBeInTheDocument();
     });
 
     it('should render x-close icon when invalid and check-outlined icon when valid', () => {

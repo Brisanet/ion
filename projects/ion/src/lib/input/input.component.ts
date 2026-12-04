@@ -126,6 +126,17 @@ export class IonInputComponent {
     return '';
   });
 
+  onInputContainerMouseDown(event: MouseEvent): void {
+    if (this.disabled()) {
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('input, button, ion-button')) {
+      event.preventDefault();
+    }
+  }
+
   onInputContainerClick(event: MouseEvent): void {
     if (this.disabled()) {
       return;

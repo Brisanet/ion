@@ -234,8 +234,7 @@ div.input {
     padding-right: $input-icon-gap;
   }
 
-  > ion-icon,
-  .input-icon-btn ion-icon {
+  > ion-icon {
     color: inherit;
 
     ::ng-deep svg {
@@ -294,6 +293,10 @@ div.input {
       background: transparent;
       color: inherit;
       transition: background-color 90ms ease-out, color 90ms ease-out;
+
+      svg {
+        fill: currentColor;
+      }
 
        &:not(:disabled):hover {
         background-color: color-mix(in srgb, var(--current-hover-color) 12%, transparent);
