@@ -78,7 +78,7 @@ describe('IonInputComponent', () => {
     fixture.componentRef.setInput('inputType', 'password');
     fixture.detectChanges();
 
-    expect(document.getElementById('ion-icon-eye-off')).toBeTruthy();
+    expect(document.getElementById('ion-icon-eye')).toBeTruthy();
   });
 
   it('should not render the input button as default', () => {
@@ -268,6 +268,63 @@ describe('IonInputComponent', () => {
       fireEvent.click(screen.getByTestId('clear-button'));
 
       expect(mockFn).toHaveBeenCalled();
+    });
+  });
+  
+  describe('Validation states, password aria-label and status icons', () => {
+    it('should apply valid and invalid classes on input container for validation states and animations', () => {
+      const fixture = TestBed.createComponent(IonInputComponent);
+      fixture.componentRef.setInput('valid', true);
+      fixture.detectChanges();
+
+      const inputDiv = screen.getByTestId('input-div');
+      expect(inputDiv).toHaveClass('valid');
+      expect(inputDiv).not.toHaveClass('invalid');
+
+      fixture.componentRef.setInput('valid', false);
+      fixture.componentRef.setInput('invalid', true);
+      fixture.detectChanges();
+
+      expect(inputDiv).toHaveClass('invalid');
+      expect(inputDiv).not.toHaveClass('valid');
+    });
+
+    it('should dynamically toggle password button aria-label between "Mostrar senha" and "Esconder senha"', () => {
+      const fixture = TestBed.createComponent(IonInputComponent);
+      fixture.componentRef.setInput('inputType', 'password');
+      fixture.detectChanges();
+
+      const toggleHost = screen.getByTestId('password-toggle');
+      const toggleButton = within(toggleHost).getByRole('button');
+
+      expect(toggleHost).toHaveAttribute('aria-label', 'Mostrar senha');
+      expect(toggleHost).toHaveAttribute('aria-pressed', 'false');
+
+      fireEvent.click(toggleButton);
+      fixture.detectChanges();
+
+      expect(toggleHost).toHaveAttribute('aria-label', 'Esconder senha');
+      expect(toggleHost).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('should render x-close icon when invalid and check-outlined icon when valid', () => {
+      const fixture = TestBed.createComponent(IonInputComponent);
+      fixture.componentRef.setInput('invalid', true);
+      fixture.detectChanges();
+
+      const invalidIcon = screen.getByTestId('icon-validation');
+      expect(invalidIcon).toHaveClass('icon-invalid');
+      expect(document.getElementById('ion-icon-x-close')).toBeInTheDocument();
+
+      fixture.componentRef.setInput('invalid', false);
+      fixture.componentRef.setInput('valid', true);
+      fixture.detectChanges();
+
+      const validIcon = screen.getByTestId('icon-validation');
+      expect(validIcon).toHaveClass('icon-valid');
+      expect(
+        document.getElementById('ion-icon-check-outlined'),
+      ).toBeInTheDocument();
     });
   });
 });

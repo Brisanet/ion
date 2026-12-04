@@ -10,6 +10,7 @@
     [class.disabled]="disabled()"
     [class.invalid]="invalid()"
     [class.valid]="valid()"
+    (click)="onInputContainerClick($event)"
   >
     @if (prefix()) {
       <span class="input-prefix" aria-hidden="true">{{ prefix() }}</span>
@@ -56,16 +57,33 @@
         aria-hidden="true"
       ></ion-icon>
     }
+    
+    @if (
+      validationIcon() &&
+      !resolvedRightIcon() &&
+      !isClearButtonVisible() &&
+      !inputButton()
+    ) {
+      <ion-icon
+        data-testid="icon-validation"
+        class="right-icon"
+        [class.icon-invalid]="invalid()"
+        [class.icon-valid]="valid() && !invalid()"
+        [type]="validationIcon()"
+        [size]="24"
+        aria-hidden="true"
+      ></ion-icon>
+    }
 
     @if (inputType() === 'password') {
       <ion-button
         type="ghost"
         data-testid="password-toggle"
         class="input-icon-btn"
-        [aria-label]="'Mostrar senha'"
+        [aria-label]="passwordToggleAriaLabel()"
         [aria-pressed]="passwordVisible()"
         [disabled]="disabled()"
-        [iconType]="passwordVisible() ? 'eye' : 'eye-off'"
+        [iconType]="passwordVisible() ? 'eye-off' : 'eye'"
         [rightSideIcon]="true"
         [size]="internalButtonSize()"
         (ionOnClick)="togglePasswordVisibility()"
@@ -79,7 +97,7 @@
         class="input-icon-btn"
         [disabled]="disabled()"
         [size]="internalButtonSize()"
-        iconType="close-rounded"
+        iconType="x-close"
         (ionOnClick)="clearInput(inputModel)"
         [aria-label]="'Limpar campo'"
       >
