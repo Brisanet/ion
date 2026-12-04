@@ -28,10 +28,12 @@
   display: flex;
   align-items: center;
   flex-direction: row;
+  background-color: theme.ion-theme(tag-neutral-background-color);
   border-radius: theme.ion-theme(tag-border-radius);
   padding: theme.ion-theme(tag-padding);
   justify-content: center;
   gap: theme.ion-theme(tag-gap);
+  color: theme.ion-theme(tag-neutral-color);
   font-family: theme.ion-theme(tag-text-font-family);
   font-weight: theme.ion-theme(tag-text-font-weight);
   font-size: theme.ion-theme(tag-text-font-size);

@@ -12,8 +12,6 @@ const IDs = {
   icon: 'tag-icon',
 };
 
-const defaultColor = '#505566';
-
 const tagTypes: Array<TagStatus> = [
   'success',
   'neutral',
@@ -58,10 +56,8 @@ describe('IonTagComponent', () => {
       expect(screen.getByText(defaultValue.label)).toBeInTheDocument();
     });
 
-    it('should render with default color', () => {
-      expect(screen.getByTestId(IDs.tag)).toHaveStyle(
-        `color: ${defaultColor};`,
-      );
+    it('should use the theme color when no custom color is provided', () => {
+      expect(screen.getByTestId(IDs.tag).style.color).toBe('');
     });
 
     it('should render without icon by default', () => {
@@ -127,7 +123,8 @@ describe('IonTagComponent', () => {
   it('should create tag whit default color when color parameter is invalid', async () => {
     const invalid_color = '#GGGGGG';
     await sut({ ...defaultValue, color: invalid_color });
-    expect(screen.getByTestId(IDs.tag)).toHaveStyle(`color: ${defaultColor};`);
+    expect(screen.getByTestId(IDs.tag).style.color).toBe('');
+    expect(screen.getByTestId(IDs.tag).style.background).toBe('');
   });
 
   it.each(customColors)(
@@ -150,12 +147,10 @@ describe('IonTagComponent', () => {
     },
   );
 
-  it('should use default background color when an invalid background color is provided', async () => {
+  it('should use the theme background when an invalid background color is provided', async () => {
     const invalidColor = 'invalid-color';
     await sut({ ...defaultValue, backgroundColor: invalidColor });
-    expect(screen.getByTestId(IDs.tag)).toHaveStyle(
-      `background: ${defaultColor}1A;`,
-    );
+    expect(screen.getByTestId(IDs.tag).style.background).toBe('');
   });
 
   it('should not apply a custom background color when a status is defined', async () => {
