@@ -2,10 +2,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Signal,
   input,
   output,
   signal,
-  effect,
+  viewChild,
+  viewChildren,
+  inject,
+  computed,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { IonButtonComponent } from '../../button/button.component';
 import { IonDividerComponent } from '../../divider/divider.component';
@@ -34,6 +40,10 @@ export interface IonControlPickerComponentProps {
   year: string;
 }
 
+const MIN_YEAR = 1;
+const MAX_YEAR = 9999;
+const YEAR_RANGE_SIZE = 15;
+
 @Component({
   selector: 'ion-control-picker',
   standalone: true,
@@ -44,6 +54,7 @@ export interface IonControlPickerComponentProps {
 ],
   templateUrl: './control-picker.component.html',
   styleUrls: ['./control-picker.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'group',
     'aria-label': 'Datepicker navigation',
@@ -51,7 +62,9 @@ export interface IonControlPickerComponentProps {
 })
 export class IonControlPickerComponent {
   month = input<string>('');
+  monthLabelId = input<string>('calendar-month-label');
   year = input<string>('');
+  yearLabelId = input<string>('calendar-year-label');
   controlPickerEvent = output<ControlEvent>();
   TooltipPosition = TooltipPosition;
 
@@ -71,17 +84,30 @@ export class IonControlPickerComponent {
   ];
   showContainerToChooseMonth = signal(false);
   showContainerToChooseYear = signal(false);
+  isSelectingMonthOrYear = computed(
+    () => this.showContainerToChooseMonth() || this.showContainerToChooseYear(),
+  );
   rangeYear = signal<number[]>([]);
 
-  constructor() {
-    effect(() => {
-      if (this.showContainerToChooseYear()) {
-        this.setRangeYear();
-      }
-    });
-  }
+  canShowPreviousYears = computed(
+    () => (this.rangeYear()[0] ?? MIN_YEAR) > MIN_YEAR,
+  );
+  canShowNextYears = computed(() => {
+    const range = this.rangeYear();
+    return (range[range.length - 1] ?? MAX_YEAR) < MAX_YEAR;
+  });
+  canGoPreviousYear = computed(() => Number(this.year() || MIN_YEAR) > MIN_YEAR);
+  canGoNextYear = computed(() => Number(this.year() || MIN_YEAR) < MAX_YEAR);
+
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly monthLabel = viewChild<ElementRef<HTMLElement>>('monthLabel');
+  private readonly yearLabel = viewChild<ElementRef<HTMLElement>>('yearLabel');
+  private readonly monthOptions = viewChildren('monthOption', { read: ElementRef });
+  private readonly yearOptions = viewChildren('yearOption', { read: ElementRef });
+  private activeYearOptionIndex = 0;
 
   handlePreviousYear(): void {
+    if (!this.canGoPreviousYear()) return;
     this.controlPickerEvent.emit({ event: { type: 'previousYear' } });
   }
 
@@ -94,11 +120,21 @@ export class IonControlPickerComponent {
   }
 
   handleNextYear(): void {
+    if (!this.canGoNextYear()) return;
     this.controlPickerEvent.emit({ event: { type: 'nextYear' } });
   }
 
   setVisibleContainerToChooseMonth(visible: boolean): void {
+    if (!visible) {
+      this.showContainerToChooseMonth.set(false);
+      this.focusLabel(this.monthLabel);
+      return;
+    }
+
+    this.showContainerToChooseYear.set(false);
+    const monthIndex = this.getCurrentMonthIndex();
     this.showContainerToChooseMonth.set(visible);
+    requestAnimationFrame(() => this.focusMonthOption(monthIndex));
   }
 
   handleChangeMonth(monthNumber: number): void {
@@ -109,8 +145,18 @@ export class IonControlPickerComponent {
   }
 
   setVisibleContainerToChooseYear(visible: boolean): void {
+    if (!visible) {
+      this.showContainerToChooseYear.set(false);
+      this.focusLabel(this.yearLabel);
+      return;
+    }
+
     this.setRangeYear();
+    this.showContainerToChooseMonth.set(false);
+    const yearIndex = this.rangeYear().indexOf(Number(this.year()));
+    const activeIndex = yearIndex >= 0 ? yearIndex : 0;
     this.showContainerToChooseYear.set(visible);
+    requestAnimationFrame(() => this.focusYearOption(activeIndex));
   }
 
   handleChangeYear(year: number): void {
@@ -120,11 +166,13 @@ export class IonControlPickerComponent {
     this.setVisibleContainerToChooseYear(false);
   }
 
-  setRangeYear(currentYear?: number): void {
-    const maxRangeYear = 7;
-    const year = currentYear ?? Number(this.year() || new Date().getFullYear());
-    const initialYear = year - maxRangeYear;
-    const finalYear = year + maxRangeYear;
+  setRangeYear(referenceYear?: number): void {
+    const year = referenceYear ?? Number(this.year() || new Date().getFullYear());
+    const clampedYear = Math.max(MIN_YEAR, Math.min(MAX_YEAR, year));
+    const initialYear =
+      Math.floor((clampedYear - MIN_YEAR) / YEAR_RANGE_SIZE) * YEAR_RANGE_SIZE +
+      MIN_YEAR;
+    const finalYear = Math.min(MAX_YEAR, initialYear + YEAR_RANGE_SIZE - 1);
     const range: number[] = [];
 
     for (let newYear = initialYear; newYear <= finalYear; newYear++) {
@@ -135,12 +183,298 @@ export class IonControlPickerComponent {
   }
 
   handleShowPreviousYears(): void {
+    if (!this.canShowPreviousYears()) return;
     const firstYear = this.rangeYear()[0];
-    this.setRangeYear(firstYear);
+    this.setRangeYear(firstYear - YEAR_RANGE_SIZE);
   }
 
   handleShowNextYears(): void {
-    const lastYear = this.rangeYear()[this.rangeYear().length - 1];
-    this.setRangeYear(lastYear);
+    if (!this.canShowNextYears()) return;
+    const firstYear = this.rangeYear()[0];
+    this.setRangeYear(firstYear + YEAR_RANGE_SIZE);
+  }
+
+  onMonthOptionKeydown(event: KeyboardEvent, index: number): void {
+    this.moveOptionFocus(event, index, 12, this.monthOptions());
+  }
+
+  onSelectorTabTrap(event: KeyboardEvent, container: HTMLElement): void {
+    if (event.key !== 'Tab') {
+      return;
+    }
+
+    const focusables = Array.from(
+      container.querySelectorAll('button:not(:disabled)'),
+    ).filter((btn) => (btn as HTMLButtonElement).tabIndex >= 0) as HTMLElement[];
+
+    if (!focusables.length) {
+      event.preventDefault();
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const currentIndex = focusables.indexOf(
+      document.activeElement as HTMLElement,
+    );
+    const delta = event.shiftKey ? -1 : 1;
+    const nextIndex =
+      currentIndex === -1
+        ? 0
+        : (currentIndex + delta + focusables.length) % focusables.length;
+
+    focusables[nextIndex]?.focus();
+  }
+
+  closeActiveSelector(): void {
+    if (this.showContainerToChooseMonth()) {
+      this.setVisibleContainerToChooseMonth(false);
+    } else if (this.showContainerToChooseYear()) {
+      this.setVisibleContainerToChooseYear(false);
+    }
+  }
+
+  onYearHeaderKeydown(event: KeyboardEvent): void {
+    const controls = this.getYearHeaderControls();
+    if (!controls.length) return;
+
+    const currentIndex = controls.findIndex(
+      (el) => el === document.activeElement || el.contains(document.activeElement),
+    );
+    if (currentIndex === -1) return;
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      event.stopPropagation();
+      const delta = event.key === 'ArrowRight' ? 1 : -1;
+      const nextIndex = Math.max(
+        0,
+        Math.min(controls.length - 1, currentIndex + delta),
+      );
+      controls[nextIndex]?.focus();
+      return;
+    }
+
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      event.stopPropagation();
+      const targetIndex = event.key === 'Home' ? 0 : controls.length - 1;
+      controls[targetIndex]?.focus();
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.focusYearOption(this.activeYearOptionIndex);
+    }
+  }
+
+  onYearOptionKeydown(event: KeyboardEvent, index: number): void {
+    const total = this.rangeYear().length;
+
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.focusYearOption(event.key === 'Home' ? 0 : total - 1);
+      return;
+    }
+    
+    if (event.key === 'PageUp' || event.key === 'PageDown') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === 'PageUp' && !this.canShowPreviousYears()) return;
+      if (event.key === 'PageDown' && !this.canShowNextYears()) return;
+
+      event.key === 'PageUp'
+        ? this.handleShowPreviousYears()
+        : this.handleShowNextYears();
+      this.cdr.detectChanges();
+      this.focusYearOption(index);
+      return;
+    }
+
+    if (event.key === 'ArrowUp' && index < 3) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.activeYearOptionIndex = index;
+      const controls = this.getYearHeaderControls();
+      const target = index >= 2 ? controls[controls.length - 1] : controls[0];
+      target?.focus();
+      return;
+    }
+
+    if (event.key === 'ArrowLeft' && index === 0) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!this.canShowPreviousYears()) return;
+      this.handleShowPreviousYears();
+      this.cdr.detectChanges();
+      this.focusYearOption(this.rangeYear().length - 1);
+      return;
+    }
+
+    if (
+      (event.key === 'ArrowRight' && index === total - 1) ||
+      (event.key === 'ArrowDown' && index + 3 >= total)
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!this.canShowNextYears()) return;
+      const targetIndex = event.key === 'ArrowRight' ? 0 : index % 3;
+      this.handleShowNextYears();
+      this.cdr.detectChanges();
+      this.focusYearOption(targetIndex);
+      return;
+    }
+
+    this.moveOptionFocus(event, index, total, this.yearOptions());
+  }
+
+  private getYearHeaderControls(): HTMLElement[] {
+    return Array.from(
+      this.elementRef.nativeElement.querySelectorAll(
+        '#year-options .header button:not(:disabled)',
+      ),
+    ) as HTMLElement[];
+  }
+
+  handleSelectorEscape(event: Event, selector: 'month' | 'year'): void {
+    event.preventDefault();
+    event.stopPropagation();
+    selector === 'month'
+      ? this.setVisibleContainerToChooseMonth(false)
+      : this.setVisibleContainerToChooseYear(false);
+  }
+
+  private moveOptionFocus(
+    event: KeyboardEvent,
+    index: number,
+    totalOptions: number,
+    options: readonly ElementRef<HTMLElement>[],
+  ): void {
+    const keyDeltas: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -3,
+      ArrowDown: 3,
+    };
+    const delta = keyDeltas[event.key];
+    if (delta === undefined) {
+      return;
+    }
+
+    event.preventDefault();
+    const targetIndex = Math.max(
+      0,
+      Math.min(totalOptions - 1, index + delta),
+    );
+    this.focusOptionAt(options, targetIndex);
+  }
+
+  private focusMonthOption(index: number): void {
+    this.focusOptionAt(this.monthOptions(), index);
+  }
+
+  private focusYearOption(index: number): void {
+    const clampedIndex = Math.max(
+      0,
+      Math.min(this.yearOptions().length - 1, index),
+    );
+    this.activeYearOptionIndex = clampedIndex;
+    this.focusOptionAt(this.yearOptions(), clampedIndex);
+  }
+
+  private focusOptionAt(
+    options: readonly ElementRef<HTMLElement>[],
+    index: number,
+  ): void {
+    options.forEach((option, optionIndex) => {
+      const button = option?.nativeElement?.querySelector('button');
+      if (button) {
+        button.tabIndex = optionIndex === index ? 0 : -1;
+      }
+    });
+    options[index]?.nativeElement?.querySelector('button')?.focus();
+  }
+
+  private focusLabel(
+    label: Signal<ElementRef<HTMLElement> | undefined>,
+  ): void {
+    requestAnimationFrame(() => label()?.nativeElement.focus());
+  }
+
+  private getCurrentMonthIndex(): number {
+    const normalize = (value: string) =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase()
+        .replace(/\./g, '')
+        .trim();
+    const currentMonth = normalize(this.month());
+    const localizedMonths = Array.from({ length: 12 }, (_, index) =>
+      new Date(2000, index, 1).toLocaleString(undefined, { month: 'long' }),
+    );
+
+    const localizedIndex = localizedMonths.findIndex(
+      (month) => normalize(month) === currentMonth,
+    );
+    if (localizedIndex !== -1) {
+      return localizedIndex;
+    }
+
+    const abbreviatedIndex = this.months.findIndex((month) =>
+      currentMonth.startsWith(normalize(month)),
+    );
+    return abbreviatedIndex === -1 ? 0 : abbreviatedIndex;
+  }
+  private readonly elementRef = inject(ElementRef);
+
+  focusCalendar = output<void>();
+  private lastFocusedControlIndex = 0;
+
+  onHeaderKeydown(event: KeyboardEvent): void {
+    if (this.showContainerToChooseMonth() || this.showContainerToChooseYear()) {
+      return;
+    }
+
+    const controls = this.getHeaderControls();
+    if (!controls.length) return;
+
+    const currentIndex = controls.findIndex(
+      (el) => el === document.activeElement || el.contains(document.activeElement),
+    );
+    if (currentIndex === -1) return;
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const delta = event.key === 'ArrowRight' ? 1 : -1;
+      const nextIndex = Math.max(0, Math.min(controls.length - 1, currentIndex + delta));
+      this.lastFocusedControlIndex = nextIndex;
+      controls[nextIndex]?.focus();
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.lastFocusedControlIndex = currentIndex;
+      this.focusCalendar.emit();
+    }
+  }
+
+  focusLastControl(): void {
+    const controls = this.getHeaderControls();
+    const target = controls[this.lastFocusedControlIndex] ?? controls[0];
+    target?.focus();
+  }
+
+  private getHeaderControls(): HTMLElement[] {
+    return Array.from(
+      this.elementRef.nativeElement.querySelectorAll(
+        '.container-controls button:not(:disabled), .container-controls [tabindex="0"]',
+      ),
+    ) as HTMLElement[];
   }
 }

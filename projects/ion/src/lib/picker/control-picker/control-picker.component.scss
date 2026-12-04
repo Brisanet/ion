@@ -28,7 +28,6 @@
   & ion-button {
     ::ng-deep button.ion-btn-md {
       padding: 0;
-      border-radius: 12px;
       height: 24px;
       width: 24px !important;
       min-width: 24px !important;
@@ -60,7 +59,6 @@
 .container-choose-year {
   position: absolute;
   height: 280px;
-  border-radius: 8px;
   background: ion-theme(control-picker-choose-month-or-year-background-color);
   left: -24px;
   top: -24px;

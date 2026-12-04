@@ -28,16 +28,23 @@ export class Day {
     public lang = 'default',
   ) {
     const currentDate = date ?? new Date();
+    const effectiveLocale = this.getEffectiveLocale();
 
     this.Date = currentDate;
     this.date = currentDate.getDate();
-    this.day = currentDate.toLocaleString(this.lang, { weekday: 'long' });
+    this.day = currentDate.toLocaleString(effectiveLocale, { weekday: 'long' });
     this.dayNumber = currentDate.getDay() + 1;
-    this.dayShort = currentDate.toLocaleString(this.lang, { weekday: 'short' });
+    this.dayShort = currentDate.toLocaleString(effectiveLocale, {
+      weekday: 'short',
+    });
     this.year = currentDate.getFullYear();
-    this.yearShort = currentDate.toLocaleString(this.lang, { year: '2-digit' });
-    this.month = currentDate.toLocaleString(this.lang, { month: 'long' });
-    this.monthShort = currentDate.toLocaleString(this.lang, { month: 'short' });
+    this.yearShort = currentDate.toLocaleString(effectiveLocale, {
+      year: '2-digit',
+    });
+    this.month = currentDate.toLocaleString(effectiveLocale, { month: 'long' });
+    this.monthShort = currentDate.toLocaleString(effectiveLocale, {
+      month: 'short',
+    });
     this.monthNumber = currentDate.getMonth() + 1;
     this.timestamp = currentDate.getTime();
     this.week = this.getWeekNumber(currentDate);
@@ -68,8 +75,24 @@ export class Day {
       .replace(/\bMM\b/, this.monthNumber.toString().padStart(2, '0'))
       .replace(/\bM\b/, this.monthNumber.toString());
   }
-
+  
   getAriaLabel(): string {
-    return this.format('YYYY-MM-DD');
+    const effectiveLocale = this.getEffectiveLocale();
+    const isPortuguese = effectiveLocale.toLowerCase().startsWith('pt');
+
+    if (isPortuguese) {
+      return `${this.date} de ${this.month.toLowerCase()} de ${this.year}, ${this.day.toLowerCase()}`;
+    }
+
+    const formattedDate = this.Date.toLocaleDateString(effectiveLocale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    return `${formattedDate}, ${this.day}`;
+  }
+
+  private getEffectiveLocale(): string {
+    return this.lang === 'default' ? 'pt-BR' : this.lang;
   }
 }

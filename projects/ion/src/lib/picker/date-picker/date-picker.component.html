@@ -4,11 +4,19 @@
   [date]="inputDate()"
   [rangePicker]="rangePickerEnabled()"
   [layout]="layout()"
+  [(activeSplitInput)]="activeSplitInput"
+  [isOpen]="showDatepicker()"
   [size]="size()"
   [icon]="icon()"
   [disabled]="disabled()"
+  [valid]="valid()"
+  [invalid]="invalid()"
   [placeholder]="placeholder()"
-  (click)="setVisibleCalendar(!showDatepicker())"
+  (click)="onTriggerClick($event)"
+  (keydown.escape)="closeAndReturnFocus($event)"
+  (keydown.arrowdown)="enterCalendarFromKeyboard($event)"
+  (keydown.arrowup)="enterCalendarFromKeyboard($event)"
+  (keydown.enter)="enterCalendarFromKeyboard($event)"
   (clearDate)="clearDate()"
 ></date-picker-input>
 
@@ -17,19 +25,41 @@
   [cdkConnectedOverlayOrigin]="trigger"
   [cdkConnectedOverlayOpen]="showDatepicker()"
   [cdkConnectedOverlayPositions]="overlayPositions()"
+  (attach)="focusCalendarGrid()"
+  (detach)="setVisibleCalendar(false)"
+  (overlayKeydown)="onOverlayKeydown($event)"
   (overlayOutsideClick)="setVisibleCalendar(false)"
 >
-  <div class="container-calendar" data-testid="container-calendar">
+  <div
+    class="container-calendar"
+    data-testid="container-calendar"
+    role="dialog"
+    aria-modal="false"
+    aria-label="Seletor de data"
+    cdkTrapFocus
+    (keydown)="onCalendarKeydown()"
+    (keydown.escape)="closeAndReturnFocus($event)"
+    (pointerdown)="onCalendarPointerDown()"
+  >
+    <span class="sr-only" aria-live="polite" aria-atomic="true">
+      {{ calendarAnnouncement() }}
+    </span>
     <div class="container-body" [class.container-range-body]="rangePickerEnabled()">
       <div class="header">
         <ion-control-picker
+          #controlPicker
           [month]="calendarMonth()"
+          [monthLabelId]="monthLabelId"
           [year]="calendarYear()"
+          [yearLabelId]="yearLabelId"
           (controlPickerEvent)="events($event)"
+          (focusCalendar)="focusCalendarGrid()"
         ></ion-control-picker>
       </div>
-      <div class="content">
+      <div class="content" [hidden]="controlPicker.isSelectingMonthOrYear()">
         <date-picker-calendar
+          #calendarGrid
+          [labelledBy]="monthLabelId + ' ' + yearLabelId"
           [calendarControlAction]="calendarControlAction()"
           [goToMonthInCalendar]="goToMonth()"
           [goToYearInCalendar]="goToYear()"
@@ -39,10 +69,11 @@
           [disabledDate]="disabledDate()"
           (updateLabelCalendar)="updateLabelCalendar($event)"
           (events)="dateSelected($event)"
+          (focusControl)="focusControlPicker()"
         ></date-picker-calendar>
       </div>
     </div>
-    @if (rangePickerEnabled() && predefinedRanges().length) {
+    @if (rangePickerEnabled() && predefinedRanges().length && !controlPicker.isSelectingMonthOrYear()) {
       <div class="container-footer">
         <ion-predefined-range-picker
           [config]="predefinedRanges()"
