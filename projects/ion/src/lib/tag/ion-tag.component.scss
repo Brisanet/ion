@@ -28,24 +28,24 @@
   display: flex;
   align-items: center;
   flex-direction: row;
-  border-radius: 50px;
-  padding: 2px 8px;
+  border-radius: theme.ion-theme(tag-border-radius);
+  padding: theme.ion-theme(tag-padding);
   justify-content: center;
-  gap: 8px;
-  font-family: 'Source Sans Pro', sans-serif;
-  font-weight: 400;
-  font-size: 12px;
-  line-height: 16px;
+  gap: theme.ion-theme(tag-gap);
+  font-family: theme.ion-theme(tag-text-font-family);
+  font-weight: theme.ion-theme(tag-text-font-weight);
+  font-size: theme.ion-theme(tag-text-font-size);
+  line-height: theme.ion-theme(tag-text-line-height);
   height: max-content;
   width: max-content;
 
   .tag-icon {
-    padding-left: 2px;
+    padding-left: theme.ion-theme(tag-icon-padding-left);
   }
 }
 
 .outline {
-  border: 1px solid;
+  border: theme.ion-theme(tag-outline-border);
 }
 
 @each $variant in success, warning, info, negative, neutral {

@@ -1,59 +1,81 @@
+@use 'sass:map';
+
 @import '../../styles/themes/theme.scss';
 
-$default: (
-  success: (
-    background-color: ion-theme(positive-1),
-    border-color: ion-theme(positive-7),
-    color: ion-theme(positive-7),
+$shared-base: (
+  border-radius: 50px,
+  padding: 2px 8px,
+  gap: 8px,
+  outline-border: 1px solid,
+  text: (
+    font-family: ('Source Sans Pro', sans-serif),
+    font-weight: 400,
+    font-size: 12px,
+    line-height: 16px,
   ),
-  warning: (
-    background-color: ion-theme(warning-1),
-    border-color: ion-theme(warning-7),
-    color: ion-theme(warning-7),
-  ),
-  info: (
-    background-color: ion-theme(info-1),
-    border-color: ion-theme(info-7),
-    color: ion-theme(info-7),
-  ),
-  negative: (
-    background-color: ion-theme(negative-1),
-    border-color: ion-theme(negative-7),
-    color: ion-theme(negative-7),
-  ),
-  neutral: (
-    background-color: ion-theme(neutral-2),
-    border-color: ion-theme(neutral-7),
-    color: ion-theme(neutral-7),
-  ),
+  icon-padding-left: 2px,
 );
 
-$dark: (
-  success: (
-    background-color: ion-theme(neutral-6),
-    border-color: ion-theme(positive-4),
-    color: ion-theme(positive-4),
-  ),
-  warning: (
-    background-color: ion-theme(neutral-6),
-    border-color: ion-theme(warning-4),
-    color: ion-theme(warning-4),
-  ),
-  info: (
-    background-color: ion-theme(neutral-6),
-    border-color: ion-theme(info-5),
-    color: ion-theme(info-5),
-  ),
-  negative: (
-    background-color: ion-theme(neutral-6),
-    border-color: ion-theme(negative-4),
-    color: ion-theme(negative-4),
-  ),
-  neutral: (
-    background-color: ion-theme(neutral-6),
-    border-color: ion-theme(neutral-1),
-    color: ion-theme(neutral-1),
-  ),
+$default: map.merge(
+  $shared-base,
+  (
+    success: (
+      background-color: ion-theme(positive-1),
+      border-color: ion-theme(positive-7),
+      color: ion-theme(positive-7),
+    ),
+    warning: (
+      background-color: ion-theme(warning-1),
+      border-color: ion-theme(warning-7),
+      color: ion-theme(warning-7),
+    ),
+    info: (
+      background-color: ion-theme(info-1),
+      border-color: ion-theme(info-7),
+      color: ion-theme(info-7),
+    ),
+    negative: (
+      background-color: ion-theme(negative-1),
+      border-color: ion-theme(negative-7),
+      color: ion-theme(negative-7),
+    ),
+    neutral: (
+      background-color: ion-theme(neutral-2),
+      border-color: ion-theme(neutral-7),
+      color: ion-theme(neutral-7),
+    ),
+  )
+);
+
+$dark: map.merge(
+  $shared-base,
+  (
+    success: (
+      background-color: ion-theme(neutral-6),
+      border-color: ion-theme(positive-4),
+      color: ion-theme(positive-4),
+    ),
+    warning: (
+      background-color: ion-theme(neutral-6),
+      border-color: ion-theme(warning-4),
+      color: ion-theme(warning-4),
+    ),
+    info: (
+      background-color: ion-theme(neutral-6),
+      border-color: ion-theme(info-5),
+      color: ion-theme(info-5),
+    ),
+    negative: (
+      background-color: ion-theme(neutral-6),
+      border-color: ion-theme(negative-4),
+      color: ion-theme(negative-4),
+    ),
+    neutral: (
+      background-color: ion-theme(neutral-6),
+      border-color: ion-theme(neutral-1),
+      color: ion-theme(neutral-1),
+    ),
+  )
 );
 
 @include register-component(
