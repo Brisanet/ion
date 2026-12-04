@@ -40,7 +40,8 @@
       data-testid="input-element"
       [readonly]="readonly()"
       [maxlength]="maxLength()"
-      [attr.aria-describedby]="invalid() && errorMsg() ? uniqueId + '-error' : valid() && validMsg() ? uniqueId + '-valid' : helperText() ? uniqueId + '-helper' : null"
+      [attr.aria-invalid]="invalid() ? true : null"
+      [attr.aria-describedby]="describedBy()"
     />
 
     @if (hasMaxLength()) {
@@ -121,6 +122,12 @@
       ></ion-button>
     }
   </div>
+  
+   @if (inputType() === 'password') {
+    <span class="sr-only" aria-live="polite" aria-atomic="true">
+      {{ passwordAnnouncement() }}
+    </span>
+  }
 </div>
 
 @if (invalid() && errorMsg()) {

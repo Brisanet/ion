@@ -64,6 +64,7 @@ export class IonInputComponent {
   // Two-way binding
   value = model<string>('');
   passwordVisible = signal(false);
+  passwordAnnouncement = signal<string>('');
   pointerFocus = signal<boolean>(false);
 
   // Eventos de saída
@@ -88,17 +89,35 @@ export class IonInputComponent {
     } as IonButtonProps;
   });
 
+  describedBy = computed(() => {
+    const ids: string[] = [];
+
+    if (this.invalid() && this.errorMsg()) {
+      ids.push(`${this.uniqueId}-error`);
+    } else if (this.valid() && this.validMsg()) {
+      ids.push(`${this.uniqueId}-valid`);
+    } else if (this.helperText()) {
+      ids.push(`${this.uniqueId}-helper`);
+    }
+
+    if (this.hasMaxLength()) {
+      ids.push(`${this.uniqueId}-counter`);
+    }
+
+    return ids.length ? ids.join(' ') : null;
+  });
+
+  effectiveInputType = computed(() =>
+    this.inputType() === 'password' && this.passwordVisible()
+      ? 'text'
+      : this.inputType(),
+  );
+
   hasMaxLength = computed(
     () =>
       this.maxLength() !== null &&
       this.maxLength() !== undefined &&
       this.maxLength() !== '',
-  );
-  
-  effectiveInputType = computed(() =>
-    this.inputType() === 'password' && this.passwordVisible()
-      ? 'text'
-      : this.inputType(),
   );
 
   resolvedLeftIcon = computed(() =>
@@ -177,7 +196,15 @@ export class IonInputComponent {
   }
 
   public togglePasswordVisibility(): void {
-    this.passwordVisible.update((visible) => !visible);
+    if (this.disabled()) return;
+
+    this.passwordVisible.update((visible) => {
+      const next = !visible;
+      this.passwordAnnouncement.set(
+        next ? 'Botão de alternância ligado. Senha visível' : 'Botão de alternância desligado. Senha invisível',
+      );
+      return next;
+    });
   }
 
   public clearInput(inputModel: NgModel): void {
