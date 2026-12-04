@@ -136,6 +136,10 @@ export class IonDatePickerInputComponent {
   }
 
   onFocusOut(event: FocusEvent): void {
+    if (this.isOpen()) {
+      return;
+    }
+
     const currentTarget = event.currentTarget as HTMLElement | null;
     const relatedTarget = event.relatedTarget as Node | null;
     if (!currentTarget?.contains(relatedTarget)) {
@@ -151,26 +155,26 @@ export class IonDatePickerInputComponent {
 
   private readonly elementRef = inject(ElementRef);
 
-clearDateValue(): void {
-  const wasFocusedInsideButton = Boolean(
-    document.activeElement?.closest('button'),
-  );
+  clearDateValue(): void {
+    const wasFocusedInsideButton = Boolean(
+      document.activeElement?.closest('button'),
+    );
 
-  this.clearDate.emit();
+    this.clearDate.emit();
 
-  if (wasFocusedInsideButton) {
-    requestAnimationFrame(() => {
-      const inputs = Array.from(
-        this.elementRef.nativeElement.querySelectorAll('input:not(:disabled)'),
-      ) as HTMLElement[];
+    if (wasFocusedInsideButton) {
+      requestAnimationFrame(() => {
+        const inputs = Array.from(
+          this.elementRef.nativeElement.querySelectorAll('input:not(:disabled)'),
+        ) as HTMLElement[];
 
-      const targetInput =
-        this.activeLayout() === 'split' && this.activeSplitInput() === 'end'
-          ? (inputs[1] ?? inputs[0])
-          : inputs[0];
+        const targetInput =
+          this.activeLayout() === 'split' && this.activeSplitInput() === 'end'
+            ? (inputs[1] ?? inputs[0])
+            : inputs[0];
 
-      targetInput?.focus();
-    });
+        targetInput?.focus();
+      });
+    }
   }
-}
 }

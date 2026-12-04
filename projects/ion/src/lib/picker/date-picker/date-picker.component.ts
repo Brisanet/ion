@@ -102,6 +102,7 @@ export class IonDatepickerComponent {
   private lastActiveSplitInput: 'start' | 'end' = 'start';
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly overlay = viewChild(CdkConnectedOverlay);
+  private readonly datePickerInput = viewChild(IonDatePickerInputComponent);
   private readonly controlPicker = viewChild<IonControlPickerComponent>('controlPicker');
   private readonly calendarGrid = viewChild<IonDatePickerCalendarComponent>('calendarGrid');
   private static nextId = 0;
@@ -170,7 +171,7 @@ export class IonDatepickerComponent {
     const hostEl = this.elementRef.nativeElement;
     const overlayEl = this.overlay()?.overlayRef?.overlayElement;
 
-    if (hostEl.contains(nextTarget)|| overlayEl?.contains(nextTarget)) {
+    if (hostEl.contains(nextTarget) || overlayEl?.contains(nextTarget)) {
       return;
     }
 
@@ -238,8 +239,8 @@ export class IonDatepickerComponent {
         return;
       }
 
-      this.setVisibleCalendar(false);
-      this.returnFocusToInput(true);
+      this.returnFocusWithPointer = true;
+      this.closeAndReturnFocus();
       return;
     }
 
@@ -294,34 +295,27 @@ export class IonDatepickerComponent {
     }
     const returnFocusWithPointer = this.returnFocusWithPointer;
     this.returnFocusWithPointer = false;
-    this.setVisibleCalendar(false);
     this.returnFocusToInput(returnFocusWithPointer);
+    this.setVisibleCalendar(false);
   }
 
   private returnFocusToInput(returnWithPointerFocus: boolean): void {
-    setTimeout(() => {
-      const inputs = Array.from(
-        this.elementRef.nativeElement.querySelectorAll('input:not(:disabled)'),
-      ) as HTMLElement[];
+    this.datePickerInput()?.pointerFocus.set(returnWithPointerFocus);
 
-      const targetInput =
-        this.layout() === 'split' && this.activeSplitInput() === 'end'
-          ? (inputs[1] ?? inputs[0])
-          : inputs[0];
+    const inputs = Array.from(
+      this.elementRef.nativeElement.querySelectorAll('input:not(:disabled)'),
+    ) as HTMLElement[];
 
-      if (targetInput) {
-        if (returnWithPointerFocus) {
-          targetInput.dispatchEvent(
-            new Event('pointerdown', { bubbles: true }),
-          );
-        }
-        targetInput.focus();
-      }
-    }, 0);
+    const targetInput =
+      this.layout() === 'split' && this.activeSplitInput() === 'end'
+        ? (inputs[1] ?? inputs[0])
+        : inputs[0];
+
+    targetInput?.focus();
   }
 
   setVisibleCalendar(visible: boolean): void {
-    if (this.disabled()) {
+    if (visible && this.disabled()) {
       return;
     }
     this.showDatepicker.set(visible);
@@ -380,9 +374,7 @@ export class IonDatepickerComponent {
     this.currentDate.set(formatted);
 
     if (wasOpen) {
-      this.returnFocusWithPointer = false;
-      this.setVisibleCalendar(false);
-      this.returnFocusToInput(false);
+      this.closeAndReturnFocus();
     }
   }
 

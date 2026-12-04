@@ -200,21 +200,18 @@ $split-gap: 8px;
     border-width: var(--picker-border-width);
     border-color: var(--picker-pressed-color);
     box-shadow: none;
-    animation: none !important;
   }
 }
 
 
 :host.pointer-focus {
-  .layout-joined:not(.disabled):is(:focus-within, .calendar-open):not(:active) {
+  .layout-joined.calendar-open:not(.disabled):not(:active) {
     animation: picker-select-glow 90ms ease-out;
   }
 
   ::ng-deep {
-    .container-input:not(.disabled) ion-input div.input:not(.disabled):focus-within:not(:active),
     .container-input.calendar-open:not(.disabled) ion-input div.input:not(.disabled):not(:active),
-    .layout-split:not(.disabled) ion-input div.input:not(.disabled):focus-within:not(:active),
-    .layout-split:not(.disabled) ion-input.calendar-open div.input:not(.disabled):not(:active) {
+    .layout-split:not(.disabled) ion-input.calendar-open:not(.disabled) div.input:not(.disabled):not(:active) {
       animation: picker-select-glow 90ms ease-out;
     }
   }
