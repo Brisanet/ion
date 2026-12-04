@@ -21,6 +21,7 @@ import {
 export interface IonDatePickerInputComponentProps {
   date?: string | string[];
   layout?: DatePickerLayout;
+  activeSplitInput?: 'start' | 'end';
   rangePicker?: boolean;
   size?: DatePickerSize;
   isOpen?: boolean;
@@ -60,7 +61,7 @@ export class IonDatePickerInputComponent {
 
   pointerFocus = signal<boolean>(false);
   activeSplitInput = model<'start' | 'end'>('start');
-  
+
   dateParts = computed(() => {
     const date = this.date();
     return Array.isArray(date) ? date : date ? [date] : [];

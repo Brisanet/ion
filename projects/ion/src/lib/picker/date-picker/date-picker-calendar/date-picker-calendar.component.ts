@@ -75,7 +75,7 @@ export class IonDatePickerCalendarComponent implements OnInit {
   selectedDaysState = signal<Day[]>([]);
   focusedIndex = signal<number | null>(null);
   finalRange = true;
-  
+
   private calendarAction(action: CalendarControlActions): void {
     switch (action) {
       case 'previousYear':
@@ -162,19 +162,25 @@ export class IonDatePickerCalendarComponent implements OnInit {
     const list = this.days();
     const currentFocus = this.focusedIndex();
 
-    if (currentFocus !== null && list[currentFocus]?.isDayCurrentMonth) {
+    if (
+      currentFocus !== null &&
+      list[currentFocus]?.isDayCurrentMonth &&
+      !list[currentFocus]?.disabled
+    ) {
       return currentFocus;
     }
 
     const selectedIdx = list.findIndex(
-      (d) => d.isDayCurrentMonth && this.isSelectedDate(d),
+      (d) => d.isDayCurrentMonth && !d.disabled && this.isSelectedDate(d),
     );
     if (selectedIdx !== -1) return selectedIdx;
 
-    const todayIdx = list.findIndex((d) => d.isDayCurrentMonth && d.isToday);
+    const todayIdx = list.findIndex(
+      (d) => d.isDayCurrentMonth && !d.disabled && d.isToday,
+    );
     if (todayIdx !== -1) return todayIdx;
 
-    return list.findIndex((d) => d.isDayCurrentMonth);
+    return list.findIndex((d) => d.isDayCurrentMonth && !d.disabled);
   });
 
   focusActiveDay(): void {
@@ -210,14 +216,29 @@ export class IonDatePickerCalendarComponent implements OnInit {
     if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
       const startOfWeekIndex = index - (index % 7);
+      const endOfWeekIndex = Math.min(
+        this.days().length - 1,
+        startOfWeekIndex + 6,
+      );
+      const validWeekIndices: number[] = [];
+
+      for (let i = startOfWeekIndex; i <= endOfWeekIndex; i++) {
+        const day = this.days()[i];
+        if (day?.isDayCurrentMonth && !day.disabled) {
+          validWeekIndices.push(i);
+        }
+      }
+
       const targetIndex =
         event.key === 'Home'
-          ? startOfWeekIndex
-          : Math.min(this.days().length - 1, startOfWeekIndex + 6);
-      this.focusButtonAt(targetIndex);
+          ? validWeekIndices[0]
+          : validWeekIndices[validWeekIndices.length - 1];
+
+      if (targetIndex !== undefined) {
+        this.focusButtonAt(targetIndex);
+      }
       return;
     }
-
     if (event.key in keyMap) {
       event.preventDefault();
       this.moveFocusByDays(index, keyMap[event.key]);
@@ -260,39 +281,50 @@ export class IonDatePickerCalendarComponent implements OnInit {
       return;
     }
 
-    const targetDate = new Date(currentDay.Date);
-    targetDate.setDate(targetDate.getDate() + delta);
+    for (let step = 1; step <= list.length; step++) {
+      const targetDate = new Date(currentDay.Date);
+      targetDate.setDate(targetDate.getDate() + delta * step);
+      if (this.disabledDate()?.(targetDate)) {
+        continue;
+      }
 
-    const targetDay = new Day(targetDate, this.lang());
-    const calendar = this.calendar();
-    if (
-      calendar &&
-      (targetDay.monthNumber !== calendar.month.number ||
-        targetDay.year !== calendar.year)
-    ) {
-      calendar.goToDate(targetDay.monthNumber, targetDay.year);
-      this.renderDays();
-    }
+      const targetDay = new Day(targetDate, this.lang());
+      const calendar = this.calendar();
+      if (
+        calendar &&
+        (targetDay.monthNumber !== calendar.month.number ||
+          targetDay.year !== calendar.year)
+      ) {
+        calendar.goToDate(targetDay.monthNumber, targetDay.year);
+        this.renderDays();
+      }
 
-    const targetIndex = this.days().findIndex((day) =>
-      isSameDay(day, targetDay),
-    );
-    if (targetIndex !== -1) {
-      this.focusButtonAt(targetIndex);
+      const targetIndex = this.days().findIndex(
+        (day) => !day.disabled && isSameDay(day, targetDay),
+      );
+      if (targetIndex !== -1) {
+        this.focusButtonAt(targetIndex);
+      }
+      return;
     }
   }
 
   private focusSameDayInNewMonth(
     desiredDay: number,
-    _direction: -1 | 1,
+    direction: -1 | 1,
   ): boolean {
     const monthIndices = this.getCurrentMonthIndices();
-    if (!monthIndices.length) {
-      return false;
-    }
-
     const desiredIndex = Math.min(desiredDay - 1, monthIndices.length - 1);
-    const targetIndex = monthIndices[desiredIndex];
+    const availableIndices = monthIndices.filter(
+      (index) => !this.days()[index].disabled,
+    );
+    availableIndices.sort(
+      (a, b) =>
+        Math.abs(a - monthIndices[desiredIndex]) -
+          Math.abs(b - monthIndices[desiredIndex]) ||
+        direction * (b - a),
+    );
+    const targetIndex = availableIndices[0];
     if (targetIndex === undefined) {
       return false;
     }

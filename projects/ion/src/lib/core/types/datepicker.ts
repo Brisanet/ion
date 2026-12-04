@@ -4,6 +4,7 @@ type FormatDateInput = 'YYYY-MM-DD' | 'DD/MM/YYYY';
 export type DatePickerPlaceholder = string | [string, string];
 export type DatePickerSize = 'base' | 'large';
 export type DatePickerLayout = 'default' | 'split' | 'joined';
+export type DatePickerSplitInput = 'start' | 'end';
 
 export enum CalendarDirection {
   topLeft = 'TOPLEFT',
@@ -29,5 +30,7 @@ export interface IonDatePickerComponentProps {
   placeholder?: DatePickerPlaceholder;
   value?: string[];
   disabled?: boolean;
+  valid?: boolean | [boolean, boolean];
+  invalid?: boolean | [boolean, boolean];
   event?: EventEmitter<string[]>;
 }

@@ -84,10 +84,12 @@
 
 @if (showContainerToChooseMonth()) {
   <div
+    #monthSelector
     id="month-options"
     class="container-choose-month"
     role="group"
     aria-label="Selecione um mês"
+    (keydown)="onSelectorTabTrap($event, monthSelector)"
     (keydown.escape)="handleSelectorEscape($event, 'month')"
   >
     @for (month of months; track month; let i = $index) {
@@ -106,14 +108,17 @@
 
 @if (showContainerToChooseYear()) {
   <div
+    #yearSelector
     id="year-options"
     class="container-choose-year"
     role="group"
     aria-label="Selecione um ano"
+    (keydown)="onSelectorTabTrap($event, yearSelector)"
     (keydown.escape)="handleSelectorEscape($event, 'year')"
   >
-    <div class="header">
+    <div class="header" (keydown)="onYearHeaderKeydown($event)">
       <ion-button
+        #prevYearsBtn
         data-testid="btn-show-previous-years"
         type="ghost"
         iconType="left3"
@@ -127,6 +132,7 @@
         >{{ rangeYear()[0] }} - {{ rangeYear()[rangeYear().length - 1] }}</span
       >
       <ion-button
+        #nextYearsBtn
         data-testid="btn-show-next-years"
         type="ghost"
         iconType="right3"

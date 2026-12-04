@@ -12,7 +12,7 @@
   [valid]="valid()"
   [invalid]="invalid()"
   [placeholder]="placeholder()"
-  (click)="onTriggerClick()"
+  (click)="onTriggerClick($event)"
   (keydown.escape)="closeAndReturnFocus($event)"
   (keydown.arrowdown)="enterCalendarFromKeyboard($event)"
   (keydown.arrowup)="enterCalendarFromKeyboard($event)"
@@ -25,6 +25,9 @@
   [cdkConnectedOverlayOrigin]="trigger"
   [cdkConnectedOverlayOpen]="showDatepicker()"
   [cdkConnectedOverlayPositions]="overlayPositions()"
+  (attach)="focusCalendarGrid()"
+  (detach)="setVisibleCalendar(false)"
+  (overlayKeydown)="onOverlayKeydown($event)"
   (overlayOutsideClick)="setVisibleCalendar(false)"
 >
   <div
@@ -50,10 +53,10 @@
           [year]="calendarYear()"
           [yearLabelId]="yearLabelId"
           (controlPickerEvent)="events($event)"
-          (focusCalendar)="focusCalendarGrid()"    
+          (focusCalendar)="focusCalendarGrid()"
         ></ion-control-picker>
       </div>
-      <div class="content">
+      <div class="content" [hidden]="controlPicker.isSelectingMonthOrYear()">
         <date-picker-calendar
           #calendarGrid
           [labelledBy]="monthLabelId + ' ' + yearLabelId"
@@ -70,7 +73,7 @@
         ></date-picker-calendar>
       </div>
     </div>
-    @if (rangePickerEnabled() && predefinedRanges().length) {
+    @if (rangePickerEnabled() && predefinedRanges().length && !controlPicker.isSelectingMonthOrYear()) {
       <div class="container-footer">
         <ion-predefined-range-picker
           [config]="predefinedRanges()"

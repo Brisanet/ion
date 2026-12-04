@@ -90,7 +90,7 @@
           );
       }
 
-      &:not(.selected-end-date):hover {
+      &:not(.final-range-selected):not(:disabled):hover {
         background-color: ion-theme(
           date-picker-month-day-text-hover-background-color
         );
@@ -115,12 +115,13 @@
       }
 
       &.final {
-        border-top-left-radius: 12px;
-        border-bottom-left-radius: 12px;
+        border-top-right-radius: 12px;
+        border-bottom-right-radius: 12px;
         justify-content: flex-end;
         margin-right: 13px;
       }
-      &initial.final{
+
+      &.initial.final {
         width: 24px;
         margin: 0;
         border-radius: 12px;
@@ -128,15 +129,17 @@
       }
     }
 
-    .disabled,
-    .disabled button {
-      &,
-      &:hover {
-        background-color: transparent;
-        color: ion-theme(date-picker-month-day-text-disabled-color);
-        cursor: not-allowed;
-        user-select: none;
-      }
+    .disabled button.month-day,
+    .disabled button.month-day:hover {
+      background-color: color-mix(
+        in srgb,
+        ion-theme(date-picker-month-day-text-disabled-background-color) 55%,
+        transparent
+      );
+      color: ion-theme(date-picker-month-day-text-disabled-color);
+      text-decoration: line-through;
+      cursor: not-allowed;
+      user-select: none;
     }
   }
 }
