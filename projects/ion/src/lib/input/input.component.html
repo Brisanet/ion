@@ -40,6 +40,7 @@
       data-testid="input-element"
       [readonly]="readonly()"
       [maxlength]="maxLength()"
+      [attr.aria-invalid]="invalid() || null"
       [attr.aria-describedby]="invalid() && errorMsg() ? uniqueId + '-error' : valid() && validMsg() ? uniqueId + '-valid' : helperText() ? uniqueId + '-helper' : null"
     />
 

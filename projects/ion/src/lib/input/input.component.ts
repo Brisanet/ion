@@ -182,8 +182,6 @@ export class IonInputComponent {
 
   public clearInput(inputModel: NgModel): void {
     inputModel.control.setValue('');
-    this.value.set('');
-    this.onChange('');
   }
 
   isClearButtonVisible = computed(() => this.clearButton() && !this.disabled() && !this.readonly() && Boolean(this.value()));
