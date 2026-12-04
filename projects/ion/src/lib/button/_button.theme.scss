@@ -1,4 +1,5 @@
-@import '../../styles/themes/theme.scss'; // TODO: Ajustar import quando o index.scss dessa pasta for refatorado
+@use 'sass:map';
+@use '../../styles/themes/theme.scss' as *;
 
 $shared-base: (
   border-radius: 8px,
@@ -39,7 +40,7 @@ $shared-base: (
   ),
 );
 
-$default: map-merge($shared-base, (
+$default: map.merge($shared-base, (
   primary: (
     background-color: ion-theme(primary-6),
     text-color: ion-theme(neutral-1),
@@ -322,7 +323,7 @@ $default: map-merge($shared-base, (
   ),
 ));
 
-$dark: map-merge($shared-base, (
+$dark: map.merge($shared-base, (
   primary: (
     background-color: ion-theme(primary-6),
     text-color: ion-theme(neutral-1),
@@ -605,7 +606,7 @@ $dark: map-merge($shared-base, (
   ),
 ));
 
-$light-v2: map-merge($shared-base, (
+$light-v2: map.merge($shared-base, (
   primary: (
     background-color: ion-theme(primary-6),
     text-color: ion-theme(neutral-1),
@@ -960,7 +961,7 @@ $light-v2: map-merge($shared-base, (
   ),
 ));
 
-$orange-light-v2: map-merge($shared-base, (
+$orange-light-v2: map.merge($shared-base, (
   primary: (
     background-color: ion-theme(primary-6),
     text-color: ion-theme(primary-1),
