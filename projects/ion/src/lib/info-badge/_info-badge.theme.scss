@@ -1,3 +1,4 @@
+@use '../../styles/colors/colors.scss' as colors;
 @import '../../styles/themes/theme.scss'; // TODO: Ajustar import quando o index.scss dessa pasta for refatorado
 
 $default: (
@@ -19,6 +20,19 @@ $default: (
     negative-color: ion-theme(negative-6),
     success-color: ion-theme(positive-6),
     info-color: ion-theme(info-6),
+  ),
+  legend: (
+    height: 24px,
+    text-line-height: 24px,
+    gap: 8px,
+    dot-size: 8px,
+    dot-border-radius: 999px,
+    primary-color: colors.$primary-internal-6,
+    secondary-color: colors.$primary-external-5,
+    neutral-color: colors.$neutral-6-v2,
+    positive-color: colors.$positive-6,
+    negative-color: colors.$negative-6,
+    warning-color: colors.$warning-6,
   ),
 );
 
