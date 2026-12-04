@@ -144,7 +144,7 @@ export class IonDatePickerInputComponent {
   }
   
   clearButtonConfig = computed<IonButtonProps>(() => ({
-    iconType: 'close-solid',
+    iconType: 'x-close',
     type: 'ghost',
     size: this.size() === 'large' ? 'lg' : 'md',
   }));
