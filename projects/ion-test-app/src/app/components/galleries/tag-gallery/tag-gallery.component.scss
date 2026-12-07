@@ -1,0 +1,90 @@
+.tag-gallery {
+  display: grid;
+  gap: 24px;
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.gallery-intro {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.gallery-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.card-content {
+  display: grid;
+  gap: 24px;
+}
+
+.gallery-section {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: 20px 16px;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field-hint {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.field ion-select {
+  display: block;
+  width: 100%;
+}
+
+:host ::ng-deep .chip-group {
+  flex-wrap: wrap;
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 64px;
+  padding: 16px;
+  border: 1px solid var(--ion-neutral-3);
+  border-radius: 8px;
+  background: var(--ion-neutral-1);
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .tag-gallery {
+    padding: 16px;
+  }
+}

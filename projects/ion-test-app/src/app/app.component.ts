@@ -36,7 +36,6 @@ import {
   IonHeadingComponent,
   IonLinkComponent,
   IonTripleToggleComponent,
-  IonTagComponent,
   IonPopoverDirective,
   PopoverPosition,
   PopoverTrigger,
@@ -93,6 +92,7 @@ import { CardBodyComponent } from './card-body.component';
 import { ColorGalleryComponent } from './components/galleries/color-gallery/color-gallery-component';
 import { IconGalleryComponent } from './components/galleries/icon-gallery/icon-gallery.component';
 import { TypographyGalleryComponent } from './components/galleries/typography-gallery/typography-gallery';
+import { TagGalleryComponent } from './components/galleries/tag-gallery/tag-gallery.component';
 type FromYourRepository = {
   id?: number;
   title_like?: string;
@@ -153,7 +153,6 @@ class ModalLongContentComponent {
     IonInputComponent,
     IonTabComponent,
     IonHeadingComponent,
-    IonTagComponent,
     IonLinkComponent,
     IonTripleToggleComponent,
     IonTableComponent,
@@ -176,6 +175,7 @@ class ModalLongContentComponent {
     IonCardFooterComponent,
     CardBodyComponent,
     IconGalleryComponent,
+    TagGalleryComponent,
     IonSimpleMenuComponent,
     IonIndicatorComponent,
     IonSelectComponent,
