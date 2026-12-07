@@ -4,7 +4,7 @@
       data-testid="btn-previous-year"
       type="ghost"
       iconType="left3"
-      [circularButton]="true"
+      [disabled]="!canGoPreviousYear()"
       ionTooltip
       ionTooltipTitle="Ano anterior"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -13,8 +13,8 @@
     <ion-button
       data-testid="btn-previous-month"
       iconType="left2"
-      [circularButton]="true"
       type="ghost"
+      [disabled]="!canGoPreviousMonth()"
       ionTooltip
       ionTooltipTitle="Mês anterior"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -46,8 +46,8 @@
     <ion-button
       data-testid="btn-next-month"
       iconType="right2"
-      [circularButton]="true"
       type="ghost"
+      [disabled]="!canGoNextMonth()"
       ionTooltip
       ionTooltipTitle="Próximo mês"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -57,7 +57,7 @@
       data-testid="btn-next-year"
       type="ghost"
       iconType="right3"
-      [circularButton]="true"
+      [disabled]="!canGoNextYear()"
       ionTooltip
       ionTooltipTitle="Próximo ano"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -86,7 +86,7 @@
         data-testid="btn-show-previous-years"
         type="ghost"
         iconType="left3"
-        [circularButton]="true"
+        [disabled]="!canShowPreviousYears()"
         ionTooltip
         ionTooltipTitle="Anos anteriores"
         [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -99,7 +99,7 @@
         data-testid="btn-show-next-years"
         type="ghost"
         iconType="right3"
-        [circularButton]="true"
+        [disabled]="!canShowNextYears()"
         ionTooltip
         ionTooltipTitle="Próximos anos"
         [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"

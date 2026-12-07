@@ -10,27 +10,32 @@
     }
   </div>
   <div class="month-days">
-    @for (day of days(); track day.getAriaLabel(); let i = $index) {
-      <div
-        [attr.data-testid]="'container-' + day.getAriaLabel()"
-        [class.between-range]="day.isBetweenRange"
-        [class.initial]="day.isRangeInitialLimit"
-        [class.final]="day.isRangeFinalLimit"
-        [class.disabled]="day.disabled"
-      >
-        <button
-          [attr.data-testid]="day.getAriaLabel()"
-          class="month-day"
-          [class.current]="day.isDayCurrentMonth"
-          [class.today]="day.isToday"
-          [class.selected]="isSelectedDate(day)"
-          [class.final-range-selected]="isSelectedDate(day, finalRange)"
-          [attr.aria-label]="day.getAriaLabel()"
-          type="button"
-          (click)="handleClick(i)"
-        >
-          {{ day.date }}
-        </button>
+    @for (week of weeks(); track $index) {
+      <div class="calendar-row">
+        @for (item of week; track item.day.format('YYYY-MM-DD')) {
+          <div
+            [attr.data-testid]="'container-' + item.day.format('YYYY-MM-DD')"
+            [class.between-range]="item.day.isBetweenRange"
+            [class.initial]="item.day.isRangeInitialLimit"
+            [class.final]="item.day.isRangeFinalLimit"
+            [class.disabled]="item.day.disabled"
+          >
+            <button
+              [attr.data-testid]="item.day.format('YYYY-MM-DD')"
+              class="month-day"
+              [class.current]="item.day.isDayCurrentMonth"
+              [class.today]="item.day.isToday"
+              [class.selected]="isSelectedDate(item.day)"
+              [class.final-range-selected]="isSelectedDate(item.day, finalRange)"
+              [attr.aria-label]="item.day.getAriaLabel()"
+              [disabled]="item.day.disabled"
+              type="button"
+              (click)="handleClick(item.index)"
+            >
+              {{ item.day.date }}
+            </button>
+          </div>
+        }
       </div>
     }
   </div>

@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  computed,
   effect,
   input,
   output,
@@ -51,26 +52,76 @@ export class IonDatePickerCalendarComponent implements OnInit {
   updateLabelCalendar = output<UpdateLabelCalendar>();
 
   days = signal<Day[]>([]);
+  weeks = computed(() => {
+    const list = this.days();
+    const rows: { day: Day; index: number }[][] = [];
+    for (let i = 0; i < list.length; i += 7) {
+      rows.push(
+        list.slice(i, i + 7).map((day, offset) => ({
+          day,
+          index: i + offset,
+        })),
+      );
+    }
+    return rows;
+  });
   calendar = signal<Calendar | null>(null);
   selectedDaysState = signal<Day[]>([]);
   finalRange = true;
 
-  private readonly calendarAction = {
-    previousYear: (): void => this.previousYear(),
-    previousMonth: (): void => this.previousMonth(),
-    nextMonth: (): void => this.nextMonth(),
-    nextYear: (): void => this.nextYear(),
-  };
+  private calendarAction(action: CalendarControlActions): void {
+    switch (action) {
+      case 'previousYear':
+        this.previousYear();
+        break;
+      case 'previousMonth':
+        this.previousMonth();
+        break;
+      case 'nextMonth':
+        this.nextMonth();
+        break;
+      case 'nextYear':
+        this.nextYear();
+        break;
+    }
+  }
 
   constructor() {
-    effect(() => {
-      this.selectedDaysState.set([...this.selectedDaysInput()]);
-    });
+    effect(
+      () => {
+        const inputDays = this.selectedDaysInput();
+        if (inputDays.length) {
+          const arranged = [...inputDays];
+          arrangeDates(arranged);
+          this.selectedDaysState.set(arranged);
+          return;
+        }
+
+        const current = this.currentDate();
+        if (current?.length) {
+          const fallback: Day[] = [
+            new Day(getFormattedDate(current, false), this.lang()),
+          ];
+          if (this.rangePicker() && current[FINAL_RANGE]) {
+            fallback[FINAL_RANGE] = new Day(
+              getFormattedDate(current, this.finalRange),
+              this.lang(),
+            );
+          }
+          arrangeDates(fallback);
+          this.selectedDaysState.set(fallback);
+          return;
+        }
+
+        this.selectedDaysState.set([]);
+      },
+      { allowSignalWrites: true },
+    );
 
     effect(() => {
       const controlAction = this.calendarControlAction();
       if (controlAction) {
-        this.calendarAction[controlAction.action]();
+        this.calendarAction(controlAction.action);
         this.renderDays();
       }
     });
@@ -93,16 +144,10 @@ export class IonDatePickerCalendarComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const initialSelected = this.selectedDaysInput();
-    if (initialSelected.length) {
-      arrangeDates(initialSelected);
-      this.selectedDaysState.set([...initialSelected]);
-    }
-
-    this.setCalendarInitialState(initialSelected);
+    this.setCalendarInitialState(this.selectedDaysInput());
     this.renderDays();
   }
-
+  
   handleClick(dayIndex: number): void {
     const day = this.days()[dayIndex];
     if (!day || day.disabled) {
@@ -147,14 +192,15 @@ export class IonDatePickerCalendarComponent implements OnInit {
     }
 
     const days = this.getMonthDaysGrid(calendar);
+    const disabledDateFn = this.disabledDate();
     days.forEach((day) => {
       day.isDayCurrentMonth = this.isDayMonthCurrent(calendar, day);
       day.isToday = isToday(day, this.lang());
       day.isBetweenRange = isBetweenRange(day, this.selectedDaysState());
       day.isRangeInitialLimit = this.isRangeLimit(day);
       day.isRangeFinalLimit = this.isRangeLimit(day, this.finalRange);
-      if (this.disabledDate()) {
-        day.disabled = this.disabledDate()!(day.Date);
+      if (typeof disabledDateFn === 'function') {
+        day.disabled = disabledDateFn(day.Date);
       }
     });
 
@@ -182,10 +228,10 @@ export class IonDatePickerCalendarComponent implements OnInit {
       this.selectedDaysState.set(selected);
     }
 
-    const initialRenderDay = new Day(
-      getInitialDate(this.currentDate()),
-      this.lang(),
-    );
+    const initialDate = selected.length
+      ? selected[INITIAL_RANGE].Date
+      : getInitialDate(this.currentDate());
+    const initialRenderDay = new Day(initialDate, this.lang());
     this.calendar.set(
       new Calendar(
         initialRenderDay.year,
@@ -248,11 +294,11 @@ export class IonDatePickerCalendarComponent implements OnInit {
   }
 
   private isRangeLimit(date: Day, isFinalOfRange?: boolean): boolean {
-    const [DAY_NAME, RANGE_TO_AVOID, RANGE_TO_CONFIRM] = isFinalOfRange
-      ? ['sábado', INITIAL_RANGE, FINAL_RANGE]
-      : ['domingo', FINAL_RANGE, INITIAL_RANGE];
+    const [WEEK_EDGE_NUMBER, RANGE_TO_AVOID, RANGE_TO_CONFIRM] = isFinalOfRange
+      ? [7, INITIAL_RANGE, FINAL_RANGE]
+      : [1, FINAL_RANGE, INITIAL_RANGE];
     return (
-      (date.day === DAY_NAME &&
+      (date.dayNumber === WEEK_EDGE_NUMBER &&
         !isSameDay(date, this.selectedDaysState()[RANGE_TO_AVOID])) ||
       isSameDay(date, this.selectedDaysState()[RANGE_TO_CONFIRM])
     );

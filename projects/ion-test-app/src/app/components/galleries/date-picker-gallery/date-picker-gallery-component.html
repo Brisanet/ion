@@ -10,7 +10,6 @@
         </p>
       }
     </div>
-
     <div>
       <h3>Date Range Picker</h3>
       <ion-date-picker
@@ -48,6 +47,30 @@
         [rangePicker]="true"
         layout="split"
         (event)="handleDateRangePickerChange($event)"
+      ></ion-date-picker>
+    </div>
+    <div>
+      <h3>Success Date Picker</h3>
+      <ion-date-picker
+      [rangePicker]="false"
+      layout="joined"
+      [valid]="true"
+      ></ion-date-picker>
+    </div>
+    <div>
+      <h3>Error Date Picker</h3>
+      <ion-date-picker
+      [rangePicker]="true"
+      layout="split"
+      [invalid]="true"
+      ></ion-date-picker>
+    </div>
+    <div>
+      <h3>Disabled Date Picker</h3>
+      <ion-date-picker
+      [rangePicker]="false"
+      layout="joined"
+      [disabled]="true"
       ></ion-date-picker>
     </div>
     <div>

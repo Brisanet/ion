@@ -144,3 +144,86 @@ describe('IonDatePickerInputComponent', () => {
     expect(clearSpy).not.toHaveBeenCalled();
   });
 });
+
+describe('split layout interactions', () => {
+    it('should update activeSplitInput and calendar-open class on pointerdown', () => {
+      const fixture = TestBed.createComponent(IonDatePickerInputComponent);
+      fixture.componentRef.setInput('rangePicker', true);
+      fixture.componentRef.setInput('layout', 'split');
+      fixture.componentRef.setInput('isOpen', true);
+      fixture.detectChanges();
+
+      const splitWrapper = fixture.nativeElement.querySelector(
+        '[data-testid="date-picker-input-split"]',
+      ) as HTMLElement;
+      const ionInputs = Array.from(
+        splitWrapper.querySelectorAll('ion-input'),
+      ) as HTMLElement[];
+
+      expect(fixture.componentInstance.activeSplitInput()).toBe('start');
+      expect(ionInputs[0].classList.contains('calendar-open')).toBe(true);
+      expect(ionInputs[1].classList.contains('calendar-open')).toBe(false);
+
+      ionInputs[1].dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.activeSplitInput()).toBe('end');
+      expect(ionInputs[0].classList.contains('calendar-open')).toBe(false);
+      expect(ionInputs[1].classList.contains('calendar-open')).toBe(true);
+
+      ionInputs[0].dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.activeSplitInput()).toBe('start');
+      expect(ionInputs[0].classList.contains('calendar-open')).toBe(true);
+      expect(ionInputs[1].classList.contains('calendar-open')).toBe(false);
+    });
+
+    it('should update activeSplitInput on focusin for each split input', () => {
+      const fixture = TestBed.createComponent(IonDatePickerInputComponent);
+      fixture.componentRef.setInput('rangePicker', true);
+      fixture.componentRef.setInput('layout', 'split');
+      fixture.detectChanges();
+
+      const nativeInputs = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          '[data-testid="date-picker-input-split"] input',
+        ),
+      ) as HTMLInputElement[];
+
+      nativeInputs[1].dispatchEvent(
+        new FocusEvent('focusin', { bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(fixture.componentInstance.activeSplitInput()).toBe('end');
+
+      nativeInputs[0].dispatchEvent(
+        new FocusEvent('focusin', { bubbles: true }),
+      );
+      fixture.detectChanges();
+      expect(fixture.componentInstance.activeSplitInput()).toBe('start');
+    });
+
+    it('should emit clearDate and clear both split range values when date is reset', () => {
+      const fixture = TestBed.createComponent(IonDatePickerInputComponent);
+      const clearSpy = jest.fn();
+      fixture.componentInstance.clearDate.subscribe(clearSpy);
+
+      fixture.componentRef.setInput('rangePicker', true);
+      fixture.componentRef.setInput('layout', 'split');
+      fixture.componentRef.setInput('date', ['01/03/2026', '15/03/2026']);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.startDate()).toBe('01/03/2026');
+      expect(fixture.componentInstance.endDate()).toBe('15/03/2026');
+
+      fixture.componentInstance.clearDateValue();
+      expect(clearSpy).toHaveBeenCalledTimes(1);
+
+      fixture.componentRef.setInput('date', []);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.startDate()).toBe('');
+      expect(fixture.componentInstance.endDate()).toBe('');
+    });
+  });
