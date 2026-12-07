@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import { IonTagComponent } from './ion-tag.component';
 import { TagStatus } from '../core/types';
 import { IonIconComponent } from '../icon/icon.component';
@@ -32,6 +32,7 @@ const sut = async (
     color: string;
     backgroundColor: string;
     icon: string;
+    closable: boolean;
   }> = defaultValue,
 ): Promise<void> => {
   await render(IonTagComponent, {
@@ -107,7 +108,36 @@ describe('IonTagComponent', () => {
 
   it('should render with icon', async () => {
     await sut({ ...defaultValue, icon: 'pencil' });
-    expect(screen.getByTestId(IDs.icon)).toBeInTheDocument();
+    const tag = screen.getByTestId(IDs.tag);
+    const icon = screen.getByTestId(IDs.icon);
+    expect(icon).toBeInTheDocument();
+    expect(tag.firstElementChild).toBe(icon);
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('should not render close button by default', async () => {
+    await sut();
+    expect(screen.queryByTestId('tag-close')).not.toBeInTheDocument();
+  });
+
+  it('should render close button when closable', async () => {
+    await sut({ ...defaultValue, closable: true });
+    expect(
+      screen.getByRole('button', { name: 'Remover tag' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should emit ionOnClose when the close button is clicked', async () => {
+    const ionOnClose = jest.fn();
+    await render(IonTagComponent, {
+      componentInputs: { ...defaultValue, closable: true },
+      imports: [IonIconComponent],
+      on: { ionOnClose },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remover tag' }));
+
+    expect(ionOnClose).toHaveBeenCalledTimes(1);
   });
 
   it('should not render icon when parameter is empty', async () => {

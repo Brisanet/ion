@@ -9,11 +9,23 @@
       <ion-icon
         data-testid="tag-icon"
         class="tag-icon"
+        aria-hidden="true"
         [size]="12"
         [type]="icon()!"
         [color]="tagStyle() || ''"
       ></ion-icon>
     }
     {{ label() }}
+    @if (closable()) {
+      <button
+        type="button"
+        class="tag-close"
+        aria-label="Remover tag"
+        data-testid="tag-close"
+        (click)="closeTag()"
+      >
+        <ion-icon type="close" [size]="12" aria-hidden="true"></ion-icon>
+      </button>
+    }
   </div>
 }
