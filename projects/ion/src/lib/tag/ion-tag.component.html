@@ -15,5 +15,16 @@
       ></ion-icon>
     }
     {{ label() }}
+    @if (closable()) {
+      <button
+        type="button"
+        class="tag-close"
+        aria-label="Remover tag"
+        data-testid="tag-close"
+        (click)="closeTag()"
+      >
+        <ion-icon type="close" [size]="12" aria-hidden="true"></ion-icon>
+      </button>
+    }
   </div>
 }

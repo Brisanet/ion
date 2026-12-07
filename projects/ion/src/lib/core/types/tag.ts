@@ -7,4 +7,5 @@ export interface IonTagProps {
   label: string;
   icon?: string;
   backgroundColor?: string;
+  closable?: boolean;
 }
