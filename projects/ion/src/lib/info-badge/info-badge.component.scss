@@ -55,6 +55,7 @@ div {
   gap: ion-theme(info-badge-legend-gap);
 
   @include ion-text-body;
+  font-size: ion-theme(info-badge-legend-text-font-size);
   line-height: ion-theme(info-badge-legend-text-line-height);
 
   .info-badge-dot {
