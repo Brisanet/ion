@@ -217,12 +217,12 @@ describe('ChipComponent', () => {
       fixture.componentInstance.dropdownEvents.subscribe(dropdownEvent);
     });
 
-    it('should render icon semi-down when has options', async () => {
-      const icon = document.getElementById('ion-icon-semi-down');
+    it('should render icon chevron-down when has options', async () => {
+      const icon = document.getElementById('ion-icon-chevron-down');
       expect(icon).toBeInTheDocument();
     });
 
-    it('should render icon semi-up when has options and click in chip', async () => {
+    it('should render icon chevron-up when has options and click in chip', async () => {
       const element = screen.getByText('dropdown');
       fireEvent.click(element);
       expect(screen.getByText(defaultOptions[0].label)).toBeInTheDocument();
