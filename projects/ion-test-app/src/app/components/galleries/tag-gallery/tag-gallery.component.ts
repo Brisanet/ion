@@ -64,11 +64,13 @@ export class TagGalleryComponent {
   readonly backgroundColor = signal('');
   readonly icon = signal<IconType | undefined>(undefined);
   readonly previewVisible = signal(true);
-  readonly applyColorButton: IonButtonProps = {
+  readonly customColorsEnabled = computed(() => this.status() === undefined);
+  readonly applyColorButton = computed<IonButtonProps>(() => ({
     type: 'primary',
     size: 'sm',
     iconType: 'check',
-  };
+    disabled: !this.customColorsEnabled(),
+  }));
 
   readonly statusChips = signal<ChipInGroup[]>([
     { label: 'Padrão', selected: true },

@@ -87,8 +87,9 @@
             <ion-input
               placeholder="#be531c"
               [value]="colorDraft()"
+              [disabled]="!customColorsEnabled()"
               [inputButton]="true"
-              [inputButtonConfig]="applyColorButton"
+              [inputButtonConfig]="applyColorButton()"
               (valueChange)="colorDraft.set($event)"
               (clickButton)="applyTextColor()"
             ></ion-input>
@@ -99,18 +100,14 @@
             <ion-input
               placeholder="#ffe0d0"
               [value]="backgroundColorDraft()"
+              [disabled]="!customColorsEnabled()"
               [inputButton]="true"
-              [inputButtonConfig]="applyColorButton"
+              [inputButtonConfig]="applyColorButton()"
               (valueChange)="backgroundColorDraft.set($event)"
               (clickButton)="applyBackgroundColor()"
             ></ion-input>
           </div>
         </div>
-
-        <span class="field-hint">
-          Cada cor é aplicada separadamente e só tem efeito quando o status está
-          em Padrão.
-        </span>
 
         <ion-divider label="Pré-visualização" type="text"></ion-divider>
         <div class="preview">
