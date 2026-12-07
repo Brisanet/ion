@@ -20,7 +20,6 @@ import {
   ControlEvent,
   IonControlPickerComponent,
 } from '../control-picker/control-picker.component';
-import { CalendarControlActions, Day, UpdateLabelCalendar } from '../core';
 import {
   IonPredefinedRangePickerComponent,
   PreDefinedRangeConfig,
@@ -40,6 +39,8 @@ export const DEFAULT_INPUT_FORMAT = 'DD/MM/YYYY';
 
 import { OverlayModule, ConnectedPosition, CdkConnectedOverlay } from '@angular/cdk/overlay';
 import { A11yModule } from '@angular/cdk/a11y';
+import { Day } from '../core/day';
+import { UpdateLabelCalendar } from '../core/calendar-model';
 
 
 @Component({
@@ -92,11 +93,6 @@ export class IonDatepickerComponent {
   calendarMonth = signal<string>('');
   calendarYear = signal<string>('');
   calendarAnnouncement = signal<string>('');
-  calendarControlAction = signal<
-    { action: CalendarControlActions } | undefined
-  >(undefined);
-  goToMonth = signal<string | undefined>(undefined);
-  goToYear = signal<string | undefined>(undefined);
   activeSplitInput = signal<'start' | 'end'>('start');
 
   private returnFocusWithPointer = false;
@@ -302,13 +298,11 @@ export class IonDatepickerComponent {
     }
     const returnFocusWithPointer = this.returnFocusWithPointer;
     this.returnFocusWithPointer = false;
-    this.returnFocusToInput(returnFocusWithPointer);
     this.setVisibleCalendar(false);
+    this.returnFocusToInput(returnFocusWithPointer);
   }
 
   private returnFocusToInput(returnWithPointerFocus: boolean): void {
-    this.datePickerInput()?.pointerFocus.set(returnWithPointerFocus);
-
     const inputs = Array.from(
       this.elementRef.nativeElement.querySelectorAll('input:not(:disabled)'),
     ) as HTMLElement[];
@@ -318,12 +312,28 @@ export class IonDatepickerComponent {
         ? (inputs[1] ?? inputs[0])
         : inputs[0];
 
-    targetInput?.focus();
+    if (!targetInput) {
+      return;
+    }
+
+    if (returnWithPointerFocus) {
+      targetInput.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    } else {
+      this.datePickerInput()?.pointerFocus.set(false);
+      targetInput
+        .closest('ion-input')
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+    }
+
+    targetInput.focus();
   }
 
   setVisibleCalendar(visible: boolean): void {
     if (visible && this.disabled()) {
       return;
+    }
+    if (!visible) {
+      this.hasInitializedLabel = false;
     }
     this.showDatepicker.set(visible);
   }
@@ -331,16 +341,21 @@ export class IonDatepickerComponent {
   events({ event }: ControlEvent): void {
     if (!event) return;
 
-    if (event.type === 'changeMonth') {
-      this.goToMonth.set(event.value);
+    const calendar = this.calendarGrid();
+    if (!calendar) return;
+
+    if (event.type === 'changeMonth' && event.value !== undefined) {
+      calendar.goToMonth(Number(event.value) + 1);
+      return;
     }
 
-    if (event.type === 'changeYear') {
-      this.goToYear.set(event.value);
+    if (event.type === 'changeYear' && event.value !== undefined) {
+      calendar.goToYear(Number(event.value));
+      return;
     }
 
-    if (event.type !== 'changeYear' && event.type !== 'changeMonth') {
-      this.calendarControlAction.set({ action: event.type });
+    if (event.type !== 'changeMonth' && event.type !== 'changeYear') {
+      calendar.applyControlAction(event.type);
     }
   }
 

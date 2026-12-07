@@ -127,7 +127,7 @@
         type="ghost"
         iconType="left3"
         aria-label="Intervalo de anos anterior"
-        [disabled]="!canGoPreviousYear()"
+        [disabled]="!canShowPreviousYears()"
         ionTooltip
         ionTooltipTitle="Anos anteriores"
         [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -142,7 +142,7 @@
         type="ghost"
         iconType="right3"
         aria-label="Próximo intervalo de anos"
-        [disabled]="!canGoNextYear()"
+        [disabled]="!canShowNextYears()"
         ionTooltip
         ionTooltipTitle="Próximos anos"
         [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"

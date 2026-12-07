@@ -56,7 +56,7 @@ export class Day {
 
   format(formatStr: string): string {
     return formatStr
-      .replace(/\bYYYY\b/, this.year.toString())
+      .replace(/\bYYYY\b/, this.year.toString().padStart(4, '0'))
       .replace(/\bYYY\b/, this.yearShort)
       .replace(/\bWW\b/, this.week.toString().padStart(2, '0'))
       .replace(/\bW\b/, this.week.toString())
@@ -69,7 +69,7 @@ export class Day {
       .replace(/\bMM\b/, this.monthNumber.toString().padStart(2, '0'))
       .replace(/\bM\b/, this.monthNumber.toString());
   }
-  
+
   getAriaLabel(): string {
     const effectiveLocale = this.getEffectiveLocale();
     const isPortuguese = effectiveLocale.toLowerCase().startsWith('pt');

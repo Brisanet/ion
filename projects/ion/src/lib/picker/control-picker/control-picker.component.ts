@@ -109,22 +109,57 @@ export class IonControlPickerComponent {
 
   handlePreviousYear(): void {
     if (!this.canGoPreviousYear()) return;
+    const activeEl = document.activeElement as HTMLElement | null;
     this.controlPickerEvent.emit({ event: { type: 'previousYear' } });
+    this.redirectFocusIfDisabled(activeEl, 'start');
   }
 
   handlePreviousMonth(): void {
     if (!this.canGoPreviousMonth()) return;
+    const activeEl = document.activeElement as HTMLElement | null;
     this.controlPickerEvent.emit({ event: { type: 'previousMonth' } });
+    this.redirectFocusIfDisabled(activeEl, 'start');
   }
 
   handleNextMonth(): void {
     if (!this.canGoNextMonth()) return;
+    const activeEl = document.activeElement as HTMLElement | null;
     this.controlPickerEvent.emit({ event: { type: 'nextMonth' } });
+    this.redirectFocusIfDisabled(activeEl, 'end');
   }
 
   handleNextYear(): void {
     if (!this.canGoNextYear()) return;
+    const activeEl = document.activeElement as HTMLElement | null;
     this.controlPickerEvent.emit({ event: { type: 'nextYear' } });
+    this.redirectFocusIfDisabled(activeEl, 'end');
+  }
+
+  private redirectFocusIfDisabled(
+    triggerElement: HTMLElement | null,
+    edge: 'start' | 'end',
+  ): void {
+    if (
+      !triggerElement ||
+      !this.elementRef.nativeElement.contains(triggerElement)
+    ) {
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      if (!(triggerElement as HTMLButtonElement).disabled) {
+        return;
+      }
+
+      const controls = this.getHeaderControls();
+      const target =
+        edge === 'start' ? controls[0] : controls[controls.length - 1];
+
+      if (target) {
+        this.lastFocusedControlIndex = controls.indexOf(target);
+        target.focus();
+      }
+    });
   }
 
   private isBoundaryMonth(prefix: 'jan' | 'dez'): boolean {
@@ -290,7 +325,7 @@ export class IonControlPickerComponent {
       this.focusYearOption(event.key === 'Home' ? 0 : total - 1);
       return;
     }
-    
+
     if (event.key === 'PageUp' || event.key === 'PageDown') {
       event.preventDefault();
       event.stopPropagation();
