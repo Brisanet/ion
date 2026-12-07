@@ -90,7 +90,7 @@
           );
       }
 
-      &:not(.final-range-selected):not(:disabled):hover {
+      &:not(.final-range-selected, :disabled):hover {
         background-color: ion-theme(
           date-picker-month-day-text-hover-background-color
         );

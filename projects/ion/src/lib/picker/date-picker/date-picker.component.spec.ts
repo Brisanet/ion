@@ -137,7 +137,7 @@ describe('IonDatepickerComponent with CDK Overlay', () => {
     fixture.detectChanges();
 
     const nextRangeStart = Number(rangeLabel.textContent?.split('-')[0].trim());
-    expect(nextRangeStart).toBe(firstRangeStart + 7);
+    expect(nextRangeStart).toBe(firstRangeStart + 15);
     const nextYearButtons = Array.from(
       overlayContainerElement.querySelectorAll(
         '.container-choose-year .content ion-button button',

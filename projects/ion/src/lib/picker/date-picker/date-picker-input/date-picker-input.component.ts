@@ -75,6 +75,7 @@ export class IonDatePickerInputComponent {
     }
     return this.layout();
   });
+
   singleInputValue = computed(() => {
     const dates = this.dateParts();
     return dates.length > 1 ? `${dates[0]} - ${dates[1]}` : (dates[0] ?? '');
@@ -124,7 +125,7 @@ export class IonDatePickerInputComponent {
     const val = this.valid();
     return Array.isArray(val) ? Boolean(val[1]) : Boolean(val);
   });
-
+  
   onPointerDown(): void {
     this.pointerFocus.set(true);
   }

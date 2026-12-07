@@ -17,6 +17,7 @@ import { IonButtonComponent } from '../../button/button.component';
 import { IonDividerComponent } from '../../divider/divider.component';
 import { IonTooltipDirective } from '../../tooltip/tooltip.directive';
 import { TooltipPosition } from '../../core/types/tooltip';
+import { MAX_YEAR, MIN_YEAR } from '../core/calendar';
 
 export type TypeEvents =
   | 'previousYear'
@@ -40,8 +41,6 @@ export interface IonControlPickerComponentProps {
   year: string;
 }
 
-const MIN_YEAR = 1;
-const MAX_YEAR = 9999;
 const YEAR_RANGE_SIZE = 15;
 
 @Component({
@@ -98,6 +97,8 @@ export class IonControlPickerComponent {
   });
   canGoPreviousYear = computed(() => Number(this.year() || MIN_YEAR) > MIN_YEAR);
   canGoNextYear = computed(() => Number(this.year() || MIN_YEAR) < MAX_YEAR);
+  canGoPreviousMonth = computed(() => this.canGoPreviousYear() || !this.isBoundaryMonth('jan'));
+  canGoNextMonth = computed(() => this.canGoNextYear() || !this.isBoundaryMonth('dez'));
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly monthLabel = viewChild<ElementRef<HTMLElement>>('monthLabel');
@@ -112,16 +113,25 @@ export class IonControlPickerComponent {
   }
 
   handlePreviousMonth(): void {
+    if (!this.canGoPreviousMonth()) return;
     this.controlPickerEvent.emit({ event: { type: 'previousMonth' } });
   }
 
   handleNextMonth(): void {
+    if (!this.canGoNextMonth()) return;
     this.controlPickerEvent.emit({ event: { type: 'nextMonth' } });
   }
 
   handleNextYear(): void {
     if (!this.canGoNextYear()) return;
     this.controlPickerEvent.emit({ event: { type: 'nextYear' } });
+  }
+
+  private isBoundaryMonth(prefix: 'jan' | 'dez'): boolean {
+    const normalized = this.month().trim().toLocaleLowerCase();
+    return prefix === 'jan'
+      ? normalized.startsWith('jan')
+      : normalized.startsWith('dez') || normalized.startsWith('dec');
   }
 
   setVisibleContainerToChooseMonth(visible: boolean): void {

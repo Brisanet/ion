@@ -28,7 +28,7 @@ export interface IonDatePickerComponentProps {
   direction?: CalendarDirection;
   disabledDate?: (currentDate: Date) => boolean;
   placeholder?: DatePickerPlaceholder;
-  value?: string[];
+  value?: string | string[];
   disabled?: boolean;
   valid?: boolean | [boolean, boolean];
   invalid?: boolean | [boolean, boolean];

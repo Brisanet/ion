@@ -34,17 +34,11 @@ export class Day {
     this.date = currentDate.getDate();
     this.day = currentDate.toLocaleString(effectiveLocale, { weekday: 'long' });
     this.dayNumber = currentDate.getDay() + 1;
-    this.dayShort = currentDate.toLocaleString(effectiveLocale, {
-      weekday: 'short',
-    });
+    this.dayShort = currentDate.toLocaleString(effectiveLocale, { weekday: 'short' });
     this.year = currentDate.getFullYear();
-    this.yearShort = currentDate.toLocaleString(effectiveLocale, {
-      year: '2-digit',
-    });
+    this.yearShort = currentDate.toLocaleString(effectiveLocale, { year: '2-digit' });
     this.month = currentDate.toLocaleString(effectiveLocale, { month: 'long' });
-    this.monthShort = currentDate.toLocaleString(effectiveLocale, {
-      month: 'short',
-    });
+    this.monthShort = currentDate.toLocaleString(effectiveLocale, { month: 'short' });
     this.monthNumber = currentDate.getMonth() + 1;
     this.timestamp = currentDate.getTime();
     this.week = this.getWeekNumber(currentDate);

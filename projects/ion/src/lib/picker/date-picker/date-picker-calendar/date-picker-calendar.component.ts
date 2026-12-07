@@ -92,6 +92,7 @@ export class IonDatePickerCalendarComponent implements OnInit {
         break;
     }
   }
+
   constructor() {
     effect(
       () => {
@@ -363,7 +364,7 @@ export class IonDatePickerCalendarComponent implements OnInit {
     }
     this.renderDays();
   }
-
+  
   handleClick(dayIndex: number): void {
     const day = this.days()[dayIndex];
     if (!day || day.disabled) {

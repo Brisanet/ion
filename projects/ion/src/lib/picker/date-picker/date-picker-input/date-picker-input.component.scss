@@ -84,7 +84,7 @@ $split-gap: 8px;
   }
 
   &:not(.disabled) {
-    &:hover:not(:focus-within):not(:active):not(.calendar-open) {
+    &:hover:not(:focus-within, :active, .calendar-open) {
       border-color: var(--picker-hover-color);
       box-shadow: none;
     }

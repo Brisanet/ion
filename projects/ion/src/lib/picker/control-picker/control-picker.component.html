@@ -16,6 +16,7 @@
       iconType="left2"
       type="ghost"
       aria-label="Mês anterior"
+      [disabled]="!canGoPreviousMonth()"
       ionTooltip
       ionTooltipTitle="Mês anterior"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
@@ -65,6 +66,7 @@
       iconType="right2"
       type="ghost"
       aria-label="Próximo mês"
+      [disabled]="!canGoNextMonth()"
       ionTooltip
       ionTooltipTitle="Próximo mês"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
