@@ -1,9 +1,13 @@
 <button
   #chipBtn
+  type="button"
   data-testid="ion-chip"
   [id]="chipId()"
   (click)="select()"
   [disabled]="disabled()"
+  [attr.aria-pressed]="!options().length ? displaySelected() : null"
+  [attr.aria-expanded]="options().length ? showDropdown() : null"
+  [attr.aria-haspopup]="options().length ? 'listbox' : null"
   [class.chip]="!displaySelected()"
   [class.chip-selected]="displaySelected()"
   [class]="'ion-chip chip-' + size()"
