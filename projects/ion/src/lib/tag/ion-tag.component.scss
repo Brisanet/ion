@@ -46,10 +46,15 @@
   }
 }
 
-@each $size, $height in (small: 24px, medium: 28px, large: 32px) {
+@each $size, $height, $font-size in (
+  small 24px 12px,
+  medium 28px 14px,
+  large 32px 16px
+) {
   .ion-tag.size-#{$size} {
     box-sizing: border-box;
     height: $height;
+    font-size: $font-size;
   }
 }
 
