@@ -46,6 +46,13 @@
   }
 }
 
+@each $size, $height in (small: 24px, medium: 28px, large: 32px) {
+  .ion-tag.size-#{$size} {
+    box-sizing: border-box;
+    height: $height;
+  }
+}
+
 .outline {
   border: theme.ion-theme(tag-outline-border);
 }

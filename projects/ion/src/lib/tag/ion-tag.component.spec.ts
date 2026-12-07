@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/angular';
 import { IonTagComponent } from './ion-tag.component';
-import { TagStatus } from '../core/types';
+import { TagSize, TagStatus } from '../core/types';
 import { IonIconComponent } from '../icon/icon.component';
 
 const defaultValue = {
@@ -27,6 +27,7 @@ const sut = async (
     label: string;
     outline: boolean;
     status: TagStatus;
+    size: TagSize;
     color: string;
     backgroundColor: string;
     icon: string;
@@ -63,6 +64,23 @@ describe('IonTagComponent', () => {
     it('should render without icon by default', () => {
       expect(screen.queryAllByTestId(IDs.icon)).toHaveLength(0);
     });
+
+    it('should keep the default size when size is not provided', () => {
+      expect(screen.getByTestId(IDs.tag)).not.toHaveClass(
+        'size-small',
+        'size-medium',
+        'size-large',
+      );
+    });
+  });
+
+  it.each([
+    ['small', 'size-small'],
+    ['medium', 'size-medium'],
+    ['large', 'size-large'],
+  ] as const)('should render the %s size', async (size, sizeClass) => {
+    await sut({ ...defaultValue, size });
+    expect(screen.getByTestId(IDs.tag)).toHaveClass(sizeClass);
   });
 
   it('should render custom message', async () => {

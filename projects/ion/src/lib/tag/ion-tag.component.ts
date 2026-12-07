@@ -1,7 +1,7 @@
 
 import { Component, computed, input } from '@angular/core';
 import { IonIconComponent } from '../icon/icon.component';
-import { TagStatus } from '../core/types';
+import { TagSize, TagStatus } from '../core/types';
 import { IconType } from '../core/types/icon';
 import { validateHexColor } from '../utils';
 
@@ -16,6 +16,7 @@ export class IonTagComponent {
   outline = input<boolean>(true);
   label = input.required<string>();
   status = input<TagStatus>();
+  size = input<TagSize>();
   color = input<string>();
   backgroundColor = input<string>();
   icon = input<IconType>();
@@ -23,7 +24,7 @@ export class IonTagComponent {
   tagType = computed(() => {
     return `ion-tag ${this.outline() ? 'outline' : ''} ${
       this.status() ? this.status() : ''
-    }`;
+    } ${this.size() ? `size-${this.size()}` : ''}`;
   });
 
   tagStyle = computed(() => {
