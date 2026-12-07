@@ -6,6 +6,7 @@
   @if (variant()) {
     <span
       [class]="'badge-v2 badge-v2-' + variant() + ' badge-v2-type-' + type()"
+      [class.badge-v2-count-pill]="countIsPill()"
       [attr.aria-hidden]="variant() === 'dot' ? 'true' : null"
     >
       @if (variant() === 'label') {

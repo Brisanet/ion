@@ -29,7 +29,11 @@ export class IonBadgeComponent {
       return '';
     }
 
-    return currentValue > 9 ? '9+' : currentValue.toString();
+    return this.limitValue(currentValue);
+  });
+
+  public countIsPill = computed(() => {
+    return this.variant() === 'count' && this.countValue().length > 1;
   });
 
   public accessibleLabel = computed(() => {

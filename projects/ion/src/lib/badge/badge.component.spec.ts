@@ -149,12 +149,34 @@ describe('BadgeComponent', () => {
   it('should announce the actual count when the visual value is capped', () => {
     fixture.componentRef.setInput('type', 'primary');
     fixture.componentRef.setInput('variant', 'count');
-    fixture.componentRef.setInput('value', 10);
+    fixture.componentRef.setInput('value', 100);
     fixture.detectChanges();
 
     const badge = fixture.nativeElement.querySelector('.ion-badge');
-    expect(badge.textContent.trim()).toBe('9+');
-    expect(badge).toHaveAttribute('aria-label', '10 notificações');
+    const countBadge = fixture.nativeElement.querySelector(
+      '.ion-badge .badge-v2-count',
+    );
+    expect(badge.textContent.trim()).toBe('99+');
+    expect(badge).toHaveAttribute('aria-label', '100 notificações');
+    expect(countBadge).toHaveClass('badge-v2-count-pill');
+  });
+
+  it.each([
+    [9, '9'],
+    [10, '10'],
+    [99, '99'],
+    [100, '99+'],
+  ])('should show up to two count digits for value %i', (value, expected) => {
+    fixture.componentRef.setInput('type', 'primary');
+    fixture.componentRef.setInput('variant', 'count');
+    fixture.componentRef.setInput('value', value);
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.badge-v2-count');
+    expect(badge.textContent.trim()).toBe(expected);
+    expect(badge.classList.contains('badge-v2-count-pill')).toBe(
+      expected.length > 1,
+    );
   });
 
   it('should not use a label as the count when value is missing', () => {

@@ -52,6 +52,12 @@
   height: ion-theme(badge-semantic-count-size);
 }
 
+.ion-badge .badge-v2-count-pill {
+  width: auto;
+  min-width: ion-theme(badge-semantic-count-size);
+  padding-inline: ion-theme(badge-semantic-count-pill-padding);
+}
+
 .ion-badge .badge-v2-dot {
   width: ion-theme(badge-semantic-dot-size);
   height: ion-theme(badge-semantic-dot-size);
