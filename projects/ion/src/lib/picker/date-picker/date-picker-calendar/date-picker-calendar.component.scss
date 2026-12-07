@@ -95,7 +95,6 @@
           date-picker-month-day-text-hover-background-color
         );
         color: ion-theme(date-picker-month-day-text-hover-color);
-        border-color: ion-theme(date-picker-month-day-text-hover-border-color);
       }
     }
 
@@ -132,12 +131,11 @@
     .disabled button.month-day,
     .disabled button.month-day:hover {
       background-color: color-mix(
-        in srgb,
+        //in srgb,
         ion-theme(date-picker-month-day-text-disabled-background-color) 55%,
         transparent
       );
       color: ion-theme(date-picker-month-day-text-disabled-color);
-      text-decoration: line-through;
       cursor: not-allowed;
       user-select: none;
     }

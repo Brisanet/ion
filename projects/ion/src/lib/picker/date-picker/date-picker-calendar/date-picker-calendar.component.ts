@@ -56,6 +56,7 @@ export class IonDatePickerCalendarComponent implements OnInit {
   disabledDate = input<IonDatePickerCalendarComponentProps['disabledDate']>();
 
   events = output<Day[]>();
+  rangeStartSelected = output<Day>();
   updateLabelCalendar = output<UpdateLabelCalendar>();
   focusControl = output<void>();
 
@@ -76,6 +77,7 @@ export class IonDatePickerCalendarComponent implements OnInit {
   calendar = signal<Calendar | null>(null);
   selectedDaysState = signal<Day[]>([]);
   focusedIndex = signal<number | null>(null);
+  gridAriaLabel = signal<string>('');
   finalRange = true;
 
   applyControlAction(action: CalendarControlActions): void {
@@ -406,6 +408,7 @@ export class IonDatePickerCalendarComponent implements OnInit {
       if (!selectedDays.length || selectedDays[FINAL_RANGE]) {
         this.selectedDaysState.set([day]);
         this.updateDaysRangeMetadata();
+        this.rangeStartSelected.emit(day);
         return;
       }
 
@@ -471,6 +474,11 @@ export class IonDatePickerCalendarComponent implements OnInit {
     });
 
     this.days.set(days);
+
+    const formattedMonth =
+      calendar.month.name[0].toLocaleUpperCase() +
+      calendar.month.name.substring(1);
+    this.gridAriaLabel.set(`${formattedMonth} de ${calendar.year}`);
 
     this.updateLabelCalendar.emit({
       month: calendar.month.name,

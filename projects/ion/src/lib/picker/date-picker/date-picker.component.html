@@ -20,6 +20,10 @@
   (clearDate)="clearDate()"
 ></date-picker-input>
 
+<span class="sr-only" aria-live="polite" aria-atomic="true">
+  {{ calendarAnnouncement() }}
+</span>
+
 <ng-template
   cdkConnectedOverlay
   [cdkConnectedOverlayOrigin]="trigger"
@@ -34,16 +38,13 @@
     class="container-calendar"
     data-testid="container-calendar"
     role="dialog"
-    aria-modal="false"
+    aria-modal="true"
     aria-label="Seletor de data"
     cdkTrapFocus
-    (keydown)="onCalendarKeydown()"
+    (keydown)="onCalendarKeydown($event)"
     (keydown.escape)="closeAndReturnFocus($event)"
     (pointerdown)="onCalendarPointerDown()"
   >
-    <span class="sr-only" aria-live="polite" aria-atomic="true">
-      {{ calendarAnnouncement() }}
-    </span>
     <div class="container-body" [class.container-range-body]="rangePickerEnabled()">
       <div class="header">
         <ion-control-picker
@@ -66,6 +67,7 @@
           [disabledDate]="disabledDate()"
           (updateLabelCalendar)="updateLabelCalendar($event)"
           (events)="dateSelected($event)"
+          (rangeStartSelected)="onRangeStartSelected($event)"
           (focusControl)="focusControlPicker()"
         ></date-picker-calendar>
       </div>

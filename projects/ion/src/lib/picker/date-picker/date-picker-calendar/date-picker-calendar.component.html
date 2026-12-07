@@ -1,18 +1,19 @@
 <div
-class="container-date-picker-calendar"
-role="grid"
-[attr.aria-labelledby]="labelledBy()">
-  <div class="week-days" id="week-days" role="row">
+  class="container-date-picker-calendar"
+  role="grid"
+  [attr.aria-label]="gridAriaLabel() || null"
+>
+  <div class="week-days" id="week-days" role="row" aria-hidden="true">
     @for (
       weekDay of calendar()?.getWeekDaysElementStrings() ?? [];
       track weekDay
     ) {
-      <span role="columnheader" [attr.aria-label]="weekDay">
+      <span role="columnheader">
         {{ weekDay }}
       </span>
     }
   </div>
-<div class="month-days">
+  <div class="month-days">
     @for (week of weeks(); track $index) {
       <div class="calendar-row" role="row">
         @for (item of week; track item.day.format('YYYY-MM-DD')) {

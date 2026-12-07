@@ -1,4 +1,13 @@
-<div class="container-controls" (keydown)="onHeaderKeydown($event)">
+<span class="sr-only" aria-live="polite" aria-atomic="true">
+  {{ showContainerToChooseYear() ? yearRangeAriaLabel() : '' }}
+</span>
+
+<div
+  class="container-controls"
+  role="application"
+  aria-label="Controles de navegação do calendário"
+  (keydown)="onHeaderKeydown($event)"
+>
   <div class="container-buttons">
     <ion-button
       data-testid="btn-previous-year"
@@ -30,31 +39,33 @@
       data-testid="label-month"
       role="button"
       tabindex="0"
+      [attr.aria-label]="'Mês atual: ' + (month() || '') + '. Alterar mês'"
       [attr.aria-controls]="showContainerToChooseMonth() ? 'month-options' : null"
       [attr.aria-expanded]="showContainerToChooseMonth()"
       ionTooltip
       ionTooltipTitle="Alterar mês"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
       (click)="setVisibleContainerToChooseMonth(true)"
-      (keydown.enter)="setVisibleContainerToChooseMonth(true)"
+      (keydown.enter)="$event.preventDefault(); setVisibleContainerToChooseMonth(true)"
       (keydown.space)="$event.preventDefault(); setVisibleContainerToChooseMonth(true)"
     >
       {{ month() || '' }}
     </label>
-    -
+    <span aria-hidden="true">-</span>
     <label
       #yearLabel
       [id]="yearLabelId()"
       data-testid="label-year"
       role="button"
       tabindex="0"
+      [attr.aria-label]="'Ano atual: ' + (year() || '') + '. Alterar ano'"
       [attr.aria-controls]="showContainerToChooseYear() ? 'year-options' : null"
       [attr.aria-expanded]="showContainerToChooseYear()"
       ionTooltip
       ionTooltipTitle="Alterar ano"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
       (click)="setVisibleContainerToChooseYear(true)"
-      (keydown.enter)="setVisibleContainerToChooseYear(true)"
+      (keydown.enter)="$event.preventDefault(); setVisibleContainerToChooseYear(true)"
       (keydown.space)="$event.preventDefault(); setVisibleContainerToChooseYear(true)"
     >
       {{ year() || '' }}
@@ -91,17 +102,16 @@
     #monthSelector
     id="month-options"
     class="container-choose-month"
-    role="group"
+    role="application"
     aria-label="Selecione um mês"
     (keydown)="onSelectorTabTrap($event, monthSelector)"
     (keydown.escape)="handleSelectorEscape($event, 'month')"
   >
-    @for (month of months; track month; let i = $index) {
+    @for (monthName of months; track monthName; let i = $index) {
       <ion-button
         #monthOption
-        [label]="month"
+        [label]="monthName"
         type="dashed"
-        [attr.aria-label]="month"
         (ionOnClick)="handleChangeMonth(i)"
         (keydown)="onMonthOptionKeydown($event, i)"
         [attr.data-testid]="'btn-month-' + i"
@@ -115,8 +125,8 @@
     #yearSelector
     id="year-options"
     class="container-choose-year"
-    role="group"
-    aria-label="Selecione um ano"
+    role="application"
+    aria-label="Seletor de ano"
     (keydown)="onSelectorTabTrap($event, yearSelector)"
     (keydown.escape)="handleSelectorEscape($event, 'year')"
   >
@@ -133,7 +143,7 @@
         [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
         (ionOnClick)="handleShowPreviousYears()"
       ></ion-button>
-      <span
+      <span aria-hidden="true"
         >{{ rangeYear()[0] }} - {{ rangeYear()[rangeYear().length - 1] }}</span
       >
       <ion-button
@@ -149,17 +159,16 @@
         (ionOnClick)="handleShowNextYears()"
       ></ion-button>
     </div>
-    <ion-divider></ion-divider>
+    <ion-divider aria-hidden="true"></ion-divider>
     <div class="content">
-      @for (year of rangeYear(); track year) {
+      @for (yearItem of rangeYear(); track $index)  {
         <ion-button
           #yearOption
-          [label]="year.toString()"
+          [label]="yearItem.toString()"
           type="dashed"
-          [attr.aria-label]="year.toString()"
-          (ionOnClick)="handleChangeYear(year)"
+          (ionOnClick)="handleChangeYear(yearItem)"
           (keydown)="onYearOptionKeydown($event, $index)"
-          [attr.data-testid]="'btn-year-' + year"
+          [attr.data-testid]="'btn-year-' + yearItem"
         ></ion-button>
       }
     </div>
