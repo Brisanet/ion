@@ -1,11 +1,9 @@
 
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { IonIconComponent } from '../icon/icon.component';
-import { TagStatus } from '../core/types';
+import { TagSize, TagStatus } from '../core/types';
 import { IconType } from '../core/types/icon';
 import { validateHexColor } from '../utils';
-
-const defaultColor = '#505566';
 
 @Component({
   selector: 'ion-tag',
@@ -18,19 +16,32 @@ export class IonTagComponent {
   outline = input<boolean>(true);
   label = input.required<string>();
   status = input<TagStatus>();
-  color = input<string>(defaultColor);
+  size = input<TagSize>();
+  color = input<string>();
   backgroundColor = input<string>();
   icon = input<IconType>();
+  closable = input<boolean>(false);
+
+  ionOnClose = output<void>();
 
   tagType = computed(() => {
     return `ion-tag ${this.outline() ? 'outline' : ''} ${
       this.status() ? this.status() : ''
-    }`;
+    } ${this.size() ? `size-${this.size()}` : ''}`;
   });
 
   tagStyle = computed(() => {
-    return !this.status() && this.getTagColor();
+    if (this.status()) {
+      return '';
+    }
+
+    const color = this.color();
+    return color && validateHexColor(color) ? color : '';
   });
+
+  closeTag(): void {
+    this.ionOnClose.emit();
+  }
 
   tagBackgroundColor = computed(() => {
     if (this.status()) {
@@ -45,9 +56,4 @@ export class IonTagComponent {
     const styleColor = this.tagStyle();
     return styleColor ? styleColor + '1A' : '';
   });
-
-  private getTagColor(): string {
-    const color = this.color();
-    return validateHexColor(color) ? color : defaultColor;
-  }
 }

@@ -1,0 +1,138 @@
+<section class="tag-gallery">
+  <header class="gallery-intro">
+    <ion-heading text="Tag gallery" type="h1" weight="bold"></ion-heading>
+  </header>
+
+  <ion-card class="gallery-card">
+    <div class="card-content">
+      <section class="gallery-section">
+        <div class="section-heading">
+          <ion-heading text="ion-tag" type="h2" weight="bold"></ion-heading>
+          <ion-button
+            ariaLabel="Resetar para o padrão"
+            tooltip="Resetar para o padrão"
+            iconType="refresh"
+            type="secondary"
+            size="sm"
+            (ionOnClick)="resetToDefault()"
+          ></ion-button>
+        </div>
+
+        <div class="controls">
+          <div class="field">
+            <span class="field-label">Texto</span>
+            <ion-input
+              placeholder="Texto da tag"
+              [maxLength]="maxLabelLength"
+              [value]="label()"
+              (valueChange)="label.set($event)"
+            ></ion-input>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Status</span>
+            <ion-chip-group
+              [(chips)]="statusChips"
+              (selected)="onStatusSelect($event)"
+              [required]="true"
+            ></ion-chip-group>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Tamanho</span>
+            <ion-chip-group
+              [(chips)]="sizeChips"
+              (selected)="onSizeSelect($event)"
+              [required]="true"
+            ></ion-chip-group>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Contorno</span>
+            <ion-chip-group
+              [(chips)]="outlineChips"
+              (selected)="onOutlineSelect($event)"
+              [required]="true"
+            ></ion-chip-group>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Opções</span>
+            <ion-chip-group
+              [(chips)]="closableChips"
+              [multiple]="true"
+              (selected)="onClosableToggle($event)"
+            ></ion-chip-group>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Ícone (opcional)</span>
+            <ion-select
+              [options]="iconOptions()"
+              [value]="icon() || undefined"
+              placeholder="Escolher ícone"
+              (click)="iconSearch.set('')"
+              [enableSearch]="true"
+              [searchOptions]="{ placeholder: 'Buscar ícones' }"
+              (search)="onIconSearch($event)"
+              (valueChange)="onIconChange($event)"
+            ></ion-select>
+            <span class="field-hint">
+              Pesquise entre {{ iconCount }} ícones.
+            </span>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Cor do texto (opcional)</span>
+            <ion-input
+              placeholder="#be531c"
+              [value]="colorDraft()"
+              [disabled]="!customColorsEnabled()"
+              [inputButton]="true"
+              [inputButtonConfig]="applyColorButton()"
+              (valueChange)="colorDraft.set($event)"
+              (clickButton)="applyTextColor()"
+            ></ion-input>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Cor de fundo (opcional)</span>
+            <ion-input
+              placeholder="#ffe0d0"
+              [value]="backgroundColorDraft()"
+              [disabled]="!customColorsEnabled()"
+              [inputButton]="true"
+              [inputButtonConfig]="applyColorButton()"
+              (valueChange)="backgroundColorDraft.set($event)"
+              (clickButton)="applyBackgroundColor()"
+            ></ion-input>
+          </div>
+        </div>
+
+        <ion-divider label="Pré-visualização" type="text"></ion-divider>
+        <div class="preview">
+          @if (previewVisible()) {
+            <ion-tag
+              [label]="label()"
+              [status]="status()"
+              [size]="size()"
+              [outline]="outline()"
+              [closable]="closable()"
+              [color]="color() || undefined"
+              [backgroundColor]="backgroundColor() || undefined"
+              [icon]="icon()"
+              (ionOnClose)="onTagClose()"
+            ></ion-tag>
+          } @else {
+            <ion-button
+              label="Restaurar prévia"
+              type="secondary"
+              size="sm"
+              (ionOnClick)="restorePreview()"
+            ></ion-button>
+          }
+        </div>
+      </section>
+    </div>
+  </ion-card>
+</section>
