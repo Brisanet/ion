@@ -7,7 +7,7 @@
   display: flex;
   text-align: center;
 
-  span {
+  span:not(.badge-v2) {
     font-family: ion-theme(badge-text-font-family);
     font-weight: ion-theme(badge-text-font-weight);
     font-size: ion-theme(badge-text-font-size);
@@ -19,9 +19,50 @@
   }
 }
 
-@each $variant in primary, secondary, neutral, negative, warning {
+@each $variant in primary, secondary, neutral, positive, negative, warning {
   .badge-#{$variant} {
     background-color: ion-theme(badge-#{$variant}-background-color);
     color: ion-theme(badge-#{$variant}-text-color);
+  }
+}
+
+.ion-badge .badge-v2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: ion-theme(badge-semantic-gap);
+  box-sizing: border-box;
+  padding: 0;
+  min-width: 0;
+  border-radius: ion-theme(badge-semantic-border-radius);
+  font-family: ion-theme(badge-text-font-family);
+  font-weight: ion-theme(badge-semantic-text-font-weight);
+  font-size: ion-theme(badge-semantic-text-font-size);
+  line-height: ion-theme(badge-semantic-text-line-height);
+  letter-spacing: ion-theme(badge-semantic-text-letter-spacing);
+}
+
+.ion-badge .badge-v2-label {
+  height: ion-theme(badge-semantic-label-height);
+  padding-inline: ion-theme(badge-semantic-label-horizontal-padding);
+}
+
+.ion-badge .badge-v2-count {
+  width: ion-theme(badge-semantic-count-size);
+  height: ion-theme(badge-semantic-count-size);
+}
+
+.ion-badge .badge-v2-dot {
+  width: ion-theme(badge-semantic-dot-size);
+  height: ion-theme(badge-semantic-dot-size);
+  border-radius: ion-theme(badge-semantic-border-radius);
+}
+
+@each $type in primary, secondary, neutral, positive, negative, warning {
+  .badge-v2-type-#{$type} {
+    background-color: ion-theme(
+      badge-semantic-type-#{$type}-background-color
+    );
+    color: ion-theme(badge-semantic-type-#{$type}-text-color);
   }
 }

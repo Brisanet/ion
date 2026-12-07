@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonBadgeComponent } from './badge.component';
-import { BadgeType } from '../core/types';
+import { BadgeType, BadgeVariant } from '../core/types';
 
 describe('BadgeComponent', () => {
   let component: IonBadgeComponent;
@@ -27,6 +27,17 @@ describe('BadgeComponent', () => {
 
     const badge = fixture.nativeElement.querySelector('.ion-badge span');
     expect(badge.textContent).toBe(label);
+  });
+
+  it('should expose an accessible label in the legacy mode', () => {
+    fixture.componentRef.setInput('type', 'primary');
+    fixture.componentRef.setInput('label', 'Concluído');
+    fixture.componentRef.setInput('aria-label', 'Status concluído');
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.ion-badge');
+    expect(badge).toHaveAttribute('role', 'img');
+    expect(badge).toHaveAttribute('aria-label', 'Status concluído');
   });
 
   it.each([10, 99, 6, 0])(
@@ -70,6 +81,7 @@ describe('BadgeComponent', () => {
     'primary',
     'secondary',
     'neutral',
+    'positive',
     'negative',
     'warning',
   ];
@@ -84,5 +96,74 @@ describe('BadgeComponent', () => {
       expect(badge.classList.contains(`badge-${type}`)).toBe(true);
       expect(badge.textContent).toBe(type);
     });
+  });
+
+  const badgeVariants: BadgeVariant[] = ['label', 'count', 'dot'];
+
+  badgeTypes.forEach((type) => {
+    badgeVariants.forEach((variant) => {
+      it(`should render ${variant} variant with ${type} type`, () => {
+        fixture.componentRef.setInput('type', type);
+        fixture.componentRef.setInput('variant', variant);
+        fixture.componentRef.setInput('label', 'Status');
+        fixture.componentRef.setInput('value', 3);
+        fixture.detectChanges();
+
+        const badge = fixture.nativeElement.querySelector(
+          '.ion-badge .badge-v2',
+        );
+        expect(badge).toHaveClass(`badge-v2-${variant}`);
+        expect(badge).toHaveClass(`badge-v2-type-${type}`);
+        expect(badge.textContent.trim()).toBe(
+          variant === 'label' ? 'Status' : variant === 'count' ? '3' : '',
+        );
+      });
+    });
+  });
+
+  it('should provide an accessible label for the dot variant', () => {
+    fixture.componentRef.setInput('type', 'positive');
+    fixture.componentRef.setInput('variant', 'dot');
+    fixture.componentRef.setInput('aria-label', 'Status: online');
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.ion-badge');
+    expect(badge).toHaveAttribute('role', 'img');
+    expect(badge).toHaveAttribute('aria-label', 'Status: online');
+    expect(badge.querySelector('.badge-v2-dot')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+  });
+
+  it('should provide a default accessible label for the dot variant', () => {
+    fixture.componentRef.setInput('type', 'positive');
+    fixture.componentRef.setInput('variant', 'dot');
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.ion-badge');
+    expect(badge).toHaveAttribute('role', 'img');
+    expect(badge).toHaveAttribute('aria-label', 'Novidade');
+  });
+
+  it('should announce the actual count when the visual value is capped', () => {
+    fixture.componentRef.setInput('type', 'primary');
+    fixture.componentRef.setInput('variant', 'count');
+    fixture.componentRef.setInput('value', 10);
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.ion-badge');
+    expect(badge.textContent.trim()).toBe('9+');
+    expect(badge).toHaveAttribute('aria-label', '10 notificações');
+  });
+
+  it('should not use a label as the count when value is missing', () => {
+    fixture.componentRef.setInput('type', 'primary');
+    fixture.componentRef.setInput('variant', 'count');
+    fixture.componentRef.setInput('label', 'Not a count');
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.ion-badge .badge-v2');
+    expect(badge.textContent.trim()).toBe('');
   });
 });

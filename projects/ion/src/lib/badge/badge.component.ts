@@ -1,6 +1,6 @@
 
 import { Component, computed, input } from '@angular/core';
-import { BadgeType } from '../core/types/badge';
+import { BadgeType, BadgeVariant } from '../core/types/badge';
 
 @Component({
   selector: 'ion-badge',
@@ -13,6 +13,8 @@ export class IonBadgeComponent {
   label = input<string>();
   value = input<number>();
   type = input.required<BadgeType>();
+  variant = input<BadgeVariant>();
+  ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
 
   public valueInBadge = computed(() => {
     const currentValue = this.value();
@@ -21,7 +23,35 @@ export class IonBadgeComponent {
       : this.label() || '';
   });
 
-  private exists(value: number | undefined): boolean {
+  public countValue = computed(() => {
+    const currentValue = this.value();
+    if (!this.exists(currentValue)) {
+      return '';
+    }
+
+    return currentValue > 9 ? '9+' : currentValue.toString();
+  });
+
+  public accessibleLabel = computed(() => {
+    if (this.ariaLabel()) {
+      return this.ariaLabel();
+    }
+
+    const currentValue = this.value();
+    if (this.variant() === 'count' && this.exists(currentValue)) {
+      const notificationLabel =
+        currentValue === 1 ? 'notificação' : 'notificações';
+      return `${currentValue} ${notificationLabel}`;
+    }
+    
+    if (this.variant() === 'dot') {
+      return 'Novidade';
+    }
+
+    return undefined;
+  });
+
+  private exists(value: number | undefined): value is number {
     return value !== null && value !== undefined && !isNaN(value);
   }
 
