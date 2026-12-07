@@ -112,6 +112,7 @@ describe('IonTagComponent', () => {
     const icon = screen.getByTestId(IDs.icon);
     expect(icon).toBeInTheDocument();
     expect(tag.firstElementChild).toBe(icon);
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('should not render close button by default', async () => {
