@@ -1,3 +1,4 @@
+@use 'sass:map';
 @import '../../styles/themes/theme.scss';
 
 $default: (
@@ -104,7 +105,35 @@ $default: (
   ),
 );
 
-$orange-light: $default;
+$orange-light: map.deep-merge(
+  $default,
+  (
+    focus-outline-color: ion-theme(primary-6),
+    unselected: (
+      focus: (
+        border-color: ion-theme(primary-6),
+      ),
+      active: (
+        text-color: ion-theme(primary-7),
+        icon-color: ion-theme(primary-7),
+        border-color: ion-theme(primary-7),
+        badge-background-color: ion-theme(primary-7),
+      ),
+    ),
+    selected: (
+      focus: (
+        border-color: ion-theme(primary-6),
+      ),
+      active: (
+        text-color: ion-theme(primary-7),
+        icon-color: ion-theme(primary-7),
+        border-color: ion-theme(primary-7),
+        badge-background-color: ion-theme(primary-7),
+      ),
+    ),
+  )
+);
+
 $light-v2:$default;
 $orange-light-v2:$orange-light;
 
@@ -199,6 +228,6 @@ $dark: (
     dark: $dark,
     "orange-light": $orange-light,
     "light-v2": $light-v2,
-    "orange-light-v2": $orange-light-v2,
+    "orange-light-v2": $orange-light,
   )
 );
