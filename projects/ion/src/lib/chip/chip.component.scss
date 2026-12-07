@@ -12,7 +12,7 @@
     fill: ion-theme(#{$prefix}-icon-color);
   }
 
-  .chip-counter-badge ::ng-deep .ion-badge span {
+  ::ng-deep .ion-badge span {
     background-color: ion-theme(#{$prefix}-badge-background-color);
     color: ion-theme(#{$prefix}-badge-text-color);
     transition: 300ms;
