@@ -17,13 +17,7 @@
     [size]="size() === 'sm' ? 16 : 20"
   >
   </ion-icon>
-  } @if (chipSelectionBadge().value > 0 && multiple()) {
-  <ion-badge
-    [value]="chipSelectionBadge().value"
-    type="primary"
-    data-testid="badge-multiple"
-  ></ion-badge>
-  } @else if (badge() && badge()!.position === 'left') {
+  } @if (badge() && badge()!.position === 'left') {
   <ion-badge
     class="ionBadge"
     [label]="badge()!.label"
@@ -36,7 +30,13 @@
     {{ placeholder() }}
   </div>
 
-  @if (badge() && (badge()!.position === 'right' || !badge()!.position)) {
+  @if (chipSelectionBadge().value > 0 && multiple()) {
+  <ion-badge
+    [value]="chipSelectionBadge().value"
+    type="primary"
+    data-testid="badge-multiple"
+  ></ion-badge>
+  } @if (badge() && (badge()!.position === 'right' || !badge()!.position)) {
   <ion-badge
     class="ionBadge"
     [label]="badge()!.label"
@@ -53,7 +53,7 @@
   <ion-icon
     data-testid="icon-default"
     class="icon-color"
-    [type]="showDropdown() ? 'semi-up' : 'semi-down'"
+    [type]="showDropdown() ? 'chevron-up' : 'chevron-down'"
     [size]="size() === 'sm' ? 16 : 20"
   >
   </ion-icon>
