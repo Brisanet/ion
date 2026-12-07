@@ -45,8 +45,28 @@ div {
     box-sizing: border-box;
   }
 
-  & span:empty {
+  &:not(.info-badge-legend) span:empty {
     @include set-size(8px);
+  }
+}
+
+.info-badge-legend {
+  height: ion-theme(info-badge-legend-height);
+  gap: ion-theme(info-badge-legend-gap);
+
+  @include ion-text-body;
+  font-size: ion-theme(info-badge-legend-text-font-size);
+  line-height: ion-theme(info-badge-legend-text-line-height);
+
+  .info-badge-dot {
+    width: ion-theme(info-badge-legend-dot-size);
+    height: ion-theme(info-badge-legend-dot-size);
+    flex: 0 0 ion-theme(info-badge-legend-dot-size);
+    border-radius: ion-theme(info-badge-legend-dot-border-radius);
+  }
+
+  .info-badge-legend-text {
+    color: ion-theme(info-badge-text-color);
   }
 }
 
@@ -59,5 +79,11 @@ div {
 @each $variant in primary, warning, negative, success, info {
   .#{$variant} {
     @include set-background(ion-theme(info-badge-variant-#{$variant}-color));
+  }
+}
+
+@each $type in primary, secondary, neutral, positive, negative, warning {
+  .info-badge-type-#{$type} .info-badge-dot {
+    background-color: ion-theme(info-badge-legend-#{$type}-color);
   }
 }
