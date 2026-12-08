@@ -3,6 +3,7 @@
 $default: (
   background-color: ion-theme(neutral-1),
   icon-color: ion-theme(neutral-6),
+  caret-color: ion-theme(primary-6),
   border-radius: 8px,
   label: (
     color: ion-theme(neutral-7),
@@ -31,7 +32,7 @@ $default: (
   ),
   disabled: (
     background: ion-theme(neutral-2),
-    border-color: ion-theme(neutral-4),
+    border-color: ion-theme(neutral-6),
     hover-border-color: ion-theme(neutral-4),
     icon-color: ion-theme(neutral-5),
     text-color: ion-theme(neutral-5),
@@ -45,18 +46,22 @@ $default: (
     border-color: ion-theme(negative-6),
     icon-color: ion-theme(negative-6),
     hover-border-color: ion-theme(negative-7),
+    pressed-border-color: ion-theme(negative-5),
+    selected-border-color: ion-theme(negative-3),
     focus: (
-      shadow-color: ion-theme(negative-2),
-      border-color: ion-theme(negative-7),
+      shadow-color: ion-theme(negative-5),
+      border-color: ion-theme(negative-6),
     ),
   ),
   valid: (
     border-color: ion-theme(positive-6),
     icon-color: ion-theme(positive-6),
     hover-border-color: ion-theme(positive-7),
+    pressed-border-color: ion-theme(positive-5),
+    selected-border-color: ion-theme(positive-3),
     focus: (
-      shadow-color: ion-theme(positive-2),
-      border-color: ion-theme(positive-7),
+      shadow-color: ion-theme(positive-5),
+      border-color: ion-theme(positive-6),
     ),
   ),
   valid-icon-color: ion-theme(positive-6),
@@ -75,6 +80,7 @@ $default: (
 $dark: (
   background-color: ion-theme(neutral-5),
   icon-color: ion-theme(neutral-3),
+  caret-color: ion-theme(primary-6),
   border-radius: 8px,
   label: (
     color: ion-theme(neutral-3),
@@ -103,7 +109,7 @@ $dark: (
   ),
   disabled: (
     background: ion-theme(neutral-7),
-    border-color: ion-theme(neutral-4),
+    border-color: ion-theme(neutral-6),
     hover-border-color: ion-theme(neutral-6),
     icon-color: ion-theme(neutral-4),
     text-color: ion-theme(neutral-4),
@@ -117,15 +123,19 @@ $dark: (
     border-color: ion-theme(negative-6),
     icon-color: ion-theme(negative-6),
     hover-border-color: ion-theme(negative-7),
+    pressed-border-color: ion-theme(negative-5),
+    selected-border-color: ion-theme(negative-3),
     focus: (
-      shadow-color: ion-theme(negative-6),
-      border-color: ion-theme(negative-7),
+      shadow-color: ion-theme(negative-5),
+      border-color: ion-theme(negative-6),
     ),
   ),
   valid: (
-    border-color: ion-theme(positive-5),
-    icon-color: ion-theme(positive-5),
-    hover-border-color: ion-theme(positive-6),
+    border-color: ion-theme(positive-6),
+    icon-color: ion-theme(positive-6),
+    hover-border-color: ion-theme(positive-7),
+    pressed-border-color: ion-theme(positive-5),
+    selected-border-color: ion-theme(positive-3),
     focus: (
       shadow-color: ion-theme(positive-5),
       border-color: ion-theme(positive-6),
@@ -147,6 +157,7 @@ $dark: (
 $light-v2: (
   background-color: ion-theme(neutral-1),
   icon-color: ion-theme(neutral-6),
+  caret-color: ion-theme(primary-6),
   border-radius: 6px,
   label: (
     color: ion-theme(neutral-7),
@@ -189,18 +200,22 @@ $light-v2: (
     border-color: ion-theme(negative-6),
     icon-color: ion-theme(negative-6),
     hover-border-color: ion-theme(negative-7),
+    pressed-border-color: ion-theme(negative-5),
+    selected-border-color: ion-theme(negative-3),
     focus: (
-      shadow-color: ion-theme(negative-2),
-      border-color: ion-theme(negative-7),
+      shadow-color: ion-theme(negative-5),
+      border-color: ion-theme(negative-6),
     ),
   ),
   valid: (
     border-color: ion-theme(positive-6),
     icon-color: ion-theme(positive-6),
     hover-border-color: ion-theme(positive-7),
+    pressed-border-color: ion-theme(positive-5),
+    selected-border-color: ion-theme(positive-3),
     focus: (
-      shadow-color: ion-theme(positive-2),
-      border-color: ion-theme(positive-7),
+      shadow-color: ion-theme(positive-5),
+      border-color: ion-theme(positive-6),
     ),
   ),
   valid-icon-color: ion-theme(positive-6),
@@ -219,6 +234,7 @@ $light-v2: (
 $orange-light-v2: (
   background-color: ion-theme(neutral-1),
   icon-color: ion-theme(neutral-6),
+  caret-color: ion-theme(primary-6),
   border-radius: 6px,
   label: (
     color: ion-theme(neutral-7),
@@ -245,13 +261,9 @@ $orange-light-v2: (
       text-font-size: 16px,
     ),
   ),
-  secondary: (
-    color: ion-theme(primary-4),
-    hover-color: ion-theme(primary-6),
-  ),
   disabled: (
     background: ion-theme(neutral-2),
-    border-color: ion-theme(neutral-4),
+    border-color: ion-theme(neutral-6),
     hover-border-color: ion-theme(neutral-4),
     icon-color: ion-theme(neutral-5),
     text-color: ion-theme(neutral-6),
@@ -265,18 +277,22 @@ $orange-light-v2: (
     border-color: ion-theme(negative-6),
     icon-color: ion-theme(negative-6),
     hover-border-color: ion-theme(negative-7),
+    pressed-border-color: ion-theme(negative-5),
+    selected-border-color: ion-theme(negative-3),
     focus: (
-      shadow-color: ion-theme(negative-2),
-      border-color: ion-theme(negative-7),
+      shadow-color: ion-theme(negative-5),
+      border-color: ion-theme(negative-6),
     ),
   ),
   valid: (
     border-color: ion-theme(positive-6),
     icon-color: ion-theme(positive-6),
     hover-border-color: ion-theme(positive-7),
+    pressed-border-color: ion-theme(positive-5),
+    selected-border-color: ion-theme(positive-3),
     focus: (
-      shadow-color: ion-theme(positive-2),
-      border-color: ion-theme(positive-7),
+      shadow-color: ion-theme(positive-5),
+      border-color: ion-theme(positive-6),
     ),
   ),
   valid-icon-color: ion-theme(positive-6),
