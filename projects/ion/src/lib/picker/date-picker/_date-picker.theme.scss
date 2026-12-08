@@ -31,12 +31,12 @@ $default: (
   ),
   month-day-text: (
     color: ion-theme(neutral-5),
-    font-size: 14px,
+    font-size: 16px,
     font-weight: 400,
     current-color: ion-theme(neutral-7),
     hover: (
-      background-color: ion-theme(primary-2),
-      color: ion-theme(primary-6),
+      background-color: ion-theme(primary-1),
+      color: ion-theme(primary-8),
       border-color: ion-theme(primary-6),
     ),
     today: (
@@ -91,7 +91,7 @@ $light-v2: (
   ),
   month-day-text: (
     color: ion-theme(neutral-5),
-    font-size: 14px,
+    font-size: 16px,
     font-weight: 400,
     current-color: ion-theme(neutral-7),
     hover: (
@@ -151,7 +151,7 @@ $orange-light-v2: (
   ),
   month-day-text: (
     color: ion-theme(neutral-5),
-    font-size: 14px,
+    font-size: 16px,
     font-weight: 400,
     current-color: ion-theme(neutral-7),
     hover: (

@@ -1,4 +1,10 @@
-import { Calendar, CalendarControlActions, Day } from '../../../core';
+import {
+  Calendar,
+  CalendarControlActions,
+  Day,
+  MAX_YEAR,
+  MIN_YEAR,
+} from '../../../core';
 import {
   TOTAL_DAYS,
   isBetweenRange,
@@ -68,34 +74,44 @@ export function getMonthDaysGrid(calendar: Calendar): Day[] {
   return monthList;
 }
 
+export function isDayInCalendarMonth(calendar: Calendar, day: Day): boolean {
+  return (
+    day.monthNumber === calendar.month.number && day.year === calendar.year
+  );
+}
+
+export function isYearOutOfBounds(year: number): boolean {
+  return year < MIN_YEAR || year > MAX_YEAR;
+}
+
 /**
  * Preenche os metadados de renderização (mês corrente, hoje, intervalo,
  * desabilitado) de cada dia do grid. Muta os objetos `Day` recebidos.
  */
-
 export function decorateCalendarDays(
   days: Day[],
   { calendar, selected, disabledDate, lang }: DecorateCalendarDaysParams,
 ): Day[] {
   days.forEach((day) => {
-    day.isDayCurrentMonth = day.monthNumber === calendar.month.number;
+    day.isDayCurrentMonth = isDayInCalendarMonth(calendar, day);
     day.isToday = isToday(day, lang);
     day.isBetweenRange = isBetweenRange(day, selected);
     day.isRangeInitialLimit = isRangeLimit(day, selected);
     day.isRangeFinalLimit = isRangeLimit(day, selected, true);
-    if (typeof disabledDate === 'function') {
-      day.disabled = disabledDate(day.Date);
-    }
+    day.disabled =
+      isYearOutOfBounds(day.year) ||
+      (typeof disabledDate === 'function' && disabledDate(day.Date));
   });
   return days;
 }
+
+// ---------------------------------------------------------------- navegação mês/ano
 
 /**
  * Aplica uma ação de navegação (mês/ano anterior/próximo) no `Calendar`.
  * Muta a instância recebida; não faz nada quando `calendar` é nulo.
  * Ao trocar de ano, mantém o mês atual.
  */
-
 export function applyCalendarNavigation(
   calendar: Calendar | null,
   action: CalendarControlActions,
@@ -116,4 +132,27 @@ export function applyCalendarNavigation(
       calendar.goToNextYear(calendar.month.number - 1);
       break;
   }
+}
+
+/** PageUp/PageDown navegam por mês; com Shift, por ano. */
+export function getPageNavigationAction(
+  isPrevious: boolean,
+  byYear: boolean,
+): CalendarControlActions {
+  if (byYear) {
+    return isPrevious ? 'previousYear' : 'nextYear';
+  }
+  return isPrevious ? 'previousMonth' : 'nextMonth';
+}
+
+// ---------------------------------------------------------------- acessibilidade
+
+/** Rótulo acessível do grid, ex.: "Março de 2026". */
+export function getCalendarGridAriaLabel(
+  monthName: string,
+  year: number,
+): string {
+  const formattedMonth =
+    monthName[0].toLocaleUpperCase() + monthName.substring(1);
+  return `${formattedMonth} de ${year}`;
 }

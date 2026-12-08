@@ -17,4 +17,8 @@
     align-items: center;
     justify-content: center;
   }
+
+  &:focus-visible {
+    @include focus;
+  }
 }

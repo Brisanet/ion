@@ -1,10 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Signal,
   computed,
+  inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { IonButtonComponent } from '../../button/button.component';
 import { IonTooltipDirective } from '../../tooltip/tooltip.directive';
@@ -17,6 +21,12 @@ import {
   canGoToPreviousMonth,
   canGoToPreviousYear,
 } from './utils/control-picker-dates.utils';
+import {
+  consumeEvent,
+  findFocusedIndex,
+  getHorizontalTargetIndex,
+  queryElements,
+} from './utils/control-picker-focus.utils';
 
 export type TypeEvents =
   | 'previousYear'
@@ -40,9 +50,15 @@ export interface IonControlPickerComponentProps {
   year: string;
 }
 
+const HEADER_CONTROLS =
+  '.container-controls button:not(:disabled), .container-controls [tabindex="0"]';
+
+/**
+ * Cabeçalho do date-picker: ano/mês anterior e próximo, e os rótulos que
+ * abrem os seletores de mês (`ion-month-selector`) e ano (`ion-year-selector`).
+ */
 @Component({
   selector: 'ion-control-picker',
-  standalone: true,
   imports: [
     IonButtonComponent,
     IonTooltipDirective,
@@ -59,8 +75,11 @@ export interface IonControlPickerComponentProps {
 })
 export class IonControlPickerComponent {
   month = input<string>('');
+  monthLabelId = input<string>('calendar-month-label');
   year = input<string>('');
+  yearLabelId = input<string>('calendar-year-label');
   controlPickerEvent = output<ControlEvent>();
+  focusCalendar = output<void>();
   TooltipPosition = TooltipPosition;
 
   showContainerToChooseMonth = signal(false);
@@ -68,7 +87,6 @@ export class IonControlPickerComponent {
   isSelectingMonthOrYear = computed(
     () => this.showContainerToChooseMonth() || this.showContainerToChooseYear(),
   );
-
   canGoPreviousYear = computed(() => canGoToPreviousYear(this.year()));
   canGoNextYear = computed(() => canGoToNextYear(this.year()));
   canGoPreviousMonth = computed(() =>
@@ -76,29 +94,69 @@ export class IonControlPickerComponent {
   );
   canGoNextMonth = computed(() => canGoToNextMonth(this.year(), this.month()));
 
+  readonly yearSelector = viewChild(IonYearSelectorComponent);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly monthLabel =
+    viewChild<ElementRef<HTMLElement>>('monthLabel');
+  private readonly yearLabel = viewChild<ElementRef<HTMLElement>>('yearLabel');
+  private lastFocusedControlIndex = 0;
+
+  // ---------------------------------------------------------------- navegação
+
   handlePreviousYear(): void {
-    if (!this.canGoPreviousYear()) return;
-    this.controlPickerEvent.emit({ event: { type: 'previousYear' } });
+    this.navigate('previousYear', this.canGoPreviousYear(), 'start');
   }
 
   handlePreviousMonth(): void {
-    if (!this.canGoPreviousMonth()) return;
-    this.controlPickerEvent.emit({ event: { type: 'previousMonth' } });
+    this.navigate('previousMonth', this.canGoPreviousMonth(), 'start');
   }
 
   handleNextMonth(): void {
-    if (!this.canGoNextMonth()) return;
-    this.controlPickerEvent.emit({ event: { type: 'nextMonth' } });
+    this.navigate('nextMonth', this.canGoNextMonth(), 'end');
   }
 
   handleNextYear(): void {
-    if (!this.canGoNextYear()) return;
-    this.controlPickerEvent.emit({ event: { type: 'nextYear' } });
+    this.navigate('nextYear', this.canGoNextYear(), 'end');
   }
+
+  onHeaderKeydown(event: KeyboardEvent): void {
+    if (this.isSelectingMonthOrYear()) return;
+    if (event.key === 'ArrowUp') return consumeEvent(event);
+
+    const controls = this.headerControls();
+    const current = findFocusedIndex(controls, document.activeElement);
+    if (current === -1) return;
+
+    const next = getHorizontalTargetIndex(event.key, current, controls.length);
+    if (next !== null) {
+      consumeEvent(event);
+      this.lastFocusedControlIndex = next;
+      controls[next]?.focus();
+    } else if (event.key === 'ArrowDown') {
+      consumeEvent(event);
+      this.lastFocusedControlIndex = current;
+      this.focusCalendar.emit();
+    }
+  }
+
+  /** Usado pelo date-picker ao sair do calendário para cima (Shift+Tab/ArrowUp). */
+  focusLastControl(): void {
+    const controls = this.headerControls();
+    (controls[this.lastFocusedControlIndex] ?? controls[0])?.focus();
+  }
+
+  // ---------------------------------------------------------------- seletores
 
   setVisibleContainerToChooseMonth(visible: boolean): void {
     if (visible) this.showContainerToChooseYear.set(false);
     this.showContainerToChooseMonth.set(visible);
+    if (!visible) this.focusLabel(this.monthLabel);
+  }
+
+  setVisibleContainerToChooseYear(visible: boolean): void {
+    if (visible) this.showContainerToChooseMonth.set(false);
+    this.showContainerToChooseYear.set(visible);
+    if (!visible) this.focusLabel(this.yearLabel);
   }
 
   handleChangeMonth(monthNumber: number): void {
@@ -108,11 +166,6 @@ export class IonControlPickerComponent {
     this.setVisibleContainerToChooseMonth(false);
   }
 
-  setVisibleContainerToChooseYear(visible: boolean): void {
-    if (visible) this.showContainerToChooseMonth.set(false);
-    this.showContainerToChooseYear.set(visible);
-  }
-
   handleChangeYear(year: number): void {
     this.controlPickerEvent.emit({
       event: { type: 'changeYear', value: String(year) },
@@ -120,11 +173,50 @@ export class IonControlPickerComponent {
     this.setVisibleContainerToChooseYear(false);
   }
 
+  /** Usado pelo date-picker no Escape: fecha o seletor aberto, se houver. */
   closeActiveSelector(): void {
-    if (this.showContainerToChooseMonth()) {
+    if (this.showContainerToChooseMonth())
       this.setVisibleContainerToChooseMonth(false);
-    } else if (this.showContainerToChooseYear()) {
+    else if (this.showContainerToChooseYear())
       this.setVisibleContainerToChooseYear(false);
-    }
+  }
+
+  // ---------------------------------------------------------------- privados
+
+  /**
+   * Emite a navegação. Se o botão clicado ficar desabilitado (chegou ao
+   * limite de anos), o foco vai para o controle da borda.
+   */
+  private navigate(
+    type: TypeEvents,
+    allowed: boolean,
+    edge: 'start' | 'end',
+  ): void {
+    if (!allowed) return;
+    const trigger = document.activeElement as HTMLElement | null;
+    this.controlPickerEvent.emit({ event: { type } });
+
+    if (!trigger || !this.elementRef.nativeElement.contains(trigger)) return;
+    const button =
+      trigger.tagName === 'BUTTON'
+        ? (trigger as HTMLButtonElement)
+        : trigger.querySelector('button');
+
+    requestAnimationFrame(() => {
+      if (!button?.disabled) return;
+      const controls = this.headerControls();
+      const target = edge === 'start' ? controls[0] : controls[controls.length - 1];
+      if (!target) return;
+      this.lastFocusedControlIndex = controls.indexOf(target);
+      target.focus();
+    });
+  }
+
+  private focusLabel(label: Signal<ElementRef<HTMLElement> | undefined>): void {
+    requestAnimationFrame(() => label()?.nativeElement.focus());
+  }
+
+  private headerControls(): HTMLElement[] {
+    return queryElements(this.elementRef.nativeElement, HEADER_CONTROLS);
   }
 }

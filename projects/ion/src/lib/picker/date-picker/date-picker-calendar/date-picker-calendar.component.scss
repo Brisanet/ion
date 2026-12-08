@@ -30,6 +30,7 @@
     display: flex;
     flex-direction: column;
     gap: spacing(2);
+    font-size: ion-theme(date-picker-month-day-text-font-size);
 
     .calendar-row {
       display: grid;
@@ -56,6 +57,13 @@
 
       &.current {
         color: ion-theme(date-picker-month-day-text-current-color);
+      }
+
+      &:focus-visible{
+        outline: 2px solid ion-theme(date-picker-month-day-text-today-border-color);
+        outline-offset: 2px;
+        position: relative;
+        z-index: 1;
       }
 
       &.today {
@@ -88,7 +96,6 @@
           date-picker-month-day-text-hover-background-color
         );
         color: ion-theme(date-picker-month-day-text-hover-color);
-        border-color: ion-theme(date-picker-month-day-text-hover-border-color);
       }
     }
 
@@ -113,6 +120,7 @@
         justify-content: flex-end;
         margin-right: 13px;
       }
+
       &.initial.final {
         width: 24px;
         margin: 0;
@@ -120,6 +128,7 @@
         justify-content: center;
       }
     }
+
     .disabled button.month-day,
     .disabled button.month-day:hover {
       background-color: color-mix(
@@ -128,7 +137,6 @@
         transparent
       );
       color: ion-theme(date-picker-month-day-text-disabled-color);
-      text-decoration: line-through;
       cursor: not-allowed;
       user-select: none;
     }

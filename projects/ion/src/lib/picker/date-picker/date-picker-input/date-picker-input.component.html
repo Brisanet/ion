@@ -14,6 +14,7 @@
         [value]="startDate()"
         [invalid]="singleInvalid()"
         [valid]="singleValid()"
+        [attr.aria-invalid]="singleInvalid() || null"
         [placeholder]="startPlaceholder()"
         [iconInput]="icon() ? 'calendar' : ''"
         iconDirection="left"
@@ -44,6 +45,7 @@
         [class.calendar-open]="isOpen() && activeSplitInput() === 'start'"
         (pointerdown)="activeSplitInput.set('start')"
         (focusin)="activeSplitInput.set('start')"
+        [attr.aria-invalid]="rangeStartInvalid() || null"
         [placeholder]="startPlaceholder()"
         [iconInput]="icon() ? 'calendar' : ''"
         iconDirection="left"
@@ -51,7 +53,7 @@
         [disabled]="disabled()"
       ></ion-input>
 
-      <span class="split-separator">–</span>
+      <span class="split-separator" aria-hidden="true">–</span>
 
       <ion-input
         [size]="size()"
@@ -64,6 +66,7 @@
         [class.calendar-open]="isOpen() && activeSplitInput() === 'end'"
         (pointerdown)="activeSplitInput.set('end')"
         (focusin)="activeSplitInput.set('end')"
+        [attr.aria-invalid]="rangeEndInvalid() || null"
         [placeholder]="endPlaceholder()"
         [iconInput]="icon() ? 'calendar' : ''"
         iconDirection="left"
@@ -98,6 +101,7 @@
         [class.valid]="singleValid()"
         [class.disabled]="disabled()"
         [class.calendar-open]="isOpen()"
+        [attr.aria-invalid]="singleInvalid() || null"
         [readonly]="true"
         [disabled]="disabled()"
         (clickButton)="clearDateValue()"

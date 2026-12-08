@@ -56,7 +56,7 @@ export class Day {
 
   format(formatStr: string): string {
     return formatStr
-      .replace(/\bYYYY\b/, this.year.toString())
+      .replace(/\bYYYY\b/, this.year.toString().padStart(4, '0'))
       .replace(/\bYYY\b/, this.yearShort)
       .replace(/\bWW\b/, this.week.toString().padStart(2, '0'))
       .replace(/\bW\b/, this.week.toString())
@@ -71,7 +71,19 @@ export class Day {
   }
 
   getAriaLabel(): string {
-    return this.format('YYYY-MM-DD');
+    const effectiveLocale = this.getEffectiveLocale();
+    const isPortuguese = effectiveLocale.toLowerCase().startsWith('pt');
+
+    if (isPortuguese) {
+      return `${this.date} de ${this.month.toLowerCase()} de ${this.year}, ${this.day.toLowerCase()}`;
+    }
+
+    const formattedDate = this.Date.toLocaleDateString(effectiveLocale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    return `${formattedDate}, ${this.day}`;
   }
 
   private getEffectiveLocale(): string {

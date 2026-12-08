@@ -1,9 +1,19 @@
-<div class="container-controls">
+<span class="sr-only" aria-live="polite" aria-atomic="true">
+  {{ yearSelector()?.ariaLabel() ?? '' }}
+</span>
+
+<div
+  class="container-controls"
+  role="application"
+  aria-label="Controles de navegação do calendário"
+  (keydown)="onHeaderKeydown($event)"
+>
   <div class="container-buttons">
     <ion-button
       data-testid="btn-previous-year"
       type="ghost"
       iconType="left3"
+      aria-label="Ano anterior"
       [disabled]="!canGoPreviousYear()"
       ionTooltip
       ionTooltipTitle="Ano anterior"
@@ -14,6 +24,7 @@
       data-testid="btn-previous-month"
       iconType="left2"
       type="ghost"
+      aria-label="Mês anterior"
       [disabled]="!canGoPreviousMonth()"
       ionTooltip
       ionTooltipTitle="Mês anterior"
@@ -23,21 +34,39 @@
   </div>
   <div class="container-labels">
     <label
+      #monthLabel
+      [id]="monthLabelId()"
       data-testid="label-month"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="'Mês atual: ' + (month() || '') + '. Alterar mês'"
+      [attr.aria-controls]="showContainerToChooseMonth() ? 'month-options' : null"
+      [attr.aria-expanded]="showContainerToChooseMonth()"
       ionTooltip
       ionTooltipTitle="Alterar mês"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
       (click)="setVisibleContainerToChooseMonth(true)"
+      (keydown.enter)="$event.preventDefault(); setVisibleContainerToChooseMonth(true)"
+      (keydown.space)="$event.preventDefault(); setVisibleContainerToChooseMonth(true)"
     >
       {{ month() || '' }}
     </label>
-    -
+    <span aria-hidden="true">-</span>
     <label
+      #yearLabel
+      [id]="yearLabelId()"
       data-testid="label-year"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="'Ano atual: ' + (year() || '') + '. Alterar ano'"
+      [attr.aria-controls]="showContainerToChooseYear() ? 'year-options' : null"
+      [attr.aria-expanded]="showContainerToChooseYear()"
       ionTooltip
       ionTooltipTitle="Alterar ano"
       [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
       (click)="setVisibleContainerToChooseYear(true)"
+      (keydown.enter)="$event.preventDefault(); setVisibleContainerToChooseYear(true)"
+      (keydown.space)="$event.preventDefault(); setVisibleContainerToChooseYear(true)"
     >
       {{ year() || '' }}
     </label>
@@ -47,6 +76,7 @@
       data-testid="btn-next-month"
       iconType="right2"
       type="ghost"
+      aria-label="Próximo mês"
       [disabled]="!canGoNextMonth()"
       ionTooltip
       ionTooltipTitle="Próximo mês"
@@ -57,6 +87,7 @@
       data-testid="btn-next-year"
       type="ghost"
       iconType="right3"
+      aria-label="Próximo ano"
       [disabled]="!canGoNextYear()"
       ionTooltip
       ionTooltipTitle="Próximo ano"
@@ -67,12 +98,17 @@
 </div>
 
 @if (showContainerToChooseMonth()) {
-  <ion-month-selector (monthSelected)="handleChangeMonth($event)" />
+  <ion-month-selector
+    [month]="month()"
+    (monthSelected)="handleChangeMonth($event)"
+    (closed)="setVisibleContainerToChooseMonth(false)"
+  ></ion-month-selector>
 }
 
 @if (showContainerToChooseYear()) {
   <ion-year-selector
     [year]="year()"
     (yearSelected)="handleChangeYear($event)"
-  />
+    (closed)="setVisibleContainerToChooseYear(false)"
+  ></ion-year-selector>
 }

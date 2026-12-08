@@ -39,6 +39,8 @@ describe('IonControlPickerComponent', () => {
 
   const isVisible = (testId: string): boolean =>
     Boolean(fixture.nativeElement.querySelector(`[data-testid="${testId}"]`));
+  const waitForNextFrame = () =>
+    new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -115,5 +117,80 @@ describe('IonControlPickerComponent', () => {
     fixture.detectChanges();
 
     expect(component.isSelectingMonthOrYear()).toBe(false);
+  });
+
+  it('should trap Tab and return focus to the month label on Escape', async () => {
+    clickByTestId('label-month');
+    await waitForNextFrame();
+    fixture.detectChanges();
+
+    const panel = fixture.nativeElement.querySelector(
+      '#month-options[role="application"]',
+    ) as HTMLElement;
+    const monthButtons = Array.from(
+      panel.querySelectorAll('ion-button button'),
+    ) as HTMLButtonElement[];
+    const activeButton = document.activeElement as HTMLButtonElement;
+    expect(monthButtons).toContain(activeButton);
+
+    const tabEvent = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      bubbles: true,
+      cancelable: true,
+    });
+    activeButton.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(activeButton);
+
+    const escapeEvent = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    activeButton.dispatchEvent(escapeEvent);
+    await waitForNextFrame();
+    fixture.detectChanges();
+
+    expect(component.isSelectingMonthOrYear()).toBe(false);
+    expect(document.activeElement).toBe(
+      fixture.nativeElement.querySelector('[data-testid="label-month"]'),
+    );
+  });
+
+  it('should use roving focus for the year grid and keep the panel accessible', async () => {
+    clickByTestId('label-year');
+    await waitForNextFrame();
+    fixture.detectChanges();
+
+    const panel = fixture.nativeElement.querySelector(
+      '#year-options[role="application"][aria-label="Seletor de ano"]',
+    ) as HTMLElement;
+    const yearButtons = Array.from(
+      panel.querySelectorAll('.content ion-button button'),
+    ) as HTMLButtonElement[];
+    expect(yearButtons).toContain(document.activeElement);
+    expect(yearButtons.filter((button) => button.tabIndex === 0)).toHaveLength(
+      1,
+    );
+
+    yearButtons[0].dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    expect(document.activeElement).toBe(yearButtons[1]);
+    expect(yearButtons[0].tabIndex).toBe(-1);
+    expect(yearButtons[1].tabIndex).toBe(0);
+
+    yearButtons[1].dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    expect(document.activeElement).toBe(yearButtons[4]);
   });
 });

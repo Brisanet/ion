@@ -9,6 +9,8 @@ describe('IonDatepickerComponent with CDK Overlay', () => {
   let fixture: ComponentFixture<IonDatepickerComponent>;
   let overlayContainer: OverlayContainer;
   let overlayContainerElement: HTMLElement;
+  const waitForNextFrame = () =>
+    new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -45,6 +47,103 @@ describe('IonDatepickerComponent with CDK Overlay', () => {
       '.container-calendar',
     );
     expect(calendarContainer).toBeTruthy();
+  });
+
+  it('should navigate the month selector with arrows and cancel without closing the calendar', async () => {
+    component.setVisibleCalendar(true);
+    fixture.detectChanges();
+
+    const monthLabel = overlayContainerElement.querySelector(
+      '[data-testid="label-month"]',
+    ) as HTMLElement;
+    monthLabel.focus();
+    monthLabel.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    await waitForNextFrame();
+    fixture.detectChanges();
+
+    const monthButtons = Array.from(
+      overlayContainerElement.querySelectorAll(
+        '.container-choose-month ion-button button',
+      ),
+    ) as HTMLButtonElement[];
+    const activeIndex = monthButtons.indexOf(
+      document.activeElement as HTMLButtonElement,
+    );
+    expect(activeIndex).toBeGreaterThanOrEqual(0);
+
+    monthButtons[activeIndex].dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
+    expect(document.activeElement).toBe(
+      monthButtons[Math.min(activeIndex + 1, monthButtons.length - 1)],
+    );
+
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await waitForNextFrame();
+    fixture.detectChanges();
+
+    expect(
+      overlayContainerElement.querySelector('.container-choose-month'),
+    ).toBeFalsy();
+    expect(
+      overlayContainerElement.querySelector('.container-calendar'),
+    ).toBeTruthy();
+    expect(document.activeElement).toBe(monthLabel);
+  });
+
+  it('should paginate the year range with PageDown while the year selector is open', async () => {
+    component.setVisibleCalendar(true);
+    fixture.detectChanges();
+
+    const yearLabel = overlayContainerElement.querySelector(
+      '[data-testid="label-year"]',
+    ) as HTMLElement;
+    yearLabel.focus();
+    yearLabel.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: ' ',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await waitForNextFrame();
+    fixture.detectChanges();
+
+    const rangeLabel = overlayContainerElement.querySelector(
+      '.container-choose-year .header span',
+    )!;
+    const firstRangeStart = Number(rangeLabel.textContent?.split('-')[0].trim());
+    const yearButtons = Array.from(
+      overlayContainerElement.querySelectorAll(
+        '.container-choose-year .content ion-button button',
+      ),
+    ) as HTMLButtonElement[];
+    const activeIndex = yearButtons.indexOf(
+      document.activeElement as HTMLButtonElement,
+    );
+    expect(activeIndex).toBeGreaterThanOrEqual(0);
+    yearButtons[activeIndex].dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true }),
+    );
+    await waitForNextFrame();
+    fixture.detectChanges();
+
+    const nextRangeStart = Number(rangeLabel.textContent?.split('-')[0].trim());
+    expect(nextRangeStart).toBe(firstRangeStart + 15);
+    const nextYearButtons = Array.from(
+      overlayContainerElement.querySelectorAll(
+        '.container-choose-year .content ion-button button',
+      ),
+    );
+    expect(document.activeElement).toBe(nextYearButtons[activeIndex]);
   });
 
   it('should close overlay when clicking outside', async () => {

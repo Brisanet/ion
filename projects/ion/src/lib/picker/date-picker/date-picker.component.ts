@@ -4,29 +4,23 @@ import {
   ElementRef,
   computed,
   effect,
-  inject,
   input,
   output,
+  inject,
   signal,
   viewChild,
+  DestroyRef,
 } from '@angular/core';
-import {
-  CdkConnectedOverlay,
-  ConnectedPosition,
-  OverlayModule,
-} from '@angular/cdk/overlay';
 import {
   CalendarDirection,
   DatePickerLayout,
   DatePickerSize,
-  DatePickerSplitInput,
   IonDatePickerComponentProps,
 } from '../../core/types/datepicker';
 import {
   ControlEvent,
   IonControlPickerComponent,
 } from '../control-picker/control-picker.component';
-import { CalendarControlActions, Day, UpdateLabelCalendar } from '../core';
 import {
   IonPredefinedRangePickerComponent,
   PreDefinedRangeConfig,
@@ -44,11 +38,18 @@ import { IonDatePickerInputComponent } from './date-picker-input/date-picker-inp
 export const DEFAULT_FINAL_FORMAT = 'DD/MM/YYYY';
 export const DEFAULT_INPUT_FORMAT = 'DD/MM/YYYY';
 
+import { OverlayModule, ConnectedPosition, CdkConnectedOverlay } from '@angular/cdk/overlay';
+import { A11yModule } from '@angular/cdk/a11y';
+import { Day } from '../core/day';
+import { UpdateLabelCalendar } from '../core/calendar-model';
+
+
 @Component({
   selector: 'ion-date-picker',
   standalone: true,
   imports: [
     OverlayModule,
+    A11yModule,
     IonDatePickerInputComponent,
     IonControlPickerComponent,
     IonDatePickerCalendarComponent,
@@ -86,22 +87,30 @@ export class IonDatepickerComponent {
   value = input<string | string[]>([]);
   disabled = input<boolean>(false);
   event = output<string[]>();
-
+  
   currentDate = signal<string[]>([]);
   selectedDay = signal<Day[]>([]);
   showDatepicker = signal(false);
   calendarMonth = signal<string>('');
   calendarYear = signal<string>('');
-  calendarControlAction = signal<
-    { action: CalendarControlActions } | undefined
-  >(undefined);
-  goToMonth = signal<string | undefined>(undefined);
-  goToYear = signal<string | undefined>(undefined);
-  activeSplitInput = signal<DatePickerSplitInput>('start');
+  calendarAnnouncement = signal<string>('');
+  activeSplitInput = signal<'start' | 'end'>('start');
+  private focusTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private readonly destroyRef = inject(DestroyRef);
 
-  private lastActiveSplitInput: DatePickerSplitInput = 'start';
+  private returnFocusWithPointer = false;
+  private hasInitializedLabel = false;
+  private lastActiveSplitInput: 'start' | 'end' = 'start';
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly overlay = viewChild(CdkConnectedOverlay);
+  private readonly datePickerInput = viewChild(IonDatePickerInputComponent);
+  private readonly controlPicker = viewChild<IonControlPickerComponent>('controlPicker');
+  private readonly calendarGrid = viewChild<IonDatePickerCalendarComponent>('calendarGrid');
+  private static nextId = 0;
+  readonly pickerId = `ion-date-picker-${IonDatepickerComponent.nextId++}`;
+  readonly monthLabelId = `${this.pickerId}-month`;
+  readonly yearLabelId = `${this.pickerId}-year`;
+  private announcementFrameId: number | null = null;
 
   rangePickerEnabled = computed(
     () => this.rangePicker() && this.layout() !== 'joined',
@@ -191,6 +200,10 @@ export class IonDatepickerComponent {
       },
       { allowSignalWrites: true },
     );
+    this.destroyRef.onDestroy(() => {
+      this.clearAnnouncement();
+      this.clearFocusTimeout();
+    });
   }
 
   onFocusOut(event: FocusEvent): void {
@@ -209,6 +222,31 @@ export class IonDatepickerComponent {
     this.setVisibleCalendar(false);
   }
 
+  onCalendarPointerDown(): void {
+    this.returnFocusWithPointer = true;
+  }
+
+  onCalendarKeydown(event?: KeyboardEvent): void {
+    this.returnFocusWithPointer = false;
+
+    if (!event) return;
+
+    const scrollKeys = [
+      'ArrowUp',
+      'ArrowDown',
+      'ArrowLeft',
+      'ArrowRight',
+      'PageUp',
+      'PageDown',
+      'Home',
+      'End',
+    ];
+
+    if (scrollKeys.includes(event.key)) {
+      event.preventDefault();
+    }
+  }
+
   onTriggerClick(event?: Event): void {
     if (this.disabled()) return;
 
@@ -216,6 +254,8 @@ export class IonDatepickerComponent {
     if (target?.closest('button, .input-icon-btn')) {
       return;
     }
+
+    this.returnFocusWithPointer = true;
 
     if (this.showDatepicker()) {
       const currentSplitInput = this.activeSplitInput();
@@ -227,7 +267,8 @@ export class IonDatepickerComponent {
         return;
       }
 
-      this.setVisibleCalendar(false);
+      this.returnFocusWithPointer = true;
+      this.closeAndReturnFocus();
       return;
     }
 
@@ -235,9 +276,93 @@ export class IonDatepickerComponent {
     this.setVisibleCalendar(true);
   }
 
+  enterCalendarFromKeyboard(event: Event): void {
+    if (this.disabled()) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button')) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (!this.showDatepicker()) {
+      this.setVisibleCalendar(true);
+    }
+    
+    this.clearFocusTimeout();
+
+    this.focusTimeoutId = setTimeout(() => {
+      this.focusTimeoutId = null;
+      this.focusCalendarGrid();
+    });
+  }
+
+  focusCalendarGrid(): void {
+    this.calendarGrid()?.focusActiveDay();
+  }
+
+  focusControlPicker(): void {
+    this.controlPicker()?.focusLastControl();
+  }
+
+  onOverlayKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape') {
+      return;
+    }
+
+    if (this.controlPicker()?.isSelectingMonthOrYear()) {
+      event.preventDefault();
+      this.controlPicker()?.closeActiveSelector();
+      return;
+    }
+
+    this.closeAndReturnFocus(event);
+  }
+
+  closeAndReturnFocus(event?: Event): void {
+    event?.stopPropagation();
+    if (event?.type === 'keydown') {
+      this.returnFocusWithPointer = false;
+    }
+    const returnFocusWithPointer = this.returnFocusWithPointer;
+    this.returnFocusWithPointer = false;
+    this.setVisibleCalendar(false);
+    this.returnFocusToInput(returnFocusWithPointer);
+  }
+
+  private returnFocusToInput(returnWithPointerFocus: boolean): void {
+    const inputs = Array.from(
+      this.elementRef.nativeElement.querySelectorAll('input:not(:disabled)'),
+    ) as HTMLElement[];
+
+    const targetInput =
+      this.layout() === 'split' && this.activeSplitInput() === 'end'
+        ? (inputs[1] ?? inputs[0])
+        : inputs[0];
+
+    if (!targetInput) {
+      return;
+    }
+
+    if (returnWithPointerFocus) {
+      targetInput.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    } else {
+      this.datePickerInput()?.pointerFocus.set(false);
+      targetInput
+        .closest('ion-input')
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+    }
+
+    targetInput.focus();
+  }
+
   setVisibleCalendar(visible: boolean): void {
     if (visible && this.disabled()) {
       return;
+    }
+    this.hasInitializedLabel = false;
+    if (visible) {
+      this.clearAnnouncement();
     }
     this.showDatepicker.set(visible);
   }
@@ -245,22 +370,44 @@ export class IonDatepickerComponent {
   events({ event }: ControlEvent): void {
     if (!event) return;
 
-    if (event.type === 'changeMonth') {
-      this.goToMonth.set(event.value);
+    const calendar = this.calendarGrid();
+    if (!calendar) return;
+
+    if (event.type === 'changeMonth' && event.value !== undefined) {
+      calendar.goToMonth(Number(event.value) + 1);
+      return;
     }
 
-    if (event.type === 'changeYear') {
-      this.goToYear.set(event.value);
+    if (event.type === 'changeYear' && event.value !== undefined) {
+      calendar.goToYear(Number(event.value));
+      return;
     }
 
-    if (event.type !== 'changeYear' && event.type !== 'changeMonth') {
-      this.calendarControlAction.set({ action: event.type });
+    if (event.type !== 'changeMonth' && event.type !== 'changeYear') {
+      calendar.applyControlAction(event.type);
     }
   }
 
   updateLabelCalendar({ month, year }: UpdateLabelCalendar): void {
-    this.calendarMonth.set(month[0].toLocaleUpperCase() + month.substring(1));
+    const formattedMonth = month[0].toLocaleUpperCase() + month.substring(1);
+    this.calendarMonth.set(formattedMonth);
     this.calendarYear.set(year);
+
+    if (this.hasInitializedLabel) {
+      const grid = this.calendarGrid();
+      this.announce(
+        grid?.containsFocus()
+          ? () => grid.focusedDayLabel()
+          : `${formattedMonth} de ${year} carregado`,
+      );
+    }
+    this.hasInitializedLabel = true;
+  }
+
+  onRangeStartSelected(day: Day): void {
+    this.announce(
+      `Data inicial selecionada: ${day.getAriaLabel()}. Selecione a data final`,
+    );
   }
 
   onSelectPredefinedRange(predefinedRange: PreDefinedRangeConfig): void {
@@ -280,17 +427,66 @@ export class IonDatepickerComponent {
   }
 
   dateSelected(data: Day[]): void {
+    const wasOpen = this.showDatepicker();
     const selected = this.rangePickerEnabled() ? [...data] : data.slice(0, 1);
     arrangeDates(selected);
     this.selectedDay.set(selected);
     const formatted = this.getFinalFormatDate(selected);
     this.event.emit(formatted);
     this.currentDate.set(formatted);
-    this.setVisibleCalendar(false);
+
+    if (wasOpen) {
+      this.closeAndReturnFocus();
+    }
+
+    if (selected.length === 1) {
+      this.announce(
+        `Data selecionada: ${this.formatDayShort(selected[INITIAL_RANGE])}`,
+      );
+    } else if (selected.length >= 2) {
+      this.announce(
+        `Período: ${this.formatDayShort(selected[INITIAL_RANGE])} a ${this.formatDayShort(selected[FINAL_RANGE])}`,
+      );
+    }
+  }
+
+  private formatDayShort(day: Day): string {
+    return `${day.date} de ${day.month.toLowerCase()} de ${day.year}`;
   }
 
   clearDate(): void {
+    const hadSelection = this.selectedDay().length > 0;
     this.dateSelected([]);
+    if (hadSelection) {
+      this.announce(
+        this.rangePickerEnabled() ? 'Período limpo' : 'Data limpa',
+      );
+    }
+  }
+
+  private clearAnnouncement(): void {
+    if (this.announcementFrameId !== null) {
+      cancelAnimationFrame(this.announcementFrameId);
+      this.announcementFrameId = null;
+    }
+    this.calendarAnnouncement.set('');
+  }
+
+  private clearFocusTimeout(): void {
+    if (this.focusTimeoutId !== null) {
+      clearTimeout(this.focusTimeoutId);
+      this.focusTimeoutId = null;
+    }
+  }
+
+  private announce(message: string | (() => string)): void {
+    this.clearAnnouncement();
+    this.announcementFrameId = requestAnimationFrame(() => {
+      this.calendarAnnouncement.set(
+        typeof message === 'function' ? message() : message,
+      );
+      this.announcementFrameId = null;
+    });
   }
 
   private getFinalFormatDate(data: Day[]): string[] {

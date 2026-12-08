@@ -5,6 +5,7 @@ import {
   arrangeDates,
   getFormattedDate,
   getInitialDate,
+  isBetweenRange,
   isSameDay,
 } from '../../../utils/date-picker';
 
@@ -13,6 +14,7 @@ const SATURDAY_DAY_NUMBER = 7;
 
 export interface NextSelectionResult {
   selection: Day[];
+  /** `true` quando o clique iniciou um novo intervalo (apenas o 1º dia). */
   rangeStarted: boolean;
 }
 
@@ -42,11 +44,20 @@ export function isRangeLimit(
   );
 }
 
+/** Atualiza (mutando) as flags de intervalo de cada dia do grid. */
+export function applyRangeMetadata(days: Day[], selected: Day[]): Day[] {
+  days.forEach((d) => {
+    d.isBetweenRange = isBetweenRange(d, selected);
+    d.isRangeInitialLimit = isRangeLimit(d, selected);
+    d.isRangeFinalLimit = isRangeLimit(d, selected, true);
+  });
+  return days;
+}
+
 /**
  * Monta a seleção a partir do input `currentDate` (strings), sem ordenar.
  * O dia final só é incluído quando é range picker e existe a 2ª data.
  */
-
 export function buildSelectionFromCurrentDate(
   currentDate: string[],
   lang: string | undefined,
@@ -68,7 +79,6 @@ export function buildSelectionFromCurrentDate(
  * `selectedDaysInput` > `currentDate` > vazio. Retorna sempre um novo array
  * já ordenado.
  */
-
 export function resolveSelectedDays(
   inputDays: Day[],
   currentDate: string[] | undefined,

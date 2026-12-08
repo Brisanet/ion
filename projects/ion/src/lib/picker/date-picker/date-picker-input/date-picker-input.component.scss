@@ -203,6 +203,7 @@ $split-gap: 8px;
   }
 }
 
+
 :host.pointer-focus {
   .layout-joined.calendar-open:not(.disabled):not(:active) {
     animation: picker-select-glow 90ms ease-out;
@@ -218,9 +219,16 @@ $split-gap: 8px;
 
 :host:not(.pointer-focus) ::ng-deep {
   .layout-joined:not(.disabled):has(input:focus-visible) {
-    border-width: 2px;
-    border-color: var(--picker-hover-color);
-    box-shadow: none;
+    border-width: 2px !important;
+    border-color: var(--picker-focus-border-color) !important;
+    box-shadow: none !important;
+    @include focus-double-ring(var(--picker-pressed-color));
+  }
+
+  .container-input:not(.disabled) ion-input div.input:not(.disabled):has(input:focus-visible) {
+    border-width: 2px !important;
+    border-color: var(--picker-focus-border-color) !important;
+    box-shadow: none !important;
     @include focus-double-ring(var(--picker-pressed-color));
   }
 

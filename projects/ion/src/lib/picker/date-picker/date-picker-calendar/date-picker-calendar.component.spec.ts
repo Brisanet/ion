@@ -120,4 +120,67 @@ describe('IonDatePickerCalendarComponent', () => {
       year: '2026',
     });
   });
+
+  it('should page by month and year while keeping the focused day', () => {
+    fixture.componentRef.setInput('currentDate', ['2026-03-10']);
+    fixture.detectChanges();
+
+    const pageDown = new KeyboardEvent('keydown', {
+      key: 'PageDown',
+      bubbles: true,
+      cancelable: true,
+    });
+    getDayButton('2026-03-10').dispatchEvent(pageDown);
+    fixture.detectChanges();
+
+    expect(pageDown.defaultPrevented).toBe(true);
+    expect([component.calendar()?.year, component.calendar()?.month.number]).toEqual([
+      2026,
+      4,
+    ]);
+    expect(document.activeElement).toBe(getDayButton('2026-04-10'));
+
+    const shiftPageUp = new KeyboardEvent('keydown', {
+      key: 'PageUp',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    getDayButton('2026-04-10').dispatchEvent(shiftPageUp);
+    fixture.detectChanges();
+
+    expect([component.calendar()?.year, component.calendar()?.month.number]).toEqual([
+      2025,
+      4,
+    ]);
+    expect(document.activeElement).toBe(getDayButton('2025-04-10'));
+  });
+
+  it('should exit to the control picker on Shift+Tab and ArrowUp from the first row', () => {
+    fixture.componentRef.setInput('currentDate', ['2026-03-10']);
+    fixture.detectChanges();
+    const focusControlSpy = jest.fn();
+    component.focusControl.subscribe(focusControlSpy);
+
+    const shiftTab = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    getDayButton('2026-03-10').dispatchEvent(shiftTab);
+    expect(shiftTab.defaultPrevented).toBe(true);
+    expect(focusControlSpy).toHaveBeenCalledTimes(1);
+
+    focusControlSpy.mockClear();
+    const arrowUp = new KeyboardEvent('keydown', {
+      key: 'ArrowUp',
+      bubbles: true,
+      cancelable: true,
+    });
+    getDayButton('2026-03-01').dispatchEvent(arrowUp);
+
+    expect(arrowUp.defaultPrevented).toBe(true);
+    expect(focusControlSpy).toHaveBeenCalledTimes(1);
+  });
 });
