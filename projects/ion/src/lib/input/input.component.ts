@@ -16,6 +16,10 @@ import { IconDirection, IconType } from '../core/types/icon';
 import { InputSize, InputType } from '../core/types/input';
 import { IonButtonProps } from '../core/types';
 
+type InputButtonConfig = Omit<IonButtonProps, 'ariaLabel'> & {
+  ariaLabel?: string;
+};
+
 @Component({
   selector: 'ion-input',
   standalone: true,
@@ -59,11 +63,12 @@ export class IonInputComponent {
   leftIcon = input<string>('');
   clearButton = input<boolean>(false);
   inputButton = input<boolean>(false);
-  inputButtonConfig = input<IonButtonProps | undefined>(undefined);
+  inputButtonConfig = input<InputButtonConfig | undefined>(undefined);
 
   // Two-way binding
   value = model<string>('');
   passwordVisible = signal(false);
+  passwordAnnouncement = signal<string>('');
   pointerFocus = signal<boolean>(false);
 
   // Eventos de saída
@@ -72,33 +77,49 @@ export class IonInputComponent {
   private readonly inputElement = viewChild<ElementRef<HTMLInputElement>>('input');
   internalButtonSize = computed(() => (this.size() === 'large' ? 'lg' : 'md'));
   
-  finalButtonConfig = computed(() => {
+  finalButtonConfig = computed<InputButtonConfig | undefined>(() => {
     const config = this.inputButtonConfig();
     if (!config) return undefined;
 
-    let finalBtnSize = config.size;
-    if (!finalBtnSize) {
-      finalBtnSize = this.size() === 'large' ? 'lg' : 'md';
-    }
+    const finalBtnSize =
+      config.size || (this.size() === 'large' ? 'lg' : 'md');
 
     return {
       ...config,
       size: finalBtnSize,
       type: config.type || 'primary',
-    } as IonButtonProps;
+    };
   });
+
+  describedBy = computed(() => {
+    const ids: string[] = [];
+
+    if (this.invalid() && this.errorMsg()) {
+      ids.push(`${this.uniqueId}-error`);
+    } else if (this.valid() && this.validMsg()) {
+      ids.push(`${this.uniqueId}-valid`);
+    } else if (this.helperText()) {
+      ids.push(`${this.uniqueId}-helper`);
+    }
+
+    if (this.hasMaxLength()) {
+      ids.push(`${this.uniqueId}-counter`);
+    }
+
+    return ids.length ? ids.join(' ') : null;
+  });
+
+  effectiveInputType = computed(() =>
+    this.inputType() === 'password' && this.passwordVisible()
+      ? 'text'
+      : this.inputType(),
+  );
 
   hasMaxLength = computed(
     () =>
       this.maxLength() !== null &&
       this.maxLength() !== undefined &&
       this.maxLength() !== '',
-  );
-  
-  effectiveInputType = computed(() =>
-    this.inputType() === 'password' && this.passwordVisible()
-      ? 'text'
-      : this.inputType(),
   );
 
   resolvedLeftIcon = computed(() =>
@@ -177,7 +198,15 @@ export class IonInputComponent {
   }
 
   public togglePasswordVisibility(): void {
-    this.passwordVisible.update((visible) => !visible);
+    if (this.disabled()) return;
+
+    this.passwordVisible.update((visible) => {
+      const next = !visible;
+      this.passwordAnnouncement.set(
+        next ? 'Botão de alternância ligado. Senha visível' : 'Botão de alternância desligado. Senha invisível',
+      );
+      return next;
+    });
   }
 
   public clearInput(inputModel: NgModel): void {

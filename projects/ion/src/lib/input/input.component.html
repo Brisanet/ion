@@ -40,8 +40,8 @@
       data-testid="input-element"
       [readonly]="readonly()"
       [maxlength]="maxLength()"
-      [attr.aria-invalid]="invalid() || null"
-      [attr.aria-describedby]="invalid() && errorMsg() ? uniqueId + '-error' : valid() && validMsg() ? uniqueId + '-valid' : helperText() ? uniqueId + '-helper' : null"
+      [attr.aria-invalid]="invalid() ? true : null"
+      [attr.aria-describedby]="describedBy()"
     />
 
     @if (hasMaxLength()) {
@@ -82,7 +82,7 @@
         type="ghost"
         data-testid="password-toggle"
         class="input-icon-btn"
-        [ariaLabel]="passwordToggleAriaLabel()"
+        [aria-label]="passwordToggleAriaLabel()"
         [ariaPressed]="passwordVisible()"
         [disabled]="disabled()"
         [iconType]="passwordVisible() ? 'eye-off' : 'eye'"
@@ -101,7 +101,7 @@
         [size]="internalButtonSize()"
         iconType="x-close"
         (ionOnClick)="clearInput(inputModel)"
-        [ariaLabel]="'Limpar campo'"
+        [aria-label]="'Limpar campo'"
       >
       </ion-button>
     }
@@ -116,12 +116,19 @@
         [disabled]="finalButtonConfig()!.disabled || disabled()"
         [loading]="finalButtonConfig()!.loading || false"
         [iconType]="finalButtonConfig()!.iconType || ''"
+        [aria-label]="finalButtonConfig()!.ariaLabel"
         [id]="finalButtonConfig()!.id || ''"
         [size]="finalButtonConfig()!.size!"
         (ionOnClick)="handleClick()"
       ></ion-button>
     }
   </div>
+  
+   @if (inputType() === 'password') {
+    <span class="sr-only" aria-live="polite" aria-atomic="true">
+      {{ passwordAnnouncement() }}
+    </span>
+  }
 </div>
 
 @if (invalid() && errorMsg()) {
@@ -129,7 +136,7 @@
     <p>{{ errorMsg() }}</p>
   </div>
 } @else if (valid() && validMsg()) {
-  <div [id]="uniqueId + '-valid'" class="validMsg">
+  <div [id]="uniqueId + '-valid'" class="validMsg" role="status" aria-live="polite">
     <p>{{ validMsg() }}</p>
   </div>
 } @else if (helperText()) {
