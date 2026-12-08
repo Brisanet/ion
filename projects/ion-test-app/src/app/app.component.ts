@@ -12,11 +12,9 @@ import { Observable, Subject } from 'rxjs';
 import {
   AvatarType,
   IonAvatarComponent,
-  IonBadgeComponent,
   IonButtonComponent,
   IonCheckboxComponent,
   IonIconComponent,
-  IonInfoBadgeComponent,
   IonAccordionComponent,
   IonDividerComponent,
   IonSkeletonComponent,
@@ -90,6 +88,7 @@ import {
 } from 'ion';
 import { FormGroup, Validators } from '@angular/forms';
 import { CardBodyComponent } from './card-body.component';
+import { BadgeGalleryComponent } from './components/galleries/badge-gallery/badge-gallery.component';
 import { ColorGalleryComponent } from './components/galleries/color-gallery/color-gallery-component';
 import { IconGalleryComponent } from './components/galleries/icon-gallery/icon-gallery.component';
 import { TypographyGalleryComponent } from './components/galleries/typography-gallery/typography-gallery';
@@ -134,11 +133,9 @@ class ModalLongContentComponent {
   selector: 'app-root',
   imports: [
     IonAvatarComponent,
-    IonBadgeComponent,
     IonButtonComponent,
     IonCheckboxComponent,
     IonIconComponent,
-    IonInfoBadgeComponent,
     IonAccordionComponent,
     IonDividerComponent,
     IonSkeletonComponent,
@@ -175,6 +172,7 @@ class ModalLongContentComponent {
     IonCardHeaderComponent,
     IonCardFooterComponent,
     CardBodyComponent,
+    BadgeGalleryComponent,
     IconGalleryComponent,
     IonSimpleMenuComponent,
     IonIndicatorComponent,
