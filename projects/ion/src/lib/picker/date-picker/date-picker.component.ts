@@ -9,6 +9,7 @@ import {
   inject,
   signal,
   viewChild,
+  DestroyRef,
 } from '@angular/core';
 import {
   CalendarDirection,
@@ -94,6 +95,8 @@ export class IonDatepickerComponent {
   calendarYear = signal<string>('');
   calendarAnnouncement = signal<string>('');
   activeSplitInput = signal<'start' | 'end'>('start');
+  private focusTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private readonly destroyRef = inject(DestroyRef);
 
   private returnFocusWithPointer = false;
   private hasInitializedLabel = false;
@@ -197,6 +200,10 @@ export class IonDatepickerComponent {
       },
       { allowSignalWrites: true },
     );
+    this.destroyRef.onDestroy(() => {
+      this.clearAnnouncement();
+      this.clearFocusTimeout();
+    });
   }
 
   onFocusOut(event: FocusEvent): void {
@@ -281,8 +288,11 @@ export class IonDatepickerComponent {
     if (!this.showDatepicker()) {
       this.setVisibleCalendar(true);
     }
+    
+    this.clearFocusTimeout();
 
-    setTimeout(() => {
+    this.focusTimeoutId = setTimeout(() => {
+      this.focusTimeoutId = null;
       this.focusCalendarGrid();
     });
   }
@@ -384,7 +394,12 @@ export class IonDatepickerComponent {
     this.calendarYear.set(year);
 
     if (this.hasInitializedLabel) {
-      this.announce(`${formattedMonth} de ${year} carregado`);
+      const grid = this.calendarGrid();
+      this.announce(
+        grid?.containsFocus()
+          ? () => grid.focusedDayLabel()
+          : `${formattedMonth} de ${year} carregado`,
+      );
     }
     this.hasInitializedLabel = true;
   }
@@ -457,10 +472,19 @@ export class IonDatepickerComponent {
     this.calendarAnnouncement.set('');
   }
 
-  private announce(message: string): void {
+  private clearFocusTimeout(): void {
+    if (this.focusTimeoutId !== null) {
+      clearTimeout(this.focusTimeoutId);
+      this.focusTimeoutId = null;
+    }
+  }
+
+  private announce(message: string | (() => string)): void {
     this.clearAnnouncement();
     this.announcementFrameId = requestAnimationFrame(() => {
-      this.calendarAnnouncement.set(message);
+      this.calendarAnnouncement.set(
+        typeof message === 'function' ? message() : message,
+      );
       this.announcementFrameId = null;
     });
   }

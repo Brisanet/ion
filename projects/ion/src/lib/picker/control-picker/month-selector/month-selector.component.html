@@ -1,0 +1,18 @@
+<div
+  id="month-options"
+  class="container-choose-month"
+  role="application"
+  aria-label="Selecione um mês"
+  (keydown)="onPanelKeydown($event)"
+>
+  @for (monthName of months; track monthName; let i = $index) {
+    <ion-button
+      #monthOption
+      [label]="monthName"
+      type="dashed"
+      (ionOnClick)="monthSelected.emit(i)"
+      (keydown)="onOptionKeydown($event, i)"
+      [attr.data-testid]="'btn-month-' + i"
+    ></ion-button>
+  }
+</div>

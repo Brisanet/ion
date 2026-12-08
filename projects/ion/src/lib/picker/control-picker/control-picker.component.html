@@ -1,5 +1,5 @@
 <span class="sr-only" aria-live="polite" aria-atomic="true">
-  {{ showContainerToChooseYear() ? yearRangeAriaLabel() : '' }}
+  {{ yearSelector()?.ariaLabel() ?? '' }}
 </span>
 
 <div
@@ -98,79 +98,17 @@
 </div>
 
 @if (showContainerToChooseMonth()) {
-  <div
-    #monthSelector
-    id="month-options"
-    class="container-choose-month"
-    role="application"
-    aria-label="Selecione um mês"
-    (keydown)="onSelectorTabTrap($event, monthSelector)"
-    (keydown.escape)="handleSelectorEscape($event, 'month')"
-  >
-    @for (monthName of months; track monthName; let i = $index) {
-      <ion-button
-        #monthOption
-        [label]="monthName"
-        type="dashed"
-        (ionOnClick)="handleChangeMonth(i)"
-        (keydown)="onMonthOptionKeydown($event, i)"
-        [attr.data-testid]="'btn-month-' + i"
-      ></ion-button>
-    }
-  </div>
+  <ion-month-selector
+    [month]="month()"
+    (monthSelected)="handleChangeMonth($event)"
+    (closed)="setVisibleContainerToChooseMonth(false)"
+  ></ion-month-selector>
 }
 
 @if (showContainerToChooseYear()) {
-  <div
-    #yearSelector
-    id="year-options"
-    class="container-choose-year"
-    role="application"
-    aria-label="Seletor de ano"
-    (keydown)="onSelectorTabTrap($event, yearSelector)"
-    (keydown.escape)="handleSelectorEscape($event, 'year')"
-  >
-    <div class="header" (keydown)="onYearHeaderKeydown($event)">
-      <ion-button
-        #prevYearsBtn
-        data-testid="btn-show-previous-years"
-        type="ghost"
-        iconType="left3"
-        aria-label="Intervalo de anos anterior"
-        [disabled]="!canShowPreviousYears()"
-        ionTooltip
-        ionTooltipTitle="Anos anteriores"
-        [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
-        (ionOnClick)="handleShowPreviousYears()"
-      ></ion-button>
-      <span aria-hidden="true"
-        >{{ rangeYear()[0] }} - {{ rangeYear()[rangeYear().length - 1] }}</span
-      >
-      <ion-button
-        #nextYearsBtn
-        data-testid="btn-show-next-years"
-        type="ghost"
-        iconType="right3"
-        aria-label="Próximo intervalo de anos"
-        [disabled]="!canShowNextYears()"
-        ionTooltip
-        ionTooltipTitle="Próximos anos"
-        [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
-        (ionOnClick)="handleShowNextYears()"
-      ></ion-button>
-    </div>
-    <ion-divider aria-hidden="true"></ion-divider>
-    <div class="content">
-      @for (yearItem of rangeYear(); track $index)  {
-        <ion-button
-          #yearOption
-          [label]="yearItem.toString()"
-          type="dashed"
-          (ionOnClick)="handleChangeYear(yearItem)"
-          (keydown)="onYearOptionKeydown($event, $index)"
-          [attr.data-testid]="'btn-year-' + yearItem"
-        ></ion-button>
-      }
-    </div>
-  </div>
+  <ion-year-selector
+    [year]="year()"
+    (yearSelected)="handleChangeYear($event)"
+    (closed)="setVisibleContainerToChooseYear(false)"
+  ></ion-year-selector>
 }

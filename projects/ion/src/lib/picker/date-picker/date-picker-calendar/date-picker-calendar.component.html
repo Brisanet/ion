@@ -35,7 +35,9 @@
               [class.current]="item.day.isDayCurrentMonth"
               [class.today]="item.day.isToday"
               [class.selected]="isSelectedDate(item.day)"
-              [class.final-range-selected]="isSelectedDate(item.day, finalRange)"
+              [class.final-range-selected]="
+                isSelectedDate(item.day, finalRange)
+              "
               [attr.aria-label]="item.day.getAriaLabel()"
               [disabled]="item.day.disabled"
               [attr.aria-disabled]="item.day.disabled ? 'true' : null"
@@ -43,7 +45,7 @@
               type="button"
               (click)="handleClick(item.index)"
               (focus)="focusedIndex.set(item.index)"
-              (keydown)="onDayKeydown($event, item.index)"
+              (keydown)="keyboard.onDayKeydown($event, item.index)"
             >
               {{ item.day.date }}
             </button>
