@@ -40,6 +40,8 @@ export class Month {
   }
 
   getDay(date: number): Day {
-    return new Day(new Date(this.year, this.number - 1, date), this.lang);
+    const safeDate = new Date(2000, 0, 1);
+    safeDate.setFullYear(this.year, this.number - 1, date);
+    return new Day(safeDate, this.lang);
   }
 }

@@ -1,18 +1,107 @@
-<div
-  class="container-input"
-  [class.range]="rangePicker()"
-  data-testid="container-input"
->
-  <ion-input
-    data-testid="date-picker-input-element"
-    [value]="date() || ''"
-    [placeholder]="placeholder()"
-    [iconInput]="date() ? '' : 'calendar'"
-    iconDirection="right"
-    [inputButton]="!!date()"
-    [inputButtonConfig]="clearButtonConfig"
-    [readonly]="true"
-    [disabled]="disabled()"
-    (clickButton)="clearDateValue()"
-  ></ion-input>
-</div>
+@switch (activeLayout()) {
+  @case ('joined') {
+    <div
+      class="input-wrapper layout-joined"
+      [class.disabled]="disabled()"
+      [class.size-large]="size() === 'large'"
+      [class.invalid]="singleInvalid()"
+      [class.valid]="singleValid()"
+      [class.calendar-open]="isOpen()"
+      data-testid="date-picker-input-joined"
+    >
+      <ion-input
+        [size]="size()"
+        [value]="startDate()"
+        [invalid]="singleInvalid()"
+        [valid]="singleValid()"
+        [placeholder]="startPlaceholder()"
+        [iconInput]="icon() ? 'calendar' : ''"
+        iconDirection="left"
+        [readonly]="true"
+        [disabled]="disabled()"
+        [inputButton]="hasDate()"
+        [inputButtonConfig]="clearButtonConfig()"
+        (clickButton)="clearDateValue()"
+      ></ion-input>
+    </div>
+  }
+
+  @case ('split') {
+    <div
+      class="input-wrapper layout-split"
+      [class.disabled]="disabled()"
+      [class.size-large]="size() === 'large'"
+      data-testid="date-picker-input-split"
+    >
+      <ion-input
+        [size]="size()"
+        [value]="startDate()"
+        [invalid]="rangeStartInvalid()"
+        [valid]="rangeStartValid()"
+        [class.invalid]="rangeStartInvalid()"
+        [class.valid]="rangeStartValid()"
+        [class.disabled]="disabled()"
+        [class.calendar-open]="isOpen() && activeSplitInput() === 'start'"
+        (pointerdown)="activeSplitInput.set('start')"
+        (focusin)="activeSplitInput.set('start')"
+        [placeholder]="startPlaceholder()"
+        [iconInput]="icon() ? 'calendar' : ''"
+        iconDirection="left"
+        [readonly]="true"
+        [disabled]="disabled()"
+      ></ion-input>
+
+      <span class="split-separator">–</span>
+
+      <ion-input
+        [size]="size()"
+        [value]="endDate()"
+        [invalid]="rangeEndInvalid()"
+        [valid]="rangeEndValid()"
+        [class.invalid]="rangeEndInvalid()"
+        [class.valid]="rangeEndValid()"
+        [class.disabled]="disabled()"
+        [class.calendar-open]="isOpen() && activeSplitInput() === 'end'"
+        (pointerdown)="activeSplitInput.set('end')"
+        (focusin)="activeSplitInput.set('end')"
+        [placeholder]="endPlaceholder()"
+        [iconInput]="icon() ? 'calendar' : ''"
+        iconDirection="left"
+        [inputButton]="hasDate()"
+        [inputButtonConfig]="clearButtonConfig()"
+        [readonly]="true"
+        [disabled]="disabled()"
+        (clickButton)="clearDateValue()"
+      ></ion-input>
+    </div>
+  }
+
+  @default {
+    <div
+      class="container-input"
+      [class.range]="rangePicker()"
+      [class.calendar-open]="isOpen()"
+      data-testid="container-input"
+    >
+      <ion-input
+        data-testid="date-picker-input-element"
+        [size]="size()"
+        [value]="singleInputValue()"
+        [placeholder]="startPlaceholder()"
+        [iconInput]="icon() ? 'calendar' : ''"
+        iconDirection="right"
+        [inputButton]="hasDate()"
+        [inputButtonConfig]="clearButtonConfig()"
+        [invalid]="singleInvalid()"
+        [valid]="singleValid()"
+        [class.invalid]="singleInvalid()"
+        [class.valid]="singleValid()"
+        [class.disabled]="disabled()"
+        [class.calendar-open]="isOpen()"
+        [readonly]="true"
+        [disabled]="disabled()"
+        (clickButton)="clearDateValue()"
+      ></ion-input>
+    </div>
+  }
+}

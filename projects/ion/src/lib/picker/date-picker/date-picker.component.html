@@ -2,10 +2,17 @@
   cdkOverlayOrigin
   #trigger="cdkOverlayOrigin"
   [date]="inputDate()"
-  [rangePicker]="rangePicker()"
+  [rangePicker]="rangePickerEnabled()"
+  [layout]="layout()"
+  [(activeSplitInput)]="activeSplitInput"
+  [isOpen]="showDatepicker()"
+  [size]="size()"
+  [icon]="icon()"
   [disabled]="disabled()"
+  [valid]="valid()"
+  [invalid]="invalid()"
   [placeholder]="placeholder()"
-  (click)="setVisibleCalendar(!showDatepicker())"
+  (click)="onTriggerClick($event)"
   (clearDate)="clearDate()"
 ></date-picker-input>
 
@@ -14,24 +21,26 @@
   [cdkConnectedOverlayOrigin]="trigger"
   [cdkConnectedOverlayOpen]="showDatepicker()"
   [cdkConnectedOverlayPositions]="overlayPositions()"
+  (detach)="setVisibleCalendar(false)"
   (overlayOutsideClick)="setVisibleCalendar(false)"
 >
   <div class="container-calendar" data-testid="container-calendar">
-    <div class="container-body" [class.container-range-body]="rangePicker()">
+    <div class="container-body" [class.container-range-body]="rangePickerEnabled()">
       <div class="header">
         <ion-control-picker
+        #controlPicker
           [month]="calendarMonth()"
           [year]="calendarYear()"
           (controlPickerEvent)="events($event)"
         ></ion-control-picker>
       </div>
-      <div class="content">
+      <div class="content" [hidden]="controlPicker.isSelectingMonthOrYear()">
         <date-picker-calendar
           [calendarControlAction]="calendarControlAction()"
           [goToMonthInCalendar]="goToMonth()"
           [goToYearInCalendar]="goToYear()"
           [currentDate]="currentDate()"
-          [rangePicker]="rangePicker()"
+          [rangePicker]="rangePickerEnabled()"
           [selectedDaysInput]="selectedDay()"
           [disabledDate]="disabledDate()"
           (updateLabelCalendar)="updateLabelCalendar($event)"
@@ -39,7 +48,7 @@
         ></date-picker-calendar>
       </div>
     </div>
-    @if (rangePicker() && predefinedRanges().length) {
+    @if (rangePickerEnabled() && predefinedRanges().length && !controlPicker.isSelectingMonthOrYear()) {
       <div class="container-footer">
         <ion-predefined-range-picker
           [config]="predefinedRanges()"

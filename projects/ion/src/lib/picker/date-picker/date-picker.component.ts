@@ -1,22 +1,36 @@
-
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   computed,
   effect,
+  inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import {
+  CdkConnectedOverlay,
+  ConnectedPosition,
+  OverlayModule,
+} from '@angular/cdk/overlay';
+import {
   CalendarDirection,
+  DatePickerLayout,
+  DatePickerSize,
+  DatePickerSplitInput,
   IonDatePickerComponentProps,
 } from '../../core/types/datepicker';
-import { SafeAny } from '../../utils/safe-any';
-import { ControlEvent } from '../control-picker/control-picker.component';
+import {
+  ControlEvent,
+  IonControlPickerComponent,
+} from '../control-picker/control-picker.component';
 import { CalendarControlActions, Day, UpdateLabelCalendar } from '../core';
-import { PreDefinedRangeConfig } from '../predefined-range-picker/predefined-range-picker.component';
+import {
+  IonPredefinedRangePickerComponent,
+  PreDefinedRangeConfig,
+} from '../predefined-range-picker/predefined-range-picker.component';
 import {
   FINAL_RANGE,
   INITIAL_RANGE,
@@ -24,15 +38,11 @@ import {
   calculateDuration,
   parseDate,
 } from '../utils/date-picker';
-import { IonControlPickerComponent } from '../control-picker/control-picker.component';
 import { IonDatePickerCalendarComponent } from './date-picker-calendar/date-picker-calendar.component';
 import { IonDatePickerInputComponent } from './date-picker-input/date-picker-input.component';
-import { IonPredefinedRangePickerComponent } from '../predefined-range-picker/predefined-range-picker.component';
 
 export const DEFAULT_FINAL_FORMAT = 'DD/MM/YYYY';
 export const DEFAULT_INPUT_FORMAT = 'DD/MM/YYYY';
-
-import { OverlayModule, ConnectedPosition } from '@angular/cdk/overlay';
 
 @Component({
   selector: 'ion-date-picker',
@@ -42,10 +52,16 @@ import { OverlayModule, ConnectedPosition } from '@angular/cdk/overlay';
     IonDatePickerInputComponent,
     IonControlPickerComponent,
     IonDatePickerCalendarComponent,
-    IonPredefinedRangePickerComponent
-],
+    IonPredefinedRangePickerComponent,
+  ],
   templateUrl: './date-picker.component.html',
   styleUrls: ['./date-picker.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[attr.layout]': 'layout()',
+    '[attr.size]': 'size()',
+    '(focusout)': 'onFocusOut($event)',
+  },
 })
 export class IonDatepickerComponent {
   format = input<string>(DEFAULT_FINAL_FORMAT);
@@ -53,14 +69,22 @@ export class IonDatepickerComponent {
     input<IonDatePickerComponentProps['formatInDateInput']>(
       DEFAULT_INPUT_FORMAT,
     );
+  layout = input<DatePickerLayout>('default');
+  size = input<DatePickerSize>('base');
+  invalid = input<boolean | [boolean, boolean]>(false);
+  valid = input<boolean | [boolean, boolean]>(false);
+  icon = input<boolean>(true);
   rangePicker = input<boolean>(false);
   predefinedRanges = input<PreDefinedRangeConfig[]>([]);
   direction = input<IonDatePickerComponentProps['direction']>(
     CalendarDirection.bottomLeft,
   );
   disabledDate = input<IonDatePickerComponentProps['disabledDate']>();
-  placeholder = input<string>('Selecione a data');
-  value = input<string[]>([]);
+  placeholder = input<
+    NonNullable<IonDatePickerComponentProps['placeholder']>
+  >('Selecione a data');
+  value = input<string | string[]>([]);
+  disabled = input<boolean>(false);
   event = output<string[]>();
 
   currentDate = signal<string[]>([]);
@@ -73,14 +97,21 @@ export class IonDatepickerComponent {
   >(undefined);
   goToMonth = signal<string | undefined>(undefined);
   goToYear = signal<string | undefined>(undefined);
-  disabled = input<boolean>(false);
+  activeSplitInput = signal<DatePickerSplitInput>('start');
+
+  private lastActiveSplitInput: DatePickerSplitInput = 'start';
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly overlay = viewChild(CdkConnectedOverlay);
+
+  rangePickerEnabled = computed(
+    () => this.rangePicker() && this.layout() !== 'joined',
+  );
 
   overlayPositions = computed<ConnectedPosition[]>(() => {
     const direction = String(
       this.direction(),
     ).toUpperCase() as CalendarDirection;
 
-    // Position definitions
     const bottomLeft: ConnectedPosition = {
       originX: 'start',
       originY: 'bottom',
@@ -123,34 +154,36 @@ export class IonDatepickerComponent {
     }
   });
 
-  private elementRef!: ElementRef<HTMLElement>;
-
-  inputDate = computed(() => {
+  inputDate = computed<string[]>(() => {
     const selected = this.selectedDay();
     if (!selected.length) {
-      return '';
+      return [];
     }
 
     const format = this.formatInDateInput() || DEFAULT_INPUT_FORMAT;
-    if (this.rangePicker() && selected[FINAL_RANGE]) {
-      return (
-        selected[INITIAL_RANGE].format(format) +
-        ' - ' +
-        selected[FINAL_RANGE].format(format)
-      );
+    if (this.rangePickerEnabled() && selected[FINAL_RANGE]) {
+      return [
+        selected[INITIAL_RANGE].format(format),
+        selected[FINAL_RANGE].format(format),
+      ];
     }
 
-    return selected[INITIAL_RANGE].format(format);
+    return [selected[INITIAL_RANGE].format(format)];
   });
 
-  constructor(private host: ElementRef<HTMLElement>) {
-    this.elementRef = host;
-
+  constructor() {
     effect(
       () => {
-        const value = this.value();
-        if (value && value.length > 0) {
-          const days = value.map((v) => new Day(parseDate(v)));
+        const rawValue = this.value();
+        const value = Array.isArray(rawValue)
+          ? rawValue
+          : rawValue
+            ? [rawValue]
+            : [];
+
+        if (value.length > 0) {
+          const dates = this.rangePickerEnabled() ? value : value.slice(0, 1);
+          const days = dates.map((v) => new Day(parseDate(v)));
           this.selectedDay.set(days);
         } else {
           this.selectedDay.set([]);
@@ -160,8 +193,50 @@ export class IonDatepickerComponent {
     );
   }
 
+  onFocusOut(event: FocusEvent): void {
+    if (!this.showDatepicker()) return;
+
+    const nextTarget = event.relatedTarget as Node | null;
+    if (!nextTarget) return;
+
+    const hostEl = this.elementRef.nativeElement;
+    const overlayEl = this.overlay()?.overlayRef?.overlayElement;
+
+    if (hostEl.contains(nextTarget) || overlayEl?.contains(nextTarget)) {
+      return;
+    }
+
+    this.setVisibleCalendar(false);
+  }
+
+  onTriggerClick(event?: Event): void {
+    if (this.disabled()) return;
+
+    const target = event?.target as HTMLElement | null;
+    if (target?.closest('button, .input-icon-btn')) {
+      return;
+    }
+
+    if (this.showDatepicker()) {
+      const currentSplitInput = this.activeSplitInput();
+      if (
+        this.layout() === 'split' &&
+        currentSplitInput !== this.lastActiveSplitInput
+      ) {
+        this.lastActiveSplitInput = currentSplitInput;
+        return;
+      }
+
+      this.setVisibleCalendar(false);
+      return;
+    }
+
+    this.lastActiveSplitInput = this.activeSplitInput();
+    this.setVisibleCalendar(true);
+  }
+
   setVisibleCalendar(visible: boolean): void {
-    if (this.disabled()) {
+    if (visible && this.disabled()) {
       return;
     }
     this.showDatepicker.set(visible);
@@ -189,7 +264,7 @@ export class IonDatepickerComponent {
   }
 
   onSelectPredefinedRange(predefinedRange: PreDefinedRangeConfig): void {
-    if (!this.rangePicker()) {
+    if (!this.rangePickerEnabled()) {
       return;
     }
     const { duration, isFuture } = predefinedRange;
@@ -205,9 +280,10 @@ export class IonDatepickerComponent {
   }
 
   dateSelected(data: Day[]): void {
-    arrangeDates(data);
-    this.selectedDay.set(data);
-    const formatted = this.getFinalFormatDate(data);
+    const selected = this.rangePickerEnabled() ? [...data] : data.slice(0, 1);
+    arrangeDates(selected);
+    this.selectedDay.set(selected);
+    const formatted = this.getFinalFormatDate(selected);
     this.event.emit(formatted);
     this.currentDate.set(formatted);
     this.setVisibleCalendar(false);
@@ -221,7 +297,7 @@ export class IonDatepickerComponent {
     if (!data.length) {
       return [];
     }
-    return this.rangePicker()
+    return this.rangePickerEnabled()
       ? [
           data[INITIAL_RANGE].format(this.format()),
           data[FINAL_RANGE].format(this.format()),

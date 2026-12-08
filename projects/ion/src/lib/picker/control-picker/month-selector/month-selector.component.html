@@ -1,0 +1,10 @@
+<div class="container-choose-month">
+  @for (monthName of months; track monthName; let i = $index) {
+    <ion-button
+      [label]="monthName"
+      type="dashed"
+      (ionOnClick)="monthSelected.emit(i)"
+      [attr.data-testid]="'btn-month-' + i"
+    ></ion-button>
+  }
+</div>

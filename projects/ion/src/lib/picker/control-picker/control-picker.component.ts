@@ -1,16 +1,22 @@
-
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
   output,
   signal,
-  effect,
 } from '@angular/core';
 import { IonButtonComponent } from '../../button/button.component';
-import { IonDividerComponent } from '../../divider/divider.component';
 import { IonTooltipDirective } from '../../tooltip/tooltip.directive';
 import { TooltipPosition } from '../../core/types/tooltip';
+import { IonMonthSelectorComponent } from './month-selector/month-selector.component';
+import { IonYearSelectorComponent } from './year-selector/year-selector.component';
+import {
+  canGoToNextMonth,
+  canGoToNextYear,
+  canGoToPreviousMonth,
+  canGoToPreviousYear,
+} from './utils/control-picker-dates.utils';
 
 export type TypeEvents =
   | 'previousYear'
@@ -40,10 +46,12 @@ export interface IonControlPickerComponentProps {
   imports: [
     IonButtonComponent,
     IonTooltipDirective,
-    IonDividerComponent
-],
+    IonMonthSelectorComponent,
+    IonYearSelectorComponent,
+  ],
   templateUrl: './control-picker.component.html',
   styleUrls: ['./control-picker.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'group',
     'aria-label': 'Datepicker navigation',
@@ -55,49 +63,41 @@ export class IonControlPickerComponent {
   controlPickerEvent = output<ControlEvent>();
   TooltipPosition = TooltipPosition;
 
-  months = [
-    'Jan',
-    'Fev',
-    'Mar',
-    'Abr',
-    'Mai',
-    'Jun',
-    'Jul',
-    'Ago',
-    'Set',
-    'Out',
-    'Nov',
-    'Dez',
-  ];
   showContainerToChooseMonth = signal(false);
   showContainerToChooseYear = signal(false);
-  rangeYear = signal<number[]>([]);
+  isSelectingMonthOrYear = computed(
+    () => this.showContainerToChooseMonth() || this.showContainerToChooseYear(),
+  );
 
-  constructor() {
-    effect(() => {
-      if (this.showContainerToChooseYear()) {
-        this.setRangeYear();
-      }
-    });
-  }
+  canGoPreviousYear = computed(() => canGoToPreviousYear(this.year()));
+  canGoNextYear = computed(() => canGoToNextYear(this.year()));
+  canGoPreviousMonth = computed(() =>
+    canGoToPreviousMonth(this.year(), this.month()),
+  );
+  canGoNextMonth = computed(() => canGoToNextMonth(this.year(), this.month()));
 
   handlePreviousYear(): void {
+    if (!this.canGoPreviousYear()) return;
     this.controlPickerEvent.emit({ event: { type: 'previousYear' } });
   }
 
   handlePreviousMonth(): void {
+    if (!this.canGoPreviousMonth()) return;
     this.controlPickerEvent.emit({ event: { type: 'previousMonth' } });
   }
 
   handleNextMonth(): void {
+    if (!this.canGoNextMonth()) return;
     this.controlPickerEvent.emit({ event: { type: 'nextMonth' } });
   }
 
   handleNextYear(): void {
+    if (!this.canGoNextYear()) return;
     this.controlPickerEvent.emit({ event: { type: 'nextYear' } });
   }
 
   setVisibleContainerToChooseMonth(visible: boolean): void {
+    if (visible) this.showContainerToChooseYear.set(false);
     this.showContainerToChooseMonth.set(visible);
   }
 
@@ -109,7 +109,7 @@ export class IonControlPickerComponent {
   }
 
   setVisibleContainerToChooseYear(visible: boolean): void {
-    this.setRangeYear();
+    if (visible) this.showContainerToChooseMonth.set(false);
     this.showContainerToChooseYear.set(visible);
   }
 
@@ -120,27 +120,11 @@ export class IonControlPickerComponent {
     this.setVisibleContainerToChooseYear(false);
   }
 
-  setRangeYear(currentYear?: number): void {
-    const maxRangeYear = 7;
-    const year = currentYear ?? Number(this.year() || new Date().getFullYear());
-    const initialYear = year - maxRangeYear;
-    const finalYear = year + maxRangeYear;
-    const range: number[] = [];
-
-    for (let newYear = initialYear; newYear <= finalYear; newYear++) {
-      range.push(newYear);
+  closeActiveSelector(): void {
+    if (this.showContainerToChooseMonth()) {
+      this.setVisibleContainerToChooseMonth(false);
+    } else if (this.showContainerToChooseYear()) {
+      this.setVisibleContainerToChooseYear(false);
     }
-
-    this.rangeYear.set(range);
-  }
-
-  handleShowPreviousYears(): void {
-    const firstYear = this.rangeYear()[0];
-    this.setRangeYear(firstYear);
-  }
-
-  handleShowNextYears(): void {
-    const lastYear = this.rangeYear()[this.rangeYear().length - 1];
-    this.setRangeYear(lastYear);
   }
 }
