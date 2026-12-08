@@ -92,6 +92,14 @@ export class IonChipComponent {
     return this.internalSelected() || this.selected();
   });
 
+  selectionCountLabel = computed(() => {
+    const count = this.chipSelectionBadge().value;
+    if (!this.multiple() || count <= 0) {
+      return '';
+    }
+    return count === 1 ? '1 selecionado' : `${count} selecionados`;
+  });
+
   constructor() {
     // Initialize IDs
     this.chipId.set(this.generateId('ion-chip__container-'));

@@ -40,6 +40,42 @@ describe('ChipComponent', () => {
     await sut({});
     expect(screen.getByTestId('ion-chip')).toHaveAttribute('type', 'button');
   });
+  
+  it('should announce selection count for screen readers in multiple mode', async () => {
+    const options = [
+      { label: 'Option 1', selected: true },
+      { label: 'Option 2', selected: false },
+    ];
+    const { fixture } = await sut({
+      label: 'Filters',
+      multiple: true,
+      options,
+    });
+
+    expect(screen.getByTestId('badge-multiple')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+    expect(screen.getByTestId('badge-multiple-sr')).toHaveTextContent(
+      '1 selecionado'
+    );
+
+    const liveRegion = screen.getByTestId('chip-selection-live-region');
+    expect(liveRegion).toHaveAttribute('aria-live', 'polite');
+    expect(liveRegion).toHaveAttribute('aria-atomic', 'true');
+    expect(liveRegion).toHaveTextContent('1 selecionado');
+
+    fixture.componentRef.setInput('options', [
+      { label: 'Option 1', selected: true },
+      { label: 'Option 2', selected: true },
+    ]);
+    fixture.detectChanges();
+
+    expect(screen.getByTestId('badge-multiple-sr')).toHaveTextContent(
+      '2 selecionados'
+    );
+    expect(liveRegion).toHaveTextContent('2 selecionados');
+  });
 
   it('should reflect the selected state with aria-pressed when no options exist', async () => {
     const { fixture } = await sut({});

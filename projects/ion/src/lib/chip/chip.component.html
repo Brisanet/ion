@@ -41,6 +41,7 @@
     [value]="chipSelectionBadge().value"
     type="primary"
     data-testid="badge-multiple"
+    aria-hidden="true"
   ></ion-badge>
   } @if (badge() && (badge()!.position === 'right' || !badge()!.position)) {
   <ion-badge
@@ -65,6 +66,17 @@
   </ion-icon>
   }
 </button>
+
+@if (multiple()) {
+<span
+  class="sr-only"
+  aria-live="polite"
+  aria-atomic="true" 
+  data-testid="chip-selection-live-region">
+  {{ selectionCountLabel() }}
+</span>
+}
+
 @if (showDropdown()) {
 <ion-dropdown
   [origin]="chipBtn"
