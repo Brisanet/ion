@@ -240,6 +240,27 @@ describe('ChipComponent', () => {
     });
     expect(screen.queryAllByTestId('badge-multiple')).toHaveLength(1);
   });
+  
+  it('should reset badge counter when options are cleared externally', async () => {
+  const { fixture } = await sut({
+    label: 'Default',
+    multiple: true,
+    options: [
+      { label: 'Opção A', selected: true },
+      { label: 'Opção B', selected: true },
+    ],
+  });
+
+  expect(screen.getByTestId('badge-multiple')).toHaveTextContent('2');
+
+  fixture.componentRef.setInput('options', [
+    { label: 'Opção A', selected: false },
+    { label: 'Opção B', selected: false },
+  ]);
+  fixture.detectChanges();
+
+  expect(screen.queryByTestId('badge-multiple')).not.toBeInTheDocument();
+  });
 
   describe('With Dropdown', () => {
     let dropdownEvent: jest.Mock;

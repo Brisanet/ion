@@ -43,6 +43,9 @@
     data-testid="badge-multiple"
     aria-hidden="true"
   ></ion-badge>
+  <span class="sr-only" data-testid="badge-multiple-sr">
+    {{ selectionCountLabel() }}
+  </span>
   } @if (badge() && (badge()!.position === 'right' || !badge()!.position)) {
   <ion-badge
     class="ionBadge"
@@ -71,8 +74,9 @@
 <span
   class="sr-only"
   aria-live="polite"
-  aria-atomic="true" 
-  data-testid="chip-selection-live-region">
+  aria-atomic="true"
+  data-testid="chip-selection-live-region"
+>
   {{ selectionCountLabel() }}
 </span>
 }
