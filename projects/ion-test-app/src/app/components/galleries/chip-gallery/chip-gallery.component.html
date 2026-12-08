@@ -129,4 +129,30 @@
       </div>
     </div>
   </section>
+  <section class="playground" aria-labelledby="chip-group-title">
+    <h3 id="chip-group-title">Grupo de chips (ion-chip-group)</h3>
+    <div class="group-grid">
+      <div class="preview-panel">
+        <h4>Seleção simples obrigatória</h4>
+        <div class="preview-stage">
+          <ion-chip-group
+            [(chips)]="singleGroupChips"
+            [size]="state().size"
+            [required]="true"
+          ></ion-chip-group>
+        </div>
+      </div>
+
+      <div class="preview-panel">
+        <h4>Seleção múltipla com dropdown</h4>
+        <div class="preview-stage">
+          <ion-chip-group
+            [(chips)]="multipleGroupChips"
+            [size]="state().size"
+            [multiple]="true"
+          ></ion-chip-group>
+        </div>
+      </div>
+    </div>
+  </section>
 </section>

@@ -60,6 +60,19 @@
   color: var(--ion-neutral-7);
 }
 
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .playground-layout,
+  .group-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .toggle-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 760px) {
   .playground-layout { grid-template-columns: minmax(0, 1fr); }

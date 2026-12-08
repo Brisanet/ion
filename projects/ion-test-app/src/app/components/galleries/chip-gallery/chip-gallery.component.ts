@@ -5,6 +5,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  ChipInGroup,
   ChipSize,
   DropdownItem,
   IconDirection,
@@ -12,6 +13,7 @@ import {
   InfoBadgeStatus,
   IonButtonComponent,
   IonChipComponent,
+  IonChipGroupComponent,
   IonChipProps,
   IonDividerComponent,
   IonInputComponent,
@@ -135,6 +137,7 @@ const copyOptions = (options: DropdownItem[]): DropdownItem[] =>
   imports: [
     IonButtonComponent,
     IonChipComponent,
+    IonChipGroupComponent,
     IonDividerComponent,
     IonInputComponent,
     IonSelectComponent,
@@ -179,6 +182,21 @@ export class ChipGalleryComponent {
   >(() => ({
     enableSearch: this.isDropdownMode() && this.state().enableSearch,
   }));
+  readonly singleGroupChips = signal<ChipInGroup[]>([
+    { label: 'Todos', selected: true },
+    { label: 'Ativos' },
+    { label: 'Inativos' },
+  ]);
+
+  readonly multipleGroupChips = signal<ChipInGroup[]>([
+    { label: 'Fibra', selected: true },
+    { label: 'Móvel' },
+    { label: 'Indisponível', disabled: true },
+    {
+      label: 'Categoria',
+      options: copyOptions(SINGLE_OPTIONS),
+    },
+  ]);
 
   updateField<K extends keyof ChipPlaygroundState>(
     field: K,
