@@ -54,6 +54,11 @@
   &:active {
     outline: none;
     @include chip-style(chip-unselected-active);
+
+    &:focus-visible {
+      @include focus;
+      outline-color: var(--ion-chip-focus-outline-color, var(--ion-primary-4));
+    }
   }
 
   &:disabled {
@@ -78,6 +83,11 @@
 
   &:active {
     @include chip-style(chip-selected-active);
+
+    &:focus-visible {
+      @include focus;
+      outline-color: var(--ion-chip-focus-outline-color, var(--ion-primary-4));
+    }
   }
 
   &:disabled {
@@ -103,4 +113,16 @@
 
 .chip-icon-right {
   order: 10;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

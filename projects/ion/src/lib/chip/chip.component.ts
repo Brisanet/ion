@@ -7,6 +7,9 @@ import {
   output,
   effect,
   model,
+  viewChild,
+  ElementRef,
+  linkedSignal, 
 } from '@angular/core';
 
 import { IonIconComponent } from '../icon/icon.component';
@@ -73,7 +76,12 @@ export class IonChipComponent {
   // Internal state
   showDropdown = model<boolean>(false);
   internalSelected = signal<boolean>(false);
-  chipSelectionBadge = signal<Badge>({ value: 0 });
+  chipSelectionBadge = linkedSignal(() => ({
+  value: this.multiple()
+    ? this.options().filter((option) => option.selected).length
+    : 0,
+  }));
+  chipBtn = viewChild<ElementRef<HTMLButtonElement>>('chipBtn');
   placeholder = signal<string>('');
   iconPlaceholder = signal<IconType | undefined>(undefined);
   dropdownWithIcon = signal<boolean>(false);
@@ -89,6 +97,14 @@ export class IonChipComponent {
     return this.internalSelected() || this.selected();
   });
 
+  selectionCountLabel = computed(() => {
+    const count = this.chipSelectionBadge().value;
+    if (!this.multiple() || count <= 0) {
+      return '';
+    }
+    return count === 1 ? '1 selecionado' : `${count} selecionados`;
+  });
+
   constructor() {
     // Initialize IDs
     this.chipId.set(this.generateId('ion-chip__container-'));
@@ -97,14 +113,6 @@ export class IonChipComponent {
     // Initialize placeholder
     effect(() => {
       this.updateLabel();
-    });
-
-    // Update badge value when options change
-    effect(() => {
-      const selecteds = this.selectedOptions();
-      if (this.multiple() && selecteds.length > 0) {
-        this.chipSelectionBadge.set({ value: selecteds.length });
-      }
     });
 
     // Update dropdown with icon flag
@@ -190,6 +198,24 @@ export class IonChipComponent {
         disabled: this.disabled(),
         closeDropdown: true,
       });
+    }
+  }
+
+  onKeyDown(event: KeyboardEvent): void {
+    if (this.disabled() || !this.options().length) {
+      return;
+    }
+
+    if (event.key === 'ArrowDown' && !this.showDropdown()) {
+      event.preventDefault();
+      this.toggleDropdown();
+      return;
+    }
+
+    if (event.key === 'Escape' && this.showDropdown()) {
+      event.preventDefault();
+      this.closeDropdown();
+      this.chipBtn()?.nativeElement.focus();
     }
   }
 

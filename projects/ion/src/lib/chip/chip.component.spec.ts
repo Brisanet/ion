@@ -36,6 +36,99 @@ const getContainerDropdown = (): HTMLElement | null =>
   document.getElementById('ion-dropdown');
 
 describe('ChipComponent', () => {
+  it('should render a non-submitting button', async () => {
+    await sut({});
+    expect(screen.getByTestId('ion-chip')).toHaveAttribute('type', 'button');
+  });
+  
+  it('should announce selection count for screen readers in multiple mode', async () => {
+    const options = [
+      { label: 'Option 1', selected: true },
+      { label: 'Option 2', selected: false },
+    ];
+    const { fixture } = await sut({
+      label: 'Filters',
+      multiple: true,
+      options,
+    });
+
+    expect(screen.getByTestId('badge-multiple')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+    expect(screen.getByTestId('badge-multiple-sr')).toHaveTextContent(
+      '1 selecionado'
+    );
+
+    const liveRegion = screen.getByTestId('chip-selection-live-region');
+    expect(liveRegion).toHaveAttribute('aria-live', 'polite');
+    expect(liveRegion).toHaveAttribute('aria-atomic', 'true');
+    expect(liveRegion).toHaveTextContent('1 selecionado');
+
+    fixture.componentRef.setInput('options', [
+      { label: 'Option 1', selected: true },
+      { label: 'Option 2', selected: true },
+    ]);
+    fixture.detectChanges();
+
+    expect(screen.getByTestId('badge-multiple-sr')).toHaveTextContent(
+      '2 selecionados'
+    );
+    expect(liveRegion).toHaveTextContent('2 selecionados');
+  });
+
+  it('should reflect the selected state with aria-pressed when no options exist', async () => {
+    const { fixture } = await sut({});
+    const chip = screen.getByTestId('ion-chip');
+    expect(chip).toHaveAttribute('aria-pressed', 'false');
+
+    fixture.componentRef.setInput('selected', true);
+    fixture.detectChanges();
+
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('should reflect the dropdown state with aria-expanded', async () => {
+    await sut({ options: defaultOptions });
+    const chip = screen.getByTestId('ion-chip');
+
+    expect(chip).not.toHaveAttribute('aria-pressed');
+    expect(chip).toHaveAttribute('aria-expanded', 'false');
+    expect(chip).toHaveAttribute('aria-haspopup', 'listbox');
+
+    fireEvent.click(chip);
+
+    expect(chip).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it.each(['Tab', 'Enter', ' '])(
+    'should not prevent the default action for %s',
+    async (key: string) => {
+      await sut({});
+      const event = new KeyboardEvent('keydown', {
+        key,
+        cancelable: true,
+      });
+
+      screen.getByTestId('ion-chip').dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(false);
+    }
+  );
+
+  it.each(['{Enter}', ' '])(
+    'should toggle selected state when activated with %s',
+    async (key: string) => {
+      await sut({});
+      const chip = screen.getByTestId('ion-chip');
+      chip.focus();
+
+      await userEvent.keyboard(key);
+
+      expect(chip).toHaveAttribute('aria-pressed', 'true');
+    }
+  );
+
   it('should render chip with options', async () => {
     await sut({
       label: 'Custom label',
@@ -147,6 +240,27 @@ describe('ChipComponent', () => {
     });
     expect(screen.queryAllByTestId('badge-multiple')).toHaveLength(1);
   });
+  
+  it('should reset badge counter when options are cleared externally', async () => {
+  const { fixture } = await sut({
+    label: 'Default',
+    multiple: true,
+    options: [
+      { label: 'Opção A', selected: true },
+      { label: 'Opção B', selected: true },
+    ],
+  });
+
+  expect(screen.getByTestId('badge-multiple')).toHaveTextContent('2');
+
+  fixture.componentRef.setInput('options', [
+    { label: 'Opção A', selected: false },
+    { label: 'Opção B', selected: false },
+  ]);
+  fixture.detectChanges();
+
+  expect(screen.queryByTestId('badge-multiple')).not.toBeInTheDocument();
+  });
 
   describe('With Dropdown', () => {
     let dropdownEvent: jest.Mock;
@@ -160,12 +274,12 @@ describe('ChipComponent', () => {
       fixture.componentInstance.dropdownEvents.subscribe(dropdownEvent);
     });
 
-    it('should render icon semi-down when has options', async () => {
-      const icon = document.getElementById('ion-icon-semi-down');
+    it('should render icon chevron-down when has options', async () => {
+      const icon = document.getElementById('ion-icon-chevron-down');
       expect(icon).toBeInTheDocument();
     });
 
-    it('should render icon semi-up when has options and click in chip', async () => {
+    it('should render icon chevron-up when has options and click in chip', async () => {
       const element = screen.getByText('dropdown');
       fireEvent.click(element);
       expect(screen.getByText(defaultOptions[0].label)).toBeInTheDocument();
