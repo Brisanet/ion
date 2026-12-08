@@ -1,4 +1,4 @@
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, OutputEmitterRef } from '@angular/core';
 import { SafeAny } from '../../utils/safe-any';
 import { IconDirection, IconType } from './icon';
 import { IonButtonProps } from './button';
@@ -22,12 +22,12 @@ export interface IonInputProps {
   validMsg?: string;
   helperText?: string;
   inputButton?: boolean;
-  clickButton?: EventEmitter<SafeAny>;
+  clickButton?: OutputEmitterRef<void> | EventEmitter<void>;
   inputButtonConfig?: IonButtonProps;
   value?: string;
   clearButton?: boolean;
   readonly?: boolean;
   inputType?: InputType;
-  valueChange?: EventEmitter<string>;
+  valueChange?: OutputEmitterRef<string> | EventEmitter<string>;
   maxLength?: string | number | null;
 }
