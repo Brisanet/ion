@@ -108,6 +108,7 @@ div.input {
   display: flex;
   align-items: center;
   box-sizing: border-box;
+  caret-color: ion-theme(input-caret-color);
   width: 100%;
   min-width: 0;
   height: var(--input-height);

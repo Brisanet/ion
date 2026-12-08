@@ -3,6 +3,7 @@
 $default: (
   background-color: ion-theme(neutral-1),
   icon-color: ion-theme(neutral-6),
+  caret-color: ion-theme(primary-6),
   border-radius: 8px,
   label: (
     color: ion-theme(neutral-7),
@@ -79,6 +80,7 @@ $default: (
 $dark: (
   background-color: ion-theme(neutral-5),
   icon-color: ion-theme(neutral-3),
+  caret-color: ion-theme(primary-6),
   border-radius: 8px,
   label: (
     color: ion-theme(neutral-3),
@@ -155,6 +157,7 @@ $dark: (
 $light-v2: (
   background-color: ion-theme(neutral-1),
   icon-color: ion-theme(neutral-6),
+  caret-color: ion-theme(primary-6),
   border-radius: 6px,
   label: (
     color: ion-theme(neutral-7),
@@ -231,6 +234,7 @@ $light-v2: (
 $orange-light-v2: (
   background-color: ion-theme(neutral-1),
   icon-color: ion-theme(neutral-6),
+  caret-color: ion-theme(primary-6),
   border-radius: 6px,
   label: (
     color: ion-theme(neutral-7),
