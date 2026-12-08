@@ -23,7 +23,6 @@ export interface IonInputProps {
   helperText?: string;
   inputButton?: boolean;
   clickButton?: OutputEmitterRef<void> | EventEmitter<void>;
-  clickIconTrailing?: OutputEmitterRef<void> | EventEmitter<void>;
   inputButtonConfig?: IonButtonProps;
   value?: string;
   clearButton?: boolean;

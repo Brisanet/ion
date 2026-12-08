@@ -1,22 +1,32 @@
-
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  QueryList,
   Signal,
-  ViewChildren,
+  computed,
+  inject,
   input,
   output,
   signal,
-  effect,
   viewChild,
-  inject,
 } from '@angular/core';
 import { IonButtonComponent } from '../../button/button.component';
-import { IonDividerComponent } from '../../divider/divider.component';
 import { IonTooltipDirective } from '../../tooltip/tooltip.directive';
 import { TooltipPosition } from '../../core/types/tooltip';
+import { IonMonthSelectorComponent } from './month-selector/month-selector.component';
+import { IonYearSelectorComponent } from './year-selector/year-selector.component';
+import {
+  canGoToNextMonth,
+  canGoToNextYear,
+  canGoToPreviousMonth,
+  canGoToPreviousYear,
+} from './utils/control-picker-dates.utils';
+import {
+  consumeEvent,
+  findFocusedIndex,
+  getHorizontalTargetIndex,
+  queryElements,
+} from './utils/control-picker-focus.utils';
 
 export type TypeEvents =
   | 'previousYear'
@@ -40,16 +50,24 @@ export interface IonControlPickerComponentProps {
   year: string;
 }
 
+const HEADER_CONTROLS =
+  '.container-controls button:not(:disabled), .container-controls [tabindex="0"]';
+
+/**
+ * Cabeçalho do date-picker: ano/mês anterior e próximo, e os rótulos que
+ * abrem os seletores de mês (`ion-month-selector`) e ano (`ion-year-selector`).
+ */
 @Component({
   selector: 'ion-control-picker',
-  standalone: true,
   imports: [
     IonButtonComponent,
     IonTooltipDirective,
-    IonDividerComponent
-],
+    IonMonthSelectorComponent,
+    IonYearSelectorComponent,
+  ],
   templateUrl: './control-picker.component.html',
   styleUrls: ['./control-picker.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'group',
     'aria-label': 'Datepicker navigation',
@@ -57,70 +75,88 @@ export interface IonControlPickerComponentProps {
 })
 export class IonControlPickerComponent {
   month = input<string>('');
+  monthLabelId = input<string>('calendar-month-label');
   year = input<string>('');
+  yearLabelId = input<string>('calendar-year-label');
   controlPickerEvent = output<ControlEvent>();
+  focusCalendar = output<void>();
   TooltipPosition = TooltipPosition;
 
-  months = [
-    'Jan',
-    'Fev',
-    'Mar',
-    'Abr',
-    'Mai',
-    'Jun',
-    'Jul',
-    'Ago',
-    'Set',
-    'Out',
-    'Nov',
-    'Dez',
-  ];
   showContainerToChooseMonth = signal(false);
   showContainerToChooseYear = signal(false);
-  rangeYear = signal<number[]>([]);
+  isSelectingMonthOrYear = computed(
+    () => this.showContainerToChooseMonth() || this.showContainerToChooseYear(),
+  );
+  canGoPreviousYear = computed(() => canGoToPreviousYear(this.year()));
+  canGoNextYear = computed(() => canGoToNextYear(this.year()));
+  canGoPreviousMonth = computed(() =>
+    canGoToPreviousMonth(this.year(), this.month()),
+  );
+  canGoNextMonth = computed(() => canGoToNextMonth(this.year(), this.month()));
 
-  private readonly monthLabel = viewChild<ElementRef<HTMLElement>>('monthLabel');
+  readonly yearSelector = viewChild(IonYearSelectorComponent);
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly monthLabel =
+    viewChild<ElementRef<HTMLElement>>('monthLabel');
   private readonly yearLabel = viewChild<ElementRef<HTMLElement>>('yearLabel');
-  @ViewChildren('monthOption', { read: ElementRef })
-  private monthOptions!: QueryList<ElementRef<HTMLElement>>;
-  @ViewChildren('yearOption', { read: ElementRef })
-  private yearOptions!: QueryList<ElementRef<HTMLElement>>;
+  private lastFocusedControlIndex = 0;
 
-  constructor() {
-    effect(() => {
-      if (this.showContainerToChooseYear()) {
-        this.setRangeYear();
-      }
-    });
-  }
+  // ---------------------------------------------------------------- navegação
 
   handlePreviousYear(): void {
-    this.controlPickerEvent.emit({ event: { type: 'previousYear' } });
+    this.navigate('previousYear', this.canGoPreviousYear(), 'start');
   }
 
   handlePreviousMonth(): void {
-    this.controlPickerEvent.emit({ event: { type: 'previousMonth' } });
+    this.navigate('previousMonth', this.canGoPreviousMonth(), 'start');
   }
 
   handleNextMonth(): void {
-    this.controlPickerEvent.emit({ event: { type: 'nextMonth' } });
+    this.navigate('nextMonth', this.canGoNextMonth(), 'end');
   }
 
   handleNextYear(): void {
-    this.controlPickerEvent.emit({ event: { type: 'nextYear' } });
+    this.navigate('nextYear', this.canGoNextYear(), 'end');
   }
 
-  setVisibleContainerToChooseMonth(visible: boolean): void {
-    if (!visible) {
-      this.showContainerToChooseMonth.set(false);
-      this.focusLabel(this.monthLabel);
-      return;
-    }
+  onHeaderKeydown(event: KeyboardEvent): void {
+    if (this.isSelectingMonthOrYear()) return;
+    if (event.key === 'ArrowUp') return consumeEvent(event);
 
-    this.showContainerToChooseYear.set(false);
-    const monthIndex = this.getCurrentMonthIndex();
+    const controls = this.headerControls();
+    const current = findFocusedIndex(controls, document.activeElement);
+    if (current === -1) return;
+
+    const next = getHorizontalTargetIndex(event.key, current, controls.length);
+    if (next !== null) {
+      consumeEvent(event);
+      this.lastFocusedControlIndex = next;
+      controls[next]?.focus();
+    } else if (event.key === 'ArrowDown') {
+      consumeEvent(event);
+      this.lastFocusedControlIndex = current;
+      this.focusCalendar.emit();
+    }
+  }
+
+  /** Usado pelo date-picker ao sair do calendário para cima (Shift+Tab/ArrowUp). */
+  focusLastControl(): void {
+    const controls = this.headerControls();
+    (controls[this.lastFocusedControlIndex] ?? controls[0])?.focus();
+  }
+
+  // ---------------------------------------------------------------- seletores
+
+  setVisibleContainerToChooseMonth(visible: boolean): void {
+    if (visible) this.showContainerToChooseYear.set(false);
     this.showContainerToChooseMonth.set(visible);
-    requestAnimationFrame(() => this.focusMonthOption(monthIndex));
+    if (!visible) this.focusLabel(this.monthLabel);
+  }
+
+  setVisibleContainerToChooseYear(visible: boolean): void {
+    if (visible) this.showContainerToChooseMonth.set(false);
+    this.showContainerToChooseYear.set(visible);
+    if (!visible) this.focusLabel(this.yearLabel);
   }
 
   handleChangeMonth(monthNumber: number): void {
@@ -130,21 +166,6 @@ export class IonControlPickerComponent {
     this.setVisibleContainerToChooseMonth(false);
   }
 
-  setVisibleContainerToChooseYear(visible: boolean): void {
-    if (!visible) {
-      this.showContainerToChooseYear.set(false);
-      this.focusLabel(this.yearLabel);
-      return;
-    }
-
-    this.setRangeYear();
-    this.showContainerToChooseMonth.set(false);
-    const yearIndex = this.rangeYear().indexOf(Number(this.year()));
-    const activeIndex = yearIndex >= 0 ? yearIndex : 0;
-    this.showContainerToChooseYear.set(visible);
-    requestAnimationFrame(() => this.focusYearOption(activeIndex));
-  }
-
   handleChangeYear(year: number): void {
     this.controlPickerEvent.emit({
       event: { type: 'changeYear', value: String(year) },
@@ -152,201 +173,50 @@ export class IonControlPickerComponent {
     this.setVisibleContainerToChooseYear(false);
   }
 
-  setRangeYear(currentYear?: number): void {
-    const maxRangeYear = 7;
-    const year = currentYear ?? Number(this.year() || new Date().getFullYear());
-    const initialYear = year - maxRangeYear;
-    const finalYear = year + maxRangeYear;
-    const range: number[] = [];
-
-    for (let newYear = initialYear; newYear <= finalYear; newYear++) {
-      range.push(newYear);
-    }
-
-    this.rangeYear.set(range);
+  /** Usado pelo date-picker no Escape: fecha o seletor aberto, se houver. */
+  closeActiveSelector(): void {
+    if (this.showContainerToChooseMonth())
+      this.setVisibleContainerToChooseMonth(false);
+    else if (this.showContainerToChooseYear())
+      this.setVisibleContainerToChooseYear(false);
   }
 
-  handleShowPreviousYears(): void {
-    const firstYear = this.rangeYear()[0];
-    this.setRangeYear(firstYear);
-  }
+  // ---------------------------------------------------------------- privados
 
-  handleShowNextYears(): void {
-    const lastYear = this.rangeYear()[this.rangeYear().length - 1];
-    this.setRangeYear(lastYear);
-  }
-
-  onMonthOptionKeydown(event: KeyboardEvent, index: number): void {
-    this.moveOptionFocus(event, index, 12, this.monthOptions.toArray());
-  }
-
-  onYearOptionKeydown(event: KeyboardEvent, index: number): void {
-    if (event.key === 'PageUp' || event.key === 'PageDown') {
-      event.preventDefault();
-      const direction = event.key === 'PageUp' ? -1 : 1;
-      direction === -1
-        ? this.handleShowPreviousYears()
-        : this.handleShowNextYears();
-      requestAnimationFrame(() => this.focusYearOption(index));
-      return;
-    }
-
-    this.moveOptionFocus(
-      event,
-      index,
-      this.rangeYear().length,
-      this.yearOptions.toArray(),
-    );
-  }
-
-  handleSelectorEscape(event: Event, selector: 'month' | 'year'): void {
-    event.preventDefault();
-    event.stopPropagation();
-    selector === 'month'
-      ? this.setVisibleContainerToChooseMonth(false)
-      : this.setVisibleContainerToChooseYear(false);
-  }
-
-  private moveOptionFocus(
-    event: KeyboardEvent,
-    index: number,
-    totalOptions: number,
-    options: readonly ElementRef<HTMLElement>[],
+  /**
+   * Emite a navegação. Se o botão clicado ficar desabilitado (chegou ao
+   * limite de anos), o foco vai para o controle da borda.
+   */
+  private navigate(
+    type: TypeEvents,
+    allowed: boolean,
+    edge: 'start' | 'end',
   ): void {
-    const keyDeltas: Record<string, number> = {
-      ArrowLeft: -1,
-      ArrowRight: 1,
-      ArrowUp: -3,
-      ArrowDown: 3,
-    };
-    const delta = keyDeltas[event.key];
-    if (delta === undefined) {
-      return;
-    }
+    if (!allowed) return;
+    const trigger = document.activeElement as HTMLElement | null;
+    this.controlPickerEvent.emit({ event: { type } });
 
-    event.preventDefault();
-    const targetIndex = Math.max(
-      0,
-      Math.min(totalOptions - 1, index + delta),
-    );
-    this.focusOptionAt(options, targetIndex);
-  }
+    if (!trigger || !this.elementRef.nativeElement.contains(trigger)) return;
+    const button =
+      trigger.tagName === 'BUTTON'
+        ? (trigger as HTMLButtonElement)
+        : trigger.querySelector('button');
 
-  private focusMonthOption(index: number): void {
-    this.focusOptionAt(this.monthOptions.toArray(), index);
-  }
-
-  private focusYearOption(index: number): void {
-    this.focusOptionAt(this.yearOptions.toArray(), index);
-  }
-
-  private focusOptionAt(
-    options: readonly ElementRef<HTMLElement>[],
-    index: number,
-  ): void {
-    options.forEach((option, optionIndex) => {
-      const button = option?.nativeElement?.querySelector('button');
-      if (button) {
-        button.tabIndex = optionIndex === index ? 0 : -1;
-      }
+    requestAnimationFrame(() => {
+      if (!button?.disabled) return;
+      const controls = this.headerControls();
+      const target = edge === 'start' ? controls[0] : controls[controls.length - 1];
+      if (!target) return;
+      this.lastFocusedControlIndex = controls.indexOf(target);
+      target.focus();
     });
-    options[index]?.nativeElement?.querySelector('button')?.focus();
   }
 
-  private focusLabel(
-    label: Signal<ElementRef<HTMLElement> | undefined>,
-  ): void {
+  private focusLabel(label: Signal<ElementRef<HTMLElement> | undefined>): void {
     requestAnimationFrame(() => label()?.nativeElement.focus());
   }
 
-  private getCurrentMonthIndex(): number {
-    const normalize = (value: string) =>
-      value
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLocaleLowerCase()
-        .replace(/\./g, '')
-        .trim();
-    const currentMonth = normalize(this.month());
-    const localizedMonths = Array.from({ length: 12 }, (_, index) =>
-      new Date(2000, index, 1).toLocaleString(undefined, { month: 'long' }),
-    );
-
-    const localizedIndex = localizedMonths.findIndex(
-      (month) => normalize(month) === currentMonth,
-    );
-    if (localizedIndex !== -1) {
-      return localizedIndex;
-    }
-
-    const abbreviatedIndex = this.months.findIndex((month) =>
-      currentMonth.startsWith(normalize(month)),
-    );
-    return abbreviatedIndex === -1 ? 0 : abbreviatedIndex;
-  }
-  private readonly elementRef = inject(ElementRef);
-
-  focusFirstControl(): void {
-    if (this.showContainerToChooseMonth()) {
-      this.focusMonthOption(this.getCurrentMonthIndex());
-      return;
-    }
-
-    if (this.showContainerToChooseYear()) {
-      const yearIndex = Math.max(0, this.rangeYear().indexOf(Number(this.year())));
-      this.focusYearOption(yearIndex);
-      return;
-    }
-
-    const firstFocusable = this.elementRef.nativeElement.querySelector(
-      'button:not(:disabled), [tabindex="0"]',
-    ) as HTMLElement | null;
-    firstFocusable?.focus();
-  }
-  
-  focusCalendar = output<void>();
-  private lastFocusedControlIndex = 0;
-
-  onHeaderKeydown(event: KeyboardEvent): void {
-    if (this.showContainerToChooseMonth() || this.showContainerToChooseYear()) {
-      return;
-    }
-
-    const controls = this.getHeaderControls();
-    if (!controls.length) return;
-
-    const currentIndex = controls.findIndex(
-      (el) => el === document.activeElement || el.contains(document.activeElement),
-    );
-    if (currentIndex === -1) return;
-
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      const delta = event.key === 'ArrowRight' ? 1 : -1;
-      const nextIndex = Math.max(0, Math.min(controls.length - 1, currentIndex + delta));
-      this.lastFocusedControlIndex = nextIndex;
-      controls[nextIndex]?.focus();
-      return;
-    }
-
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      this.lastFocusedControlIndex = currentIndex;
-      this.focusCalendar.emit();
-    }
-  }
-
-  focusLastControl(): void {
-    const controls = this.getHeaderControls();
-    const target = controls[this.lastFocusedControlIndex] ?? controls[0];
-    target?.focus();
-  }
-
-  private getHeaderControls(): HTMLElement[] {
-    return Array.from(
-      this.elementRef.nativeElement.querySelectorAll(
-        '.container-controls button:not(:disabled), .container-controls [tabindex="0"]',
-      ),
-    ) as HTMLElement[];
+  private headerControls(): HTMLElement[] {
+    return queryElements(this.elementRef.nativeElement, HEADER_CONTROLS);
   }
 }

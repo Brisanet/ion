@@ -7,7 +7,7 @@ $default: (
     font-size: 16px,
     line-height: 24px,
     color: ion-theme(neutral-8),
-    hover-color: ion-theme(primary-6),
+    hover-color: ion-theme(primary-5),
   ),
   choose-month-or-year-background-color: ion-theme(neutral-1),
   choose-year-title: (
@@ -18,9 +18,47 @@ $default: (
   ),
 );
 
+$light-v2: (
+  buttons-border-color: ion-theme(neutral-5),
+  label: (
+    font-weight: 600,
+    font-size: 16px,
+    line-height: 24px,
+    color: ion-theme(neutral-9),
+    hover-color: ion-theme(primary-5),
+  ),
+  choose-month-or-year-background-color: ion-theme(neutral-1),
+  choose-year-title: (
+    font-weight: 600,
+    font-size: 16px,
+    line-height: 24px,
+    color: ion-theme(neutral-9),
+  ),
+);
+
+$orange-light-v2: (
+  buttons-border-color: ion-theme(neutral-5),
+  label: (
+    font-weight: 600,
+    font-size: 16px,
+    line-height: 24px,
+    color: ion-theme(neutral-9),
+    hover-color: ion-theme(primary-5),
+  ),
+  choose-month-or-year-background-color: ion-theme(neutral-1),
+  choose-year-title: (
+    font-weight: 600,
+    font-size: 16px,
+    line-height: 24px,
+    color: ion-theme(neutral-9),
+  ),
+);
+
 @include register-component(
   control-picker,
   (
     default: $default,
+    "light-v2": $light-v2,
+    "orange-light-v2": $orange-light-v2
   )
 );

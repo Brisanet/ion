@@ -7,6 +7,7 @@ import {
   inject,
   input,
   output,
+  model,
   signal,
 } from '@angular/core';
 import { IonInputComponent } from '../../../input/input.component';
@@ -20,6 +21,7 @@ import {
 export interface IonDatePickerInputComponentProps {
   date?: string | string[];
   layout?: DatePickerLayout;
+  activeSplitInput?: 'start' | 'end';
   rangePicker?: boolean;
   size?: DatePickerSize;
   isOpen?: boolean;
@@ -58,8 +60,8 @@ export class IonDatePickerInputComponent {
   valid = input<boolean | [boolean, boolean]>(false);
 
   pointerFocus = signal<boolean>(false);
-  activeSplitInput = signal<'start' | 'end'>('start');
-  
+  activeSplitInput = model<'start' | 'end'>('start');
+
   dateParts = computed(() => {
     const date = this.date();
     return Array.isArray(date) ? date : date ? [date] : [];
@@ -73,6 +75,7 @@ export class IonDatePickerInputComponent {
     }
     return this.layout();
   });
+
   singleInputValue = computed(() => {
     const dates = this.dateParts();
     return dates.length > 1 ? `${dates[0]} - ${dates[1]}` : (dates[0] ?? '');
@@ -122,7 +125,7 @@ export class IonDatePickerInputComponent {
     const val = this.valid();
     return Array.isArray(val) ? Boolean(val[1]) : Boolean(val);
   });
-
+  
   onPointerDown(): void {
     this.pointerFocus.set(true);
   }
@@ -134,6 +137,10 @@ export class IonDatePickerInputComponent {
   }
 
   onFocusOut(event: FocusEvent): void {
+    if (this.isOpen()) {
+      return;
+    }
+
     const currentTarget = event.currentTarget as HTMLElement | null;
     const relatedTarget = event.relatedTarget as Node | null;
     if (!currentTarget?.contains(relatedTarget)) {
@@ -142,33 +149,34 @@ export class IonDatePickerInputComponent {
   }
   
   clearButtonConfig = computed<IonButtonProps>(() => ({
-    iconType: 'close-solid',
+    iconType: 'x-close',
     type: 'ghost',
     size: this.size() === 'large' ? 'lg' : 'md',
+    ariaLabel: this.rangePicker() ? 'Limpar período' : 'Limpar data',
   }));
 
   private readonly elementRef = inject(ElementRef);
 
-clearDateValue(): void {
-  const wasFocusedInsideButton = Boolean(
-    document.activeElement?.closest('button'),
-  );
+  clearDateValue(): void {
+    const wasFocusedInsideButton = Boolean(
+      document.activeElement?.closest('button'),
+    );
 
-  this.clearDate.emit();
+    this.clearDate.emit();
 
-  if (wasFocusedInsideButton) {
-    requestAnimationFrame(() => {
-      const inputs = Array.from(
-        this.elementRef.nativeElement.querySelectorAll('input:not(:disabled)'),
-      ) as HTMLElement[];
+    if (wasFocusedInsideButton) {
+      requestAnimationFrame(() => {
+        const inputs = Array.from(
+          this.elementRef.nativeElement.querySelectorAll('input:not(:disabled)'),
+        ) as HTMLElement[];
 
-      const targetInput =
-        this.activeLayout() === 'split' && this.activeSplitInput() === 'end'
-          ? (inputs[1] ?? inputs[0])
-          : inputs[0];
+        const targetInput =
+          this.activeLayout() === 'split' && this.activeSplitInput() === 'end'
+            ? (inputs[1] ?? inputs[0])
+            : inputs[0];
 
-      targetInput?.focus();
-    });
+        targetInput?.focus();
+      });
+    }
   }
-}
 }

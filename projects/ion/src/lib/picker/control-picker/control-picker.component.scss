@@ -28,7 +28,6 @@
   & ion-button {
     ::ng-deep button.ion-btn-md {
       padding: 0;
-      border-radius: 12px;
       height: 24px;
       width: 24px !important;
       min-width: 24px !important;
@@ -53,66 +52,23 @@
     &:hover {
       color: ion-theme(control-picker-label-hover-color);
     }
+
+    &:focus-visible {
+      @include focus;
+      color: ion-theme(control-picker-label-hover-color);
+      border-radius: 8px;
+    }
   }
 }
 
-.container-choose-month,
-.container-choose-year {
+.sr-only {
   position: absolute;
-  height: 280px;
-  border-radius: 8px;
-  background: ion-theme(control-picker-choose-month-or-year-background-color);
-  left: -24px;
-  top: -24px;
-  right: -24px;
-  z-index: 1;
-}
-
-.container-choose-month {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-
-  ion-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-}
-
-.container-choose-year {
-  display: flex;
-  flex-direction: column;
-
-  .header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 40px;
-    padding: 0 spacing(3);
-    margin-top: 4px;
-
-    span {
-      text-align: center;
-      font-weight: ion-theme(control-picker-choose-year-title-font-weight);
-      font-size: ion-theme(control-picker-choose-year-title-font-size);
-      line-height: ion-theme(control-picker-choose-year-title-line-height);
-      color: ion-theme(control-picker-choose-year-title-color);
-    }
-
-    & ion-button ::ng-deep button.ion-btn-md {
-      border: 1px solid ion-theme(control-picker-buttons-border-color);
-    }
-  }
-
-  .content {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    height: 100%;
-
-    ion-button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-  }
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
