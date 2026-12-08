@@ -30,6 +30,7 @@
     display: flex;
     flex-direction: column;
     gap: spacing(2);
+    font-size: ion-theme(date-picker-month-day-text-font-size);
 
     .calendar-row {
       display: grid;
