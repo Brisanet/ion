@@ -362,23 +362,7 @@ div.input {
         &.ion-remove-space {
             padding: 0 spacing(1) !important;
         }
-
-        &:not(:disabled):focus-visible {
-          background-color: var(--current-hover-color) !important;
-          color: ion-theme(base) !important;
-          outline: none !important;
-          box-shadow: none !important;
-        }
       }
-    }
-  }
-
-  &:focus-within:not(.disabled) .attached-button ::ng-deep button:not(:disabled){
-    background-color: var(--current-hover-color);
-    color: ion-theme(base);
-
-    &:hover{
-      background-color: var(--current-hover-color);
     }
   } 
 }
