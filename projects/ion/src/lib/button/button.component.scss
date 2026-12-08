@@ -85,11 +85,11 @@ button {
 
     span:not(.spinner) {
       @if $size == sm {
-        @include ion-text-click-sm;
+        @include styles.ion-text-click-sm;
       } @else if $size == md {
-        @include ion-text-click-md;
+        @include styles.ion-text-click-md;
       } @else {
-        @include ion-text-click-lg;
+        @include styles.ion-text-click-lg;
       }
     }
 
