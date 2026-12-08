@@ -54,6 +54,11 @@
   &:active {
     outline: none;
     @include chip-style(chip-unselected-active);
+
+    &:focus-visible {
+      @include focus;
+      outline-color: var(--ion-chip-focus-outline-color, var(--ion-primary-4));
+    }
   }
 
   &:disabled {
@@ -78,6 +83,11 @@
 
   &:active {
     @include chip-style(chip-selected-active);
+
+    &:focus-visible {
+      @include focus;
+      outline-color: var(--ion-chip-focus-outline-color, var(--ion-primary-4));
+    }
   }
 
   &:disabled {

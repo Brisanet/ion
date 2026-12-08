@@ -4,13 +4,14 @@
   data-testid="ion-chip"
   [id]="chipId()"
   (click)="select()"
+  (keydown)="onKeyDown($event)"
   [disabled]="disabled()"
   [attr.aria-pressed]="!options().length ? displaySelected() : null"
   [attr.aria-expanded]="options().length ? showDropdown() : null"
   [attr.aria-haspopup]="options().length ? 'listbox' : null"
   [class.chip]="!displaySelected()"
   [class.chip-selected]="displaySelected()"
-  [class]="'ion-chip chip-' + size()"
+  [class]="'ion-chip chip-' + size() + (displaySelected() ? ' chip-selected' : ' chip')"
 >
   @if ( (!options().length && icon()) || (options().length && dropdownWithIcon()
   && iconPlaceholder() && iconPosition() === 'left') ) {

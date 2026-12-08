@@ -7,6 +7,8 @@ import {
   output,
   effect,
   model,
+  viewChild,
+  ElementRef, 
 } from '@angular/core';
 
 import { IonIconComponent } from '../icon/icon.component';
@@ -74,6 +76,7 @@ export class IonChipComponent {
   showDropdown = model<boolean>(false);
   internalSelected = signal<boolean>(false);
   chipSelectionBadge = signal<Badge>({ value: 0 });
+  chipBtn = viewChild<ElementRef<HTMLButtonElement>>('chipBtn');
   placeholder = signal<string>('');
   iconPlaceholder = signal<IconType | undefined>(undefined);
   dropdownWithIcon = signal<boolean>(false);
@@ -190,6 +193,24 @@ export class IonChipComponent {
         disabled: this.disabled(),
         closeDropdown: true,
       });
+    }
+  }
+
+  onKeyDown(event: KeyboardEvent): void {
+    if (this.disabled() || !this.options().length) {
+      return;
+    }
+
+    if (event.key === 'ArrowDown' && !this.showDropdown()) {
+      event.preventDefault();
+      this.toggleDropdown();
+      return;
+    }
+
+    if (event.key === 'Escape' && this.showDropdown()) {
+      event.preventDefault();
+      this.closeDropdown();
+      this.chipBtn()?.nativeElement.focus();
     }
   }
 
