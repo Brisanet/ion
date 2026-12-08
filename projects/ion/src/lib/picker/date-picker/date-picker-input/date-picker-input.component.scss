@@ -24,7 +24,7 @@ $split-gap: 8px;
     --picker-pressed-color: #{ion-theme(date-picker-range-input-#{$variant}-pressed-color)};
     --picker-selected-color: #{ion-theme(date-picker-range-input-#{$variant}-selected-color)};
     --picker-active-border-color: var(--picker-pressed-color);
-    --picker-focus-border-color: var(--picker-hover-color);
+    --picker-focus-border-color: var(--picker-base-color);
   }
 }
 

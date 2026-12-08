@@ -67,55 +67,12 @@
 </div>
 
 @if (showContainerToChooseMonth()) {
-  <div class="container-choose-month">
-    @for (month of months; track month; let i = $index) {
-      <ion-button
-        [label]="month"
-        type="dashed"
-        (ionOnClick)="handleChangeMonth(i)"
-        [attr.data-testid]="'btn-month-' + i"
-      ></ion-button>
-    }
-  </div>
+  <ion-month-selector (monthSelected)="handleChangeMonth($event)" />
 }
 
 @if (showContainerToChooseYear()) {
-  <div class="container-choose-year">
-    <div class="header">
-      <ion-button
-        data-testid="btn-show-previous-years"
-        type="ghost"
-        iconType="left3"
-        [disabled]="!canShowPreviousYears()"
-        ionTooltip
-        ionTooltipTitle="Anos anteriores"
-        [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
-        (ionOnClick)="handleShowPreviousYears()"
-      ></ion-button>
-      <span
-        >{{ rangeYear()[0] }} - {{ rangeYear()[rangeYear().length - 1] }}</span
-      >
-      <ion-button
-        data-testid="btn-show-next-years"
-        type="ghost"
-        iconType="right3"
-        [disabled]="!canShowNextYears()"
-        ionTooltip
-        ionTooltipTitle="Próximos anos"
-        [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
-        (ionOnClick)="handleShowNextYears()"
-      ></ion-button>
-    </div>
-    <ion-divider></ion-divider>
-    <div class="content">
-      @for (year of rangeYear(); track year) {
-        <ion-button
-          [label]="year.toString()"
-          type="dashed"
-          (ionOnClick)="handleChangeYear(year)"
-          [attr.data-testid]="'btn-year-' + year"
-        ></ion-button>
-      }
-    </div>
-  </div>
+  <ion-year-selector
+    [year]="year()"
+    (yearSelected)="handleChangeYear($event)"
+  />
 }

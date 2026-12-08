@@ -1,0 +1,38 @@
+<div class="container-choose-year">
+  <div class="header">
+    <ion-button
+      data-testid="btn-show-previous-years"
+      type="ghost"
+      iconType="left3"
+      [disabled]="!canShowPrevious()"
+      ionTooltip
+      ionTooltipTitle="Anos anteriores"
+      [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
+      (ionOnClick)="showPage(-1)"
+    ></ion-button>
+    <span
+      >{{ rangeYear()[0] }} - {{ rangeYear()[rangeYear().length - 1] }}</span
+    >
+    <ion-button
+      data-testid="btn-show-next-years"
+      type="ghost"
+      iconType="right3"
+      [disabled]="!canShowNext()"
+      ionTooltip
+      ionTooltipTitle="Próximos anos"
+      [ionTooltipPosition]="TooltipPosition.BOTTOM_CENTER"
+      (ionOnClick)="showPage(1)"
+    ></ion-button>
+  </div>
+  <ion-divider></ion-divider>
+  <div class="content">
+    @for (yearItem of rangeYear(); track $index) {
+      <ion-button
+        [label]="yearItem.toString()"
+        type="dashed"
+        (ionOnClick)="yearSelected.emit(yearItem)"
+        [attr.data-testid]="'btn-year-' + yearItem"
+      ></ion-button>
+    }
+  </div>
+</div>
