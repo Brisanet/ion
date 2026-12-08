@@ -82,7 +82,7 @@
         type="ghost"
         data-testid="password-toggle"
         class="input-icon-btn"
-        [ariaLabel]="passwordToggleAriaLabel()"
+        [aria-label]="passwordToggleAriaLabel()"
         [ariaPressed]="passwordVisible()"
         [disabled]="disabled()"
         [iconType]="passwordVisible() ? 'eye-off' : 'eye'"
@@ -101,7 +101,7 @@
         [size]="internalButtonSize()"
         iconType="x-close"
         (ionOnClick)="clearInput(inputModel)"
-        [ariaLabel]="'Limpar campo'"
+        [aria-label]="'Limpar campo'"
       >
       </ion-button>
     }
@@ -116,7 +116,7 @@
         [disabled]="finalButtonConfig()!.disabled || disabled()"
         [loading]="finalButtonConfig()!.loading || false"
         [iconType]="finalButtonConfig()!.iconType || ''"
-        [ariaLabel]="finalButtonConfig()!.ariaLabel"
+        [aria-label]="finalButtonConfig()!.ariaLabel"
         [id]="finalButtonConfig()!.id || ''"
         [size]="finalButtonConfig()!.size!"
         (ionOnClick)="handleClick()"
