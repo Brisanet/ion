@@ -8,7 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { FINAL_RANGE, INITIAL_RANGE } from '../../utils/date-picker';
+import { INITIAL_RANGE } from '../../utils/date-picker';
 import {
   Calendar,
   CalendarControlActions,
