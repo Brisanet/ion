@@ -27,11 +27,18 @@
   }
 
   .month-days {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    grid-row-gap: spacing(2);
-    justify-items: center;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: spacing(2);
+    font-size: ion-theme(date-picker-month-day-text-font-size);
+
+    .calendar-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      justify-items: center;
+      align-items: center;
+      width: 100%;
+    }
 
     & button.month-day {
       display: flex;
@@ -50,6 +57,13 @@
 
       &.current {
         color: ion-theme(date-picker-month-day-text-current-color);
+      }
+
+      &:focus-visible{
+        outline: 2px solid ion-theme(date-picker-month-day-text-today-border-color);
+        outline-offset: 2px;
+        position: relative;
+        z-index: 1;
       }
 
       &.today {
@@ -77,12 +91,11 @@
           );
       }
 
-      &:not(.selected-end-date):hover {
+      &:not(.final-range-selected, :disabled):hover {
         background-color: ion-theme(
           date-picker-month-day-text-hover-background-color
         );
         color: ion-theme(date-picker-month-day-text-hover-color);
-        border-color: ion-theme(date-picker-month-day-text-hover-border-color);
       }
     }
 
@@ -95,29 +108,37 @@
       width: 100%;
 
       &.initial {
-        border-radius: 50% 0 0 50%;
+        border-top-left-radius: 12px;
+        border-bottom-left-radius: 12px;
         justify-content: flex-start;
         margin-left: 13px;
       }
 
       &.final {
-        border-radius: 0 50% 50% 0;
+        border-top-right-radius: 12px;
+        border-bottom-right-radius: 12px;
         justify-content: flex-end;
         margin-right: 13px;
       }
+
+      &.initial.final {
+        width: 24px;
+        margin: 0;
+        border-radius: 12px;
+        justify-content: center;
+      }
     }
 
-    .disabled,
-    .disabled button {
-      &,
-      &:hover {
-        width: 100%;
-        background-color: ion-theme(
-          date-picker-month-day-text-disabled-background-color
-        ) !important;
-        color: ion-theme(date-picker-month-day-text-disabled-color);
-        cursor: not-allowed;
-      }
+    .disabled button.month-day,
+    .disabled button.month-day:hover {
+      background-color: color-mix(
+        in srgb,
+        ion-theme(date-picker-month-day-text-disabled-background-color) 55%,
+        transparent
+      );
+      color: ion-theme(date-picker-month-day-text-disabled-color);
+      cursor: not-allowed;
+      user-select: none;
     }
   }
 }

@@ -66,8 +66,8 @@ import { ColorGalleryComponent } from './components/galleries/color-gallery/colo
 import { IconGalleryComponent } from './components/galleries/icon-gallery/icon-gallery.component';
 import { TypographyGalleryComponent } from './components/galleries/typography-gallery/typography-gallery';
 import { TextInputGalleryComponent } from './components/galleries/text-galleries/text-input-gallery/text-input-gallery-component';
+import { TextInputRangeGalleryComponent } from './components/galleries/text-galleries/text-input-range-gallery/text-input-range-gallery-component';
 import { BnFormGalleryComponent } from './components/galleries/bn-form-gallery/bn-form-gallery-component';
-import { DatePickerGalleryComponent } from './components/galleries/date-picker-gallery/date-picker-gallery-component';
 import { SmartTableGalleryComponent } from './components/galleries/tables-galleries/smart-table-gallery/smart-table-gallery-component';
 import { TableGalleryComponent } from './components/galleries/tables-galleries/table-gallery/table-gallery-component';
 
@@ -152,8 +152,8 @@ class ModalLongContentComponent {
     ColorGalleryComponent,
     TypographyGalleryComponent,
     TextInputGalleryComponent,
+    TextInputRangeGalleryComponent,
     BnFormGalleryComponent,
-    DatePickerGalleryComponent,
     SmartTableGalleryComponent,
     TableGalleryComponent,
   ],
