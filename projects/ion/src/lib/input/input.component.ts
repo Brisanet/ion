@@ -6,6 +6,8 @@ import {
   computed,
   signal,
   ChangeDetectionStrategy,
+  ElementRef,
+  viewChild,
 } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { IonButtonComponent } from '../button/button.component';
@@ -13,6 +15,10 @@ import { IonIconComponent } from '../icon/icon.component';
 import { IconDirection, IconType } from '../core/types/icon';
 import { InputSize, InputType } from '../core/types/input';
 import { IonButtonProps } from '../core/types';
+
+type InputButtonConfig = Omit<IonButtonProps, 'ariaLabel'> & {
+  ariaLabel?: string;
+};
 
 @Component({
   selector: 'ion-input',
@@ -54,10 +60,10 @@ export class IonInputComponent {
   // Ícones e Ações
   iconInput = input<IconType>('');
   iconDirection = input<IconDirection | undefined>(undefined);
-  leftIcon = input<string>('')
+  leftIcon = input<string>('');
   clearButton = input<boolean>(false);
   inputButton = input<boolean>(false);
-  inputButtonConfig = input<IonButtonProps | undefined>(undefined);
+  inputButtonConfig = input<InputButtonConfig | undefined>(undefined);
 
   // Two-way binding
   value = model<string>('');
@@ -68,23 +74,21 @@ export class IonInputComponent {
   // Eventos de saída
   valueChange = output<string>();
   clickButton = output<void>();
-
+  private readonly inputElement = viewChild<ElementRef<HTMLInputElement>>('input');
   internalButtonSize = computed(() => (this.size() === 'large' ? 'lg' : 'md'));
   
-  finalButtonConfig = computed(() => {
+  finalButtonConfig = computed<InputButtonConfig | undefined>(() => {
     const config = this.inputButtonConfig();
     if (!config) return undefined;
 
-    let finalBtnSize = config.size;
-    if (!finalBtnSize) {
-      finalBtnSize = this.size() === 'large' ? 'lg' : 'md';
-    }
+    const finalBtnSize =
+      config.size || (this.size() === 'large' ? 'lg' : 'md');
 
     return {
       ...config,
       size: finalBtnSize,
       type: config.type || 'primary',
-    } as IonButtonProps;
+    };
   });
 
   describedBy = computed(() => {
@@ -104,7 +108,7 @@ export class IonInputComponent {
 
     return ids.length ? ids.join(' ') : null;
   });
-  
+
   effectiveInputType = computed(() =>
     this.inputType() === 'password' && this.passwordVisible()
       ? 'text'
@@ -125,6 +129,47 @@ export class IonInputComponent {
   resolvedRightIcon = computed(() =>
     this.iconDirection() === 'right' ? this.iconInput() : '',
   );
+
+  passwordToggleAriaLabel = computed(() =>
+    this.passwordVisible() ? 'Esconder senha' : 'Mostrar senha',
+  );
+
+  validationIcon = computed<IconType>(() => {
+    if (this.disabled() || this.inputType() === 'password') {
+      return '';
+    }
+    if (this.invalid()) {
+      return 'x-close';
+    }
+    if (this.valid()) {
+      return 'check-outlined';
+    }
+    return '';
+  });
+
+  onInputContainerMouseDown(event: MouseEvent): void {
+    if (this.disabled()) {
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('input, button, ion-button')) {
+      event.preventDefault();
+    }
+  }
+
+  onInputContainerClick(event: MouseEvent): void {
+    if (this.disabled()) {
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button, ion-button')) {
+      return;
+    }
+
+    this.inputElement()?.nativeElement.focus();
+  }
 
   onChange(val: string): void {
     this.valueChange.emit(val);
@@ -166,15 +211,7 @@ export class IonInputComponent {
 
   public clearInput(inputModel: NgModel): void {
     inputModel.control.setValue('');
-    this.value.set('');
-    this.onChange('');
   }
 
-  isClearButtonVisible = computed(
-  () =>
-    this.clearButton() &&
-    !this.disabled() &&
-    !this.readonly() &&
-    Boolean(this.value()),
-  );
+  isClearButtonVisible = computed(() => this.clearButton() && !this.disabled() && !this.readonly() && Boolean(this.value()));
 }

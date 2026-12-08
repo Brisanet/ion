@@ -1,6 +1,5 @@
 <button
   #btn
-  type="button"
   [attr.aria-label]="ariaLabel() || tooltip() || null"
   [attr.aria-pressed]="ariaPressed() ?? null"  
   [attr.data-testid]="'btn-' + (_label() || id())"

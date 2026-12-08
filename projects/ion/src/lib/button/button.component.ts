@@ -81,6 +81,7 @@ export class IonButtonComponent {
 
   // Computed
   public iconSize = computed(() => ButtonIconSizeOptions[this.size()]);
+
   constructor() {
     effect(() => {
       this._label.set(this.label());
