@@ -1,0 +1,132 @@
+<section class="chip-gallery">
+  <h2>Galeria do ion-chip</h2>
+  <section class="playground" aria-labelledby="chip-playground-title">
+    <h3 id="chip-playground-title">Playground interativo</h3>
+    <div class="playground-layout">
+      <div class="preview-panel">
+        <h4>Preview</h4>
+        <div class="preview-stage">
+          <ion-chip
+            [label]="state().label"
+            [size]="state().size"
+            [options]="previewOptions()"
+            [multiple]="mode() === 'multiple'"
+            [selected]="state().selected"
+            [disabled]="state().disabled"
+            [required]="state().required"
+            [icon]="previewIcon()"
+            [iconPosition]="state().iconPosition"
+            [badge]="previewBadge()"
+            [infoBadge]="state().hasInfoBadge ? state().infoBadge : undefined"
+            [dropdownSearchConfig]="dropdownSearchConfig()"
+            [chipGroup]="true"
+            (events)="handlePreviewEvent()"
+          ></ion-chip>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <h4>Controles</h4>
+        <div class="control-grid">
+          <div class="control-field">
+            <span>Label</span>
+            <ion-input
+              placeholder="Texto do chip"
+              [value]="state().label"
+              (valueChange)="updateField('label', $event)"
+            ></ion-input>
+          </div>
+
+          <div class="control-field">
+            <span>Tamanho</span>
+            <ion-select
+              [options]="sizeOptions"
+              [value]="state().size"
+              (selected)="selectOption('size', $event)"
+            ></ion-select>
+          </div>
+
+          <div class="control-field">
+            <span>Modo de uso</span>
+            <ion-select
+              [options]="modeOptions"
+              [value]="state().mode"
+              (selected)="selectOption('mode', $event)"
+            ></ion-select>
+          </div>
+
+          <div class="control-field">
+            <span>Ícone</span>
+            <ion-select
+              [options]="iconOptions"
+              [value]="state().icon"
+              [enableSearch]="true"
+              [disabled]="iconControlsDisabled()"
+              (selected)="selectOption('icon', $event)"
+            ></ion-select>
+          </div>
+
+          <div class="control-field">
+            <span>Posição do ícone</span>
+            <ion-select
+              [options]="directionOptions"
+              [value]="state().iconPosition"
+              [disabled]="iconControlsDisabled()"
+              (selected)="selectOption('iconPosition', $event)"
+            ></ion-select>
+          </div>
+
+          <div class="control-field">
+            <span>Posição do badge</span>
+            <ion-select
+              [options]="directionOptions"
+              [value]="state().badgePosition"
+              [disabled]="badgeControlsDisabled()"
+              (selected)="selectOption('badgePosition', $event)"
+            ></ion-select>
+          </div>
+
+          <div class="control-field">
+            <span>Valor do badge</span>
+            <ion-input
+              inputType="number"
+              [value]="state().badgeValue.toString()"
+              [disabled]="badgeControlsDisabled()"
+              (valueChange)="setBadgeValue($event)"
+            ></ion-input>
+          </div>
+
+          <div class="control-field">
+            <span>Status do info badge</span>
+            <ion-select
+              [options]="infoBadgeOptions"
+              [value]="state().infoBadge"
+              [disabled]="!state().hasInfoBadge"
+              (selected)="selectOption('infoBadge', $event)"
+            ></ion-select>
+          </div>
+        </div>
+
+        <ion-divider></ion-divider>
+
+        <div class="toggle-controls" aria-label="Estados do chip">
+          @for (control of toggleControls; track control.field) {
+            <ion-button
+              [label]="
+                state()[control.field] ? control.active : control.inactive
+              "
+              [type]="state()[control.field] ? 'primary' : 'secondary'"
+              [disabled]="isToggleDisabled(control.field)"
+              (ionOnClick)="toggleField(control.field)"
+            ></ion-button>
+          }
+          <ion-button
+            label="Resetar controles"
+            type="secondary"
+            (ionOnClick)="resetControls()"
+          ></ion-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
