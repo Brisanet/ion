@@ -16,10 +16,6 @@ import { IconDirection, IconType } from '../core/types/icon';
 import { InputSize, InputType } from '../core/types/input';
 import { IonButtonProps } from '../core/types';
 
-type InputButtonConfig = Omit<IonButtonProps, 'ariaLabel'> & {
-  ariaLabel?: string;
-};
-
 @Component({
   selector: 'ion-input',
   standalone: true,
@@ -63,7 +59,7 @@ export class IonInputComponent {
   leftIcon = input<string>('');
   clearButton = input<boolean>(false);
   inputButton = input<boolean>(false);
-  inputButtonConfig = input<InputButtonConfig | undefined>(undefined);
+  inputButtonConfig = input<IonButtonProps | undefined>(undefined);
 
   // Two-way binding
   value = model<string>('');
@@ -77,7 +73,7 @@ export class IonInputComponent {
   private readonly inputElement = viewChild<ElementRef<HTMLInputElement>>('input');
   internalButtonSize = computed(() => (this.size() === 'large' ? 'lg' : 'md'));
   
-  finalButtonConfig = computed<InputButtonConfig | undefined>(() => {
+  finalButtonConfig = computed<IonButtonProps | undefined>(() => {
     const config = this.inputButtonConfig();
     if (!config) return undefined;
 
@@ -86,6 +82,8 @@ export class IonInputComponent {
 
     return {
       ...config,
+      ariaLabel: config.ariaLabel,
+      tooltip: config.tooltip,
       size: finalBtnSize,
       type: config.type || 'primary',
     };
