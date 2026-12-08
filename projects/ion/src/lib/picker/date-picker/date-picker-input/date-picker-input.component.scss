@@ -224,6 +224,11 @@ $split-gap: 8px;
     @include focus-double-ring(var(--picker-pressed-color));
   }
 
+  .layout-joined.valid:not(.disabled):has(input:focus-visible) {
+    border-color: var(--picker-base-color);
+  }
+
+  .container-input:not(.disabled):has(input:focus-visible),
   .layout-split:not(.disabled):has(input:focus-visible) {
     @include focus-double-ring(var(--picker-pressed-color));
 
