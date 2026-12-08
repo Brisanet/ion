@@ -1,9 +1,11 @@
 <ng-template #dropdownContent>
   <div
+    #dropdownPanel
     class="container-options"
     id="ion-dropdown"
     data-testid="ion-dropdown"
     [class.container-options--loading]="loading()"
+    (keydown)="onKeyDown($event)"
   >
     @if (description()) {
     <span class="dropdown-description" data-testid="dropdown-description">
@@ -29,20 +31,28 @@
     <div
       #optionList
       class="options-list"
+      role="listbox"
+      tabindex="-1"
+      [id]="listboxId"
+      [attr.aria-multiselectable]="multiple() || null"
+      [attr.aria-activedescendant]="activeOptionId()"
       (scroll)="optionsScroll()"
-      id="option-list"
     >
       @for (option of options(); track $index; let index = $index) {
       <div
         class="ion-dropdown-item"
+        role="option"
+        [id]="listboxId + '-option-' + index"
+        [attr.aria-selected]="!!option.selected"
+        [attr.aria-disabled]="option.disabled || null"
         [class.dropdown-disabled]="option.disabled"
         [class.dropdown-disabled-selected]="option.disabled && option.selected"
         [class.dropdown-item-selected]="option.selected && !option.disabled"
         [class.dropdown-item]="!option.selected && !option.disabled"
+        [class.dropdown-item-active]="activeIndex() === index"
         (click)="select(option)"
         (mouseenter)="mouseEnter(option)"
         (mouseleave)="mouseLeave(option)"
-        [id]="'option-' + index"
       >
         <div class="container">
           <div class="option-label">
@@ -77,6 +87,7 @@
     </div>
     } @if (clearButtonIsVisible()) {
     <button
+      type="button"
       class="clear-button ion-btn ion-btn-ghost ion-btn-sm"
       (click)="clearOptions(true)"
       data-testid="button-clear"
@@ -87,7 +98,3 @@
     }
   </div>
 </ng-template>
-
-@if (!origin()) {
-<ng-container [ngTemplateOutlet]="dropdownContent"></ng-container>
-}

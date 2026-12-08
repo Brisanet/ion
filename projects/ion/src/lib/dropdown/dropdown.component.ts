@@ -27,6 +27,11 @@ import { DropdownItem, DropdownParams } from '../core/types/dropdown';
 import { IonIconComponent } from '../icon/icon.component';
 import { IonSpinnerComponent } from '../spinner/spinner.component';
 import { IonNoDataComponent } from '../no-data/no-data.component';
+import {
+  DropdownKeyboardContext,
+  handleDropdownKeydown,
+  setInitialDropdownFocus,
+} from './utils/dropdown-keyboard.utils';
 
 export const COLDOWN = 200;
 
@@ -76,8 +81,9 @@ export class IonDropdownComponent implements AfterViewInit, OnDestroy {
   clearButton = output<void>();
 
   // ViewChild
-  optionList = viewChild<ElementRef>('optionList');
-  searchInput = viewChild<ElementRef>('searchInput');
+  optionList = viewChild<ElementRef<HTMLElement>>('optionList');
+  searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  dropdownPanel = viewChild<ElementRef<HTMLElement>>('dropdownPanel');
   dropdownContent = viewChild<TemplateRef<any>>('dropdownContent');
 
   // Signals
@@ -86,6 +92,14 @@ export class IonDropdownComponent implements AfterViewInit, OnDestroy {
   dropdownSelectedItems = signal<DropdownItem[]>([]);
   canDeselect = signal(true);
   searchValue = signal('');
+  activeIndex = signal<number | null>(null);
+
+  readonly listboxId = `ion-dropdown-listbox-${Math.random().toString(36).slice(2, 9)}`;
+
+  activeOptionId = computed(() => {
+    const index = this.activeIndex();
+    return index !== null ? `${this.listboxId}-option-${index}` : null;
+  });
 
   private elementRef = inject(ElementRef);
   private overlay = inject(Overlay);
@@ -143,6 +157,39 @@ export class IonDropdownComponent implements AfterViewInit, OnDestroy {
     if (this.origin()) {
       this.createOverlay();
     }
+    setInitialDropdownFocus(this.getKeyboardContext());
+  }
+
+  onKeyDown(event: KeyboardEvent): void {
+    handleDropdownKeydown(event, this.getKeyboardContext());
+  }
+
+  private getKeyboardContext(): DropdownKeyboardContext {
+    return {
+      options: () => this.options(),
+      activeIndex: () => this.activeIndex(),
+      setActiveIndex: (index) => this.activeIndex.set(index),
+      enableSearch: () => this.enableSearch(),
+      isMultiple: () => this.multiple(),
+      canClear: () => this.clearButtonIsVisible(),
+      closeOnClickOutside: () => this.closeOnClickOutside(),
+      listboxId: this.listboxId,
+      dropdownPanel: () =>
+        this.dropdownPanel()?.nativeElement ??
+        this.overlayRef?.overlayElement.querySelector<HTMLElement>(
+          '.container-options'
+        ) ??
+        null,
+      optionList: () =>
+        this.optionList()?.nativeElement ??
+        this.overlayRef?.overlayElement.querySelector<HTMLElement>(
+          '.options-list'
+        ) ??
+        null,
+      originElement: () => this.getOriginElement(),
+      selectOption: (option) => this.select(option),
+      closeDropdown: () => this.clickedOutsideDropdown(),
+    };
   }
 
   ngOnDestroy(): void {
@@ -167,10 +214,11 @@ export class IonDropdownComponent implements AfterViewInit, OnDestroy {
       hasBackdrop: false,
     });
 
-    const template = this.dropdownContent();
+  const template = this.dropdownContent();
     if (template) {
       const portal = new TemplatePortal(template, this.viewContainerRef);
       this.overlayRef.attach(portal);
+      this.cdr.detectChanges();
     }
   }
 
