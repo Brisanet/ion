@@ -152,6 +152,7 @@ export class IonDatePickerInputComponent {
     iconType: 'x-close',
     type: 'ghost',
     size: this.size() === 'large' ? 'lg' : 'md',
+    ariaLabel: this.rangePicker() ? 'Limpar período' : 'Limpar data',
   }));
 
   private readonly elementRef = inject(ElementRef);

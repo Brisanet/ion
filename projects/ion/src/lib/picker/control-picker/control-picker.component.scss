@@ -52,6 +52,12 @@
     &:hover {
       color: ion-theme(control-picker-label-hover-color);
     }
+
+    &:focus-visible {
+      @include focus;
+      color: ion-theme(control-picker-label-hover-color);
+      border-radius: 8px;
+    }
   }
 }
 

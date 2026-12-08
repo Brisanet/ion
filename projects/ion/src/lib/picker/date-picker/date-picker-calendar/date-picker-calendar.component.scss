@@ -131,7 +131,7 @@
     .disabled button.month-day,
     .disabled button.month-day:hover {
       background-color: color-mix(
-        //in srgb,
+        in srgb,
         ion-theme(date-picker-month-day-text-disabled-background-color) 55%,
         transparent
       );
