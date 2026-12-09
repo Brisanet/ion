@@ -29,6 +29,15 @@ describe('IonInfoBadgeComponent', () => {
     expect(badge).toBeTruthy();
   });
 
+  it('should use the primary variant by default', () => {
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector(
+      '[data-testid="info-badge"]',
+    );
+    expect(badge).toHaveClass('primary');
+  });
+
   it('should render an info badge with icon', () => {
     const icon = 'check';
     fixture.componentRef.setInput('icon', icon);
