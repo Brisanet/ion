@@ -1,0 +1,211 @@
+<div class="gallery">
+  <!-- Card: Badge -->
+  <section class="gallery-card">
+    <header class="gallery-card__header">
+      <div>
+        <h2 class="gallery-card__title">Badge</h2>
+        <p class="gallery-card__subtitle">
+          Indicadores compactos para contagens, rótulos de status e notificações.
+        </p>
+      </div>
+      <code class="gallery-card__tag">&lt;ion-badge&gt;</code>
+    </header>
+
+    <div class="gallery-card__body">
+      <div class="gallery-card__controls">
+        <div class="control-field">
+          <span class="control-field__label">Variante</span>
+          <ion-chip-group
+            [(chips)]="badgeVariant.chips"
+            [required]="true"
+            (selected)="badgeVariant.select($event)"
+          ></ion-chip-group>
+        </div>
+
+        <div class="control-field control-field--full">
+          <span class="control-field__label">Tipo</span>
+          <ion-chip-group
+            [(chips)]="badgeType.chips"
+            [required]="true"
+            (selected)="badgeType.select($event)"
+          ></ion-chip-group>
+        </div>
+
+        @if (badgeVariant.value() === 'label') {
+          <div class="control-field control-field--full">
+            <span class="control-field__label">Texto do label</span>
+            <ion-input
+              placeholder="Digite o texto"
+              [value]="badgeLabel()"
+              (valueChange)="badgeLabel.set($event)"
+            ></ion-input>
+            @if (badgeLabelError()) {
+              <p class="control-field__error">{{ badgeLabelError() }}</p>
+            }
+          </div>
+        } @else if (badgeVariant.value() === 'count') {
+          <div class="control-field control-field--full">
+            <span class="control-field__label">Contagem</span>
+            <ion-input
+              inputType="number"
+              placeholder="Digite a contagem"
+              [value]="badgeCountInput()"
+              (valueChange)="badgeCountInput.set($event)"
+            ></ion-input>
+            @if (badgeCountError()) {
+              <p class="control-field__error">{{ badgeCountError() }}</p>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="preview-stage" aria-live="polite">
+        <span class="preview-stage__label">Prévia interativa</span>
+        <div class="preview-stage__canvas">
+          @switch (badgeVariant.value()) {
+            @case ('label') {
+              @if (badgeLabelError()) {
+                <p class="preview-stage__empty">{{ badgeLabelError() }}</p>
+              } @else {
+                <ion-badge
+                  variant="label"
+                  [type]="badgeType.value()"
+                  [label]="badgeLabel()"
+                ></ion-badge>
+              }
+            }
+            @case ('count') {
+              @if (badgeCount() === undefined) {
+                <p class="preview-stage__empty">{{ badgeCountError() }}</p>
+              } @else {
+                <ion-badge
+                  variant="count"
+                  [type]="badgeType.value()"
+                  [value]="badgeCount() ?? 0"
+                ></ion-badge>
+              }
+            }
+            @default {
+              <ion-badge
+                variant="dot"
+                [type]="badgeType.value()"
+                aria-label="Novidade"
+              ></ion-badge>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Card: InfoBadge -->
+  <section class="gallery-card">
+    <header class="gallery-card__header">
+      <div>
+        <h2 class="gallery-card__title">InfoBadge</h2>
+        <p class="gallery-card__subtitle">
+          Sinalizadores semânticos com suporte a legendas, ícones e modo legado.
+        </p>
+      </div>
+      <code class="gallery-card__tag">&lt;ion-info-badge&gt;</code>
+    </header>
+
+    <div class="gallery-card__body">
+      <div class="gallery-card__controls">
+        <div class="control-field">
+          <span class="control-field__label">Modo</span>
+          <ion-chip-group
+            [(chips)]="infoMode.chips"
+            [required]="true"
+            (selected)="infoMode.select($event)"
+          ></ion-chip-group>
+        </div>
+
+        <div class="control-field control-field--full">
+          <span class="control-field__label">
+            {{ infoMode.value() === 'legend' ? 'Indicador' : 'Conteúdo' }}
+          </span>
+          <div class="control-field__inline-options">
+            <ion-chip-group
+              [(chips)]="infoHasIcon.chips"
+              [required]="true"
+              (selected)="infoHasIcon.select($event)"
+            ></ion-chip-group>
+            @if (infoHasIcon.value()) {
+              <ion-select
+                placeholder="Selecione um ícone"
+                [options]="infoIconOptions"
+                [value]="infoIcon()"
+                [enableSearch]="true"
+                [required]="true"
+                (valueChange)="infoIcon.set($event)"
+              ></ion-select>
+            }
+          </div>
+        </div>
+
+        @if (infoMode.value() === 'legend') {
+          <div class="control-field control-field--full">
+            <span class="control-field__label">Tipo</span>
+            <ion-chip-group
+              [(chips)]="infoType.chips"
+              [required]="true"
+              (selected)="infoType.select($event)"
+            ></ion-chip-group>
+          </div>
+        } @else {
+          <div class="control-field control-field--full">
+            <span class="control-field__label">Variante</span>
+            <ion-chip-group
+              [(chips)]="infoStatus.chips"
+              [required]="true"
+              (selected)="infoStatus.select($event)"
+            ></ion-chip-group>
+          </div>
+        }
+
+        @if (infoMode.value() === 'legacy' && infoHasIcon.value()) {
+          <div class="control-field">
+            <span class="control-field__label">Tamanho do ícone</span>
+            <ion-chip-group
+              [(chips)]="infoSize.chips"
+              [required]="true"
+              (selected)="infoSize.select($event)"
+            ></ion-chip-group>
+          </div>
+        }
+
+        <div class="control-field control-field--full">
+          <span class="control-field__label">Legenda personalizada</span>
+          <ion-input
+            [placeholder]="infoText()"
+            [value]="infoLegendInput()"
+            (valueChange)="infoLegendInput.set($event)"
+          ></ion-input>
+        </div>
+      </div>
+
+      <div class="preview-stage" aria-live="polite">
+        <span class="preview-stage__label">Prévia interativa</span>
+        <div class="preview-stage__canvas">
+          @if (infoMode.value() === 'legend') {
+            <ion-info-badge
+              [type]="infoType.value()"
+              [text]="infoText()"
+              [icon]="infoHasIcon.value() ? infoIcon() : undefined"
+              [aria-label]="'Status: ' + infoText()"
+            ></ion-info-badge>
+          } @else {
+            <ion-info-badge
+              [variant]="infoStatus.value()"
+              [text]="infoText()"
+              [size]="infoSize.value()"
+              [icon]="infoHasIcon.value() ? infoIcon() : undefined"
+              [aria-label]="'Status: ' + infoText()"
+            ></ion-info-badge>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

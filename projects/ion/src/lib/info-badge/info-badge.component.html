@@ -1,12 +1,33 @@
-<div data-testid="info-badge" [class]="variant()">
-  <span [class]="'info-badge-' + size()">
+<div
+  data-testid="info-badge"
+  [class]="type() ? 'info-badge-legend info-badge-type-' + type() : variant()"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.role]="ariaLabel() ? 'img' : null"
+>
+  @if (type()) {
     @if (icon()) {
       <ion-icon
         data-testid="info-badge-icon"
-        class="tab-icon"
+        class="info-badge-legend-icon"
         [type]="icon()!"
+        [size]="16"
+        [color]="'var(--ion-info-badge-legend-' + type() + '-color)'"
+        aria-hidden="true"
       ></ion-icon>
+    } @else {
+      <span class="info-badge-dot" aria-hidden="true"></span>
     }
-  </span>
-  {{ !icon() ? text() : '' }}
+    <span class="info-badge-legend-text">{{ text() }}</span>
+  } @else {
+    <span [class]="'info-badge-' + size()">
+      @if (icon()) {
+        <ion-icon
+          data-testid="info-badge-icon"
+          class="tab-icon"
+          [type]="icon()!"
+        ></ion-icon>
+      }
+    </span>
+    {{ !icon() ? text() : '' }}
+  }
 </div>

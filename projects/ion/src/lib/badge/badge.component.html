@@ -1,3 +1,21 @@
-<div class="ion-badge">
-  <span [class]="'badge-' + type()">{{ valueInBadge() }}</span>
+<div
+  class="ion-badge"
+  [attr.aria-label]="accessibleLabel() || null"
+  [attr.role]="accessibleLabel() ? 'img' : null"
+>
+  @if (variant()) {
+    <span
+      [class]="'badge-v2 badge-v2-' + variant() + ' badge-v2-type-' + type()"
+      [class.badge-v2-count-pill]="countIsPill()"
+      [attr.aria-hidden]="variant() === 'dot' ? 'true' : null"
+    >
+      @if (variant() === 'label') {
+        {{ label() || '' }}
+      } @else if (variant() === 'count') {
+        {{ countValue() }}
+      }
+    </span>
+  } @else {
+    <span [class]="'badge-' + type()">{{ valueInBadge() }}</span>
+  }
 </div>
