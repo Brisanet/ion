@@ -1,4 +1,5 @@
 @use 'chip.theme';
+@use 'sass:map';
 
 @import '../../styles/index.scss';
 @import '../../styles/themes/theme.scss';
@@ -11,7 +12,14 @@
   .icon-color ::ng-deep svg {
     fill: ion-theme(#{$prefix}-icon-color);
   }
+
+  ::ng-deep .ion-badge span {
+    background-color: ion-theme(#{$prefix}-badge-background-color);
+    color: ion-theme(#{$prefix}-badge-text-color);
+    transition: 300ms;
+  }
 }
+
 :host {
   display: block;
   width: fit-content;
@@ -40,6 +48,7 @@
   &:focus-visible {
     @include focus;
     @include chip-style(chip-unselected-focus);
+    outline-color: var(--ion-chip-focus-outline-color, var(--ion-primary-4));
   }
 
   &:active {
@@ -62,7 +71,9 @@
   }
 
   &:focus-visible {
+    @include focus;
     @include chip-style(chip-selected-focus);
+    outline-color: var(--ion-chip-focus-outline-color, var(--ion-primary-4));
   }
 
   &:active {

@@ -1,3 +1,4 @@
+@use 'sass:map';
 @import '../../styles/themes/theme.scss';
 
 $default: (
@@ -8,81 +9,133 @@ $default: (
   ),
   size: (
     sm: (
-      height: 24px,
+      height: 28px,
       padding: 4px 8px,
-      text-font-size: 12px,
-      text-line-height: 16px,
+      text-font-size: 14px,
+      text-line-height: 20px,
     ),
     md: (
       height: 32px,
       padding: 6px 12px,
-      text-font-size: 14px,
-      text-line-height: 20px,
+      text-font-size: 16px,
+      text-line-height: 24px,
     ),
   ),
   unselected: (
     background-color: ion-theme(neutral-1),
     text-color: ion-theme(primary-6),
     icon-color: ion-theme(primary-6),
-    border-color: ion-theme(neutral-4),
+    border-color: ion-theme(neutral-5),
+    badge-background-color: ion-theme(primary-6),
+    badge-text-color: ion-theme(neutral-1),
     border-width: 1px,
-    hover: (
-      background-color: ion-theme(primary-1),
-      text-color: ion-theme(primary-5),
-      icon-color: ion-theme(primary-5),
-      border-color: ion-theme(primary-3),
+    hover : (
+      background-color: ion-theme(neutral-1),
+      text-color: ion-theme(primary-8),
+      icon-color: ion-theme(primary-8),
+      border-color: ion-theme(primary-8),
+      badge-background-color: ion-theme(primary-8),
+      badge-text-color: ion-theme(neutral-1),
     ),
     focus: (
-      background-color: ion-theme(primary-1),
+      background-color: ion-theme(neutral-1),
       text-color: ion-theme(primary-5),
       icon-color: ion-theme(primary-5),
-      border-color: ion-theme(primary-3),
+      border-color: ion-theme(primary-5),
+      badge-background-color: ion-theme(primary-5),
+      badge-text-color: ion-theme(neutral-1),
     ),
     active: (
-      background-color: ion-theme(primary-2),
-      text-color: ion-theme(primary-7),
-      icon-color: ion-theme(primary-7),
-      border-color: ion-theme(primary-5),
+      background-color: ion-theme(neutral-1),
+      text-color: ion-theme(primary-4),
+      icon-color: ion-theme(primary-4),
+      border-color: ion-theme(primary-4),
+      badge-background-color: ion-theme(primary-4),
+      badge-text-color: ion-theme(neutral-1),
     ),
     disabled: (
-      background-color: ion-theme(neutral-3),
+      background-color: ion-theme(neutral-2),
       text-color: ion-theme(neutral-5),
       icon-color: ion-theme(neutral-5),
-      border-color: ion-theme(neutral-5),
+      border-color: ion-theme(neutral-4),
+      badge-background-color: ion-theme(neutral-5),
+      badge-text-color: ion-theme(neutral-1),
     ),
   ),
   selected: (
     background-color: ion-theme(primary-1),
     text-color: ion-theme(primary-6),
     icon-color: ion-theme(primary-6),
-    border-color: ion-theme(primary-5),
+    border-color: ion-theme(primary-6),
     border-width: 1.5px,
+    badge-background-color: ion-theme(primary-6),
+    badge-text-color: ion-theme(neutral-1),
     hover: (
-      background-color: ion-theme(primary-2),
-      text-color: ion-theme(primary-5),
-      icon-color: ion-theme(primary-5),
-      border-color: ion-theme(primary-5),
+      background-color: ion-theme(primary-1),
+      text-color: ion-theme(primary-8),
+      icon-color: ion-theme(primary-8),
+      border-color: ion-theme(primary-8),
+      badge-background-color: ion-theme(primary-8),
+      badge-text-color: ion-theme(neutral-1),
     ),
     focus: (
       background-color: ion-theme(primary-1),
       text-color: ion-theme(primary-5),
       icon-color: ion-theme(primary-5),
-      border-color: ion-theme(primary-3),
+      border-color: ion-theme(primary-5),
+      badge-background-color: ion-theme(primary-5),
+      badge-text-color: ion-theme(neutral-1),
     ),
     active: (
-      background-color: ion-theme(primary-3),
-      text-color: ion-theme(primary-7),
-      icon-color: ion-theme(primary-7),
-      border-color: ion-theme(primary-7),
+      background-color: ion-theme(primary-1),
+      text-color: ion-theme(primary-4),
+      icon-color: ion-theme(primary-4),
+      border-color: ion-theme(primary-4),
+      badge-background-color: ion-theme(primary-4),
+      badge-text-color: ion-theme(neutral-1),
     ),
     disabled: (
-      background-color: ion-theme(neutral-3),
+      background-color: ion-theme(neutral-2),
       text-color: ion-theme(neutral-5),
       icon-color: ion-theme(neutral-5),
-      border-color: ion-theme(neutral-5),
+      border-color: ion-theme(neutral-4),
+      badge-background-color: ion-theme(neutral-5),
+      badge-text-color: ion-theme(neutral-1),
     ),
   ),
 );
+
+$orange-light: map.deep-merge(
+  $default,
+  (
+    focus-outline-color: ion-theme(primary-6),
+    unselected: (
+      focus: (
+        border-color: ion-theme(primary-6),
+      ),
+      active: (
+        text-color: ion-theme(primary-7),
+        icon-color: ion-theme(primary-7),
+        border-color: ion-theme(primary-7),
+        badge-background-color: ion-theme(primary-7),
+      ),
+    ),
+    selected: (
+      focus: (
+        border-color: ion-theme(primary-6),
+      ),
+      active: (
+        text-color: ion-theme(primary-7),
+        icon-color: ion-theme(primary-7),
+        border-color: ion-theme(primary-7),
+        badge-background-color: ion-theme(primary-7),
+      ),
+    ),
+  )
+);
+
+$light-v2:$default;
+$orange-light-v2:$orange-light;
 
 $dark: (
   border-radius: 100px,
@@ -173,5 +226,8 @@ $dark: (
   (
     default: $default,
     dark: $dark,
+    "orange-light": $orange-light,
+    "light-v2": $light-v2,
+    "orange-light-v2": $orange-light,
   )
 );
