@@ -1,65 +1,123 @@
-@import '../../styles/themes/theme.scss';
+@use 'sass:map';
+@use '../../styles/themes/theme.scss' as *;
+@use '../../styles/colors/colors.scss' as colors;
 
-$default: (
-  success: (
-    background-color: var(--ion-positive-1),
-    border-color: var(--ion-positive-7),
-    color: var(--ion-positive-7),
+$shared-base: (
+  border-radius: 9999px,
+  padding: 2px 8px,
+  gap: 8px,
+  outline-border: 1px solid,
+  text: (
+    font-family: ('Source Sans Pro', sans-serif),
+    font-weight: 400,
+    font-size: 12px,
+    line-height: 16px,
   ),
-  warning: (
-    background-color: var(--ion-warning-1),
-    border-color: var(--ion-warning-7),
-    color: var(--ion-warning-7),
-  ),
-  info: (
-    background-color: var(--ion-info-1),
-    border-color: var(--ion-info-7),
-    color: var(--ion-info-7),
-  ),
-  negative: (
-    background-color: var(--ion-negative-1),
-    border-color: var(--ion-negative-7),
-    color: var(--ion-negative-7),
-  ),
-  neutral: (
-    background-color: var(--ion-neutral-2),
-    border-color: var(--ion-neutral-7),
-    color: var(--ion-neutral-7),
-  ),
+  icon-padding-left: 2px,
 );
 
-$dark: (
-  success: (
-    background-color: var(--ion-neutral-6),
-    border-color: var(--ion-positive-4),
-    color: var(--ion-positive-4),
-  ),
-  warning: (
-    background-color: var(--ion-neutral-6),
-    border-color: var(--ion-warning-4),
-    color: var(--ion-warning-4),
-  ),
-  info: (
-    background-color: var(--ion-neutral-6),
-    border-color: var(--ion-info-5),
-    color: var(--ion-info-5),
-  ),
-  negative: (
-    background-color: var(--ion-neutral-6),
-    border-color: var(--ion-negative-4),
-    color: var(--ion-negative-4),
-  ),
-  neutral: (
-    background-color: var(--ion-neutral-6),
-    border-color: var(--ion-neutral-1),
-    color: var(--ion-neutral-1),
-  ),
+$default: map.merge(
+  $shared-base,
+  (
+    success: (
+      background-color: ion-theme(positive-1),
+      border-color: ion-theme(positive-7),
+      color: ion-theme(positive-7),
+    ),
+    warning: (
+      background-color: ion-theme(warning-1),
+      border-color: ion-theme(warning-7),
+      color: ion-theme(warning-7),
+    ),
+    info: (
+      background-color: ion-theme(info-1),
+      border-color: ion-theme(info-7),
+      color: ion-theme(info-7),
+    ),
+    negative: (
+      background-color: ion-theme(negative-1),
+      border-color: ion-theme(negative-7),
+      color: ion-theme(negative-7),
+    ),
+    neutral: (
+      background-color: ion-theme(neutral-2),
+      border-color: ion-theme(neutral-7),
+      color: ion-theme(neutral-7),
+    ),
+  )
 );
+
+$light-v2: map.merge(
+  $shared-base,
+  (
+    padding: 4px 8px,
+    success: (
+      background-color: ion-theme(positive-1),
+      border-color: ion-theme(positive-5),
+      color: ion-theme(positive-6),
+    ),
+    warning: (
+      background-color: ion-theme(warning-1),
+      border-color: ion-theme(warning-5),
+      color: ion-theme(warning-7),
+    ),
+    info: (
+      background-color: colors.$primary-internal-1,
+      border-color: colors.$primary-internal-4,
+      color: colors.$primary-internal-6,
+    ),
+    negative: (
+      background-color: ion-theme(negative-1),
+      border-color: ion-theme(negative-5),
+      color: ion-theme(negative-6),
+    ),
+    neutral: (
+      background-color: ion-theme(neutral-2),
+      border-color: ion-theme(neutral-5),
+      color: ion-theme(neutral-7),
+    ),
+  )
+);
+
+
+$dark: map.merge(
+  $shared-base,
+  (
+    success: (
+      background-color: ion-theme(neutral-6),
+      border-color: ion-theme(positive-4),
+      color: ion-theme(positive-4),
+    ),
+    warning: (
+      background-color: ion-theme(neutral-6),
+      border-color: ion-theme(warning-4),
+      color: ion-theme(warning-4),
+    ),
+    info: (
+      background-color: ion-theme(neutral-6),
+      border-color: ion-theme(info-5),
+      color: ion-theme(info-5),
+    ),
+    negative: (
+      background-color: ion-theme(neutral-6),
+      border-color: ion-theme(negative-4),
+      color: ion-theme(negative-4),
+    ),
+    neutral: (
+      background-color: ion-theme(neutral-6),
+      border-color: ion-theme(neutral-1),
+      color: ion-theme(neutral-1),
+    ),
+  )
+);
+$orange-light-v2: $light-v2;
 
 @include register-component(
   tag,
   (
     default: $default,
     dark: $dark,
+    'light-v2':  $light-v2,
+    'orange-light-v2': $orange-light-v2,
   )
 );
