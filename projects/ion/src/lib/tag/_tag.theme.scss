@@ -50,6 +50,7 @@ $default: map.merge(
 $light-v2: map.merge(
   $shared-base,
   (
+    padding: 4px 8px,
     success: (
       background-color: ion-theme(positive-1),
       border-color: ion-theme(positive-5),
