@@ -5,6 +5,23 @@ import { Month } from './month';
 const TOTAL_MONTHS = 12;
 const DECEMBER = 11;
 
+export const MIN_YEAR = 1;
+export const MAX_YEAR = 9999;
+
+export function createSafeDate(
+  year: number,
+  monthIndex: number,
+  day = 1,
+): Date {
+  const date = new Date(2000, 0, 1);
+  date.setFullYear(year, monthIndex, day);
+  return date;
+}
+
+function clampYear(year: number): number {
+  return Math.max(MIN_YEAR, Math.min(MAX_YEAR, year));
+}
+
 export class Calendar {
   today: Day;
   month: Month;
@@ -19,10 +36,10 @@ export class Calendar {
   ) {
     this.today = new Day(undefined, lang);
 
-    this.year = year ?? this.today.year;
+    this.year = clampYear(year ?? this.today.year);
 
     this.month = new Month(
-      new Date(this.year, (this.monthNumber ?? this.today.monthNumber) - 1),
+      createSafeDate(this.year, (this.monthNumber ?? this.today.monthNumber) - 1),
       this.lang,
     );
 
@@ -48,39 +65,54 @@ export class Calendar {
   }
 
   getMonth(monthNumber: number): Month {
-    return new Month(new Date(this.year, monthNumber - 1), this.lang);
+    return new Month(createSafeDate(this.year, monthNumber - 1), this.lang);
   }
 
   getPreviousMonth(): Month {
     if (this.month.number === 1) {
-      return new Month(new Date(this.year - 1, DECEMBER), this.lang);
+      return new Month(createSafeDate(this.year - 1, DECEMBER), this.lang);
     }
 
-    return new Month(new Date(this.year, this.month.number - 2), this.lang);
+    return new Month(
+      createSafeDate(this.year, this.month.number - 2),
+      this.lang,
+    );
   }
 
   getNextMonth(): Month {
     if (this.month.number === 12) {
-      return new Month(new Date(this.year + 1, 0), this.lang);
+      return new Month(createSafeDate(this.year + 1, 0), this.lang);
     }
 
-    return new Month(new Date(this.year, this.month.number), this.lang);
+    return new Month(createSafeDate(this.year, this.month.number), this.lang);
   }
 
   goToDate(monthNumber: number, year: number): void {
-    this.month = new Month(new Date(year, monthNumber - 1), this.lang);
-    this.year = year;
+    const safeYear = clampYear(year);
+    this.month = new Month(createSafeDate(safeYear, monthNumber - 1), this.lang);
+    this.year = safeYear;
   }
 
   goToPreviousYear(monthNumber?: number): void {
+    if (this.year <= MIN_YEAR) {
+      return;
+    }
+
     this.year -= 1;
     const targetMonth = monthNumber ?? 11;
-    this.month = new Month(new Date(this.year, targetMonth), this.lang);
+    this.month = new Month(createSafeDate(this.year, targetMonth), this.lang);
   }
 
   goToNextYear(monthNumber?: number): void {
+    if (this.year >= MAX_YEAR) {
+      return;
+    }
+
     this.year += 1;
-    this.month = new Month(new Date(this.year, monthNumber ?? 0), this.lang);
+    this.month = new Month(
+      createSafeDate(this.year, monthNumber ?? 0),
+      this.lang,
+    );
   }
 
   goToNextMonth(): void {
@@ -89,7 +121,10 @@ export class Calendar {
       return;
     }
 
-    this.month = new Month(new Date(this.year, this.month.number), this.lang);
+    this.month = new Month(
+      createSafeDate(this.year, this.month.number),
+      this.lang,
+    );
   }
 
   goToPreviousMonth(): void {
@@ -99,7 +134,7 @@ export class Calendar {
     }
 
     this.month = new Month(
-      new Date(this.year, this.month.number - 2),
+      createSafeDate(this.year, this.month.number - 2),
       this.lang,
     );
   }

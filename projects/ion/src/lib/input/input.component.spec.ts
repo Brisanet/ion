@@ -74,13 +74,22 @@ describe('IonInputComponent', () => {
   });
 
   it('should render input icon right', () => {
-    const icon = 'pencil';
+    const icon = 'calendar';
     const fixture = TestBed.createComponent(IonInputComponent);
     fixture.componentRef.setInput('iconDirection', 'right');
     fixture.componentRef.setInput('iconInput', icon);
     fixture.detectChanges();
 
+    expect(screen.getByTestId('icon-right')).toBeInTheDocument();
     expect(document.getElementById('ion-icon-' + icon)).toBeTruthy();
+  });
+
+  it('should render input icon right when inputType is password', () => {
+    const fixture = TestBed.createComponent(IonInputComponent);
+    fixture.componentRef.setInput('inputType', 'password');
+    fixture.detectChanges();
+
+    expect(document.getElementById('ion-icon-eye')).toBeTruthy();
   });
 
   it('should not render the input button as default', () => {
@@ -173,22 +182,6 @@ describe('IonInputComponent', () => {
     expect(element.value).toBe(text);
   });
 
-  it('should render input icon valid', () => {
-    const fixture = TestBed.createComponent(IonInputComponent);
-    fixture.componentRef.setInput('valid', true);
-    fixture.detectChanges();
-
-    expect(screen.getByTestId('icon-valid')).toBeInTheDocument();
-  });
-
-  it('should render input icon invalid', () => {
-    const fixture = TestBed.createComponent(IonInputComponent);
-    fixture.componentRef.setInput('invalid', true);
-    fixture.detectChanges();
-
-    expect(screen.getByTestId('icon-invalid')).toBeInTheDocument();
-  });
-
   describe('valueChange', () => {
     const mockFn = jest.fn();
     const value = 'input';
@@ -268,28 +261,88 @@ describe('IonInputComponent', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      fireEvent.click(screen.getByTestId('clear-button'));
+      const clearButton = screen
+        .getByTestId('clear-button')
+        .querySelector('button')!;
+
+      fireEvent.click(clearButton);
+      fixture.detectChanges();
 
       expect(input).toHaveValue('');
+      expect(fixture.componentInstance.value()).toBe('');
     });
 
-    it('should emit valueChange when clear button press', async () => {
+    it('should emit empty string on valueChange when clear button is pressed', async () => {
       await userEvent.type(input, value);
       fixture.detectChanges();
       await fixture.whenStable();
-      fireEvent.click(screen.getByTestId('clear-button'));
-
-      expect(mockFn).toHaveBeenCalled();
-    });
-
-    it('should emit empty value when clear button press', async () => {
-      await userEvent.type(input, value);
-      fixture.detectChanges();
-      await fixture.whenStable();
-
-      fireEvent.click(screen.getByTestId('clear-button'));
+      fireEvent.click(within(screen.getByTestId('clear-button')).getByRole('button'));
 
       expect(mockFn).toHaveBeenLastCalledWith('');
+    });
+  });
+
+  describe('Validation states, password aria-label and status icons', () => {
+    it('should apply valid and invalid classes on input container for validation states and animations', () => {
+      const fixture = TestBed.createComponent(IonInputComponent);
+      fixture.componentRef.setInput('valid', true);
+      fixture.detectChanges();
+
+      const inputDiv = screen.getByTestId('input-div');
+      expect(inputDiv).toHaveClass('valid');
+      expect(inputDiv).not.toHaveClass('invalid');
+
+      fixture.componentRef.setInput('valid', false);
+      fixture.componentRef.setInput('invalid', true);
+      fixture.detectChanges();
+
+      expect(inputDiv).toHaveClass('invalid');
+      expect(inputDiv).not.toHaveClass('valid');
+    });
+
+    it('should dynamically toggle password visibility, icon and aria-label between "Mostrar senha" and "Esconder senha"', () => {
+      const fixture = TestBed.createComponent(IonInputComponent);
+      fixture.componentRef.setInput('inputType', 'password');
+      fixture.detectChanges();
+
+      const inputElement = screen.getByTestId('input-element');
+      const toggleHost = screen.getByTestId('password-toggle');
+      const toggleButton = within(toggleHost).getByRole('button', {
+        name: 'Mostrar senha',
+      });
+
+      expect(inputElement).toHaveAttribute('type', 'password');
+      expect(document.getElementById('ion-icon-eye')).toBeInTheDocument();
+      expect(toggleButton).toBeInTheDocument();
+
+      fireEvent.click(toggleButton);
+      fixture.detectChanges();
+
+      expect(inputElement).toHaveAttribute('type', 'text');
+      expect(document.getElementById('ion-icon-eye-off')).toBeInTheDocument();
+      expect(
+        within(toggleHost).getByRole('button', { name: 'Esconder senha' }),
+      ).toBeInTheDocument();
+    });
+
+    it('should render x-close icon when invalid and check-outlined icon when valid', () => {
+      const fixture = TestBed.createComponent(IonInputComponent);
+      fixture.componentRef.setInput('invalid', true);
+      fixture.detectChanges();
+
+      const invalidIcon = screen.getByTestId('icon-validation');
+      expect(invalidIcon).toHaveClass('icon-invalid');
+      expect(document.getElementById('ion-icon-x-close')).toBeInTheDocument();
+
+      fixture.componentRef.setInput('invalid', false);
+      fixture.componentRef.setInput('valid', true);
+      fixture.detectChanges();
+
+      const validIcon = screen.getByTestId('icon-validation');
+      expect(validIcon).toHaveClass('icon-valid');
+      expect(
+        document.getElementById('ion-icon-check-outlined'),
+      ).toBeInTheDocument();
     });
   });
 });

@@ -16,38 +16,9 @@
 
   <div style="padding: 20px; display: flex; flex-direction: column; gap: 20px">
     <h1>Ion Consumer App</h1>
-  <div
-    style="
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      border: 1px solid #ccc;
-      padding: 10px;
-    "
-  >
-    <bn-form [formGroup]="formGroup" [fields]="formFields"></bn-form>
-    <ion-button label="Enviar" (click)="submitForm()"></ion-button>
-  </div>
 
   <!-- demonstração de galerias de componentes/tokens do design system -->
   <app-gallery-switcher/>
-
-  <bn-filter
-    pageTitle="Filtros de Personagens"
-    [fields]="filterFields()"
-    (applied)="handleFilterApplied($event)"
-  ></bn-filter>
-
-  <bn-about
-    [headerButton]="headerButton"
-    [pageTitle]="pageTitle"
-    [fields]="aboutFields"
-    (applied)="handleFilterApplied($event)"
-  ></bn-about>
-
-  <div style="margin-top: 20px">
-    <ion-button label="Abrir Wizard" (ionOnClick)="openWizard()"></ion-button>
-  </div>
 
   <section>
     <h2>Testes rápidos</h2>
@@ -56,16 +27,6 @@
       <div style="padding: 16px">
         <h3 style="margin-top: 0">Custom Content</h3>
         <p>{{ popoverBodyContent }}</p>
-      </div>
-    </ng-template>
-
-    <ng-template #tablePopoverTemplate let-row>
-      <div style="padding: 16px">
-        <h3 style="margin-top: 0">Confirmar Ação</h3>
-        <p>
-          Deseja realmente excluir o item: <strong>{{ row.name }}</strong
-          >?
-        </p>
       </div>
     </ng-template>
 
@@ -258,13 +219,6 @@
         state="indeterminate"
         [disabled]="true"
       ></ion-checkbox>
-    </div>
-  </section>
-
-  <section>
-    <h2>Icons</h2>
-    <div>
-      <ion-icon type="check"></ion-icon>
     </div>
   </section>
 
@@ -703,152 +657,6 @@
   </section>
 
   <section>
-    <h2>Input</h2>
-    <div
-      style="display: flex; flex-direction: column; gap: 20px; max-width: 500px"
-    >
-      <div>
-        <h3>Basic Input</h3>
-        <ion-input
-          placeholder="Enter text here..."
-          [(value)]="basicInputValue"
-        ></ion-input>
-        <p>Value: {{ basicInputValue }}</p>
-      </div>
-
-      <div>
-        <h3>Input with Left Icon</h3>
-        <ion-input
-          placeholder="Search..."
-          iconInput="search"
-          iconDirection="left"
-          [(value)]="searchInputValue"
-        ></ion-input>
-      </div>
-
-      <div>
-        <h3>Input with Right Icon</h3>
-        <ion-input
-          placeholder="Search..."
-          iconInput="search"
-          iconDirection="right"
-          inputType="text"
-          [(value)]="emailInputValue"
-        ></ion-input>
-      </div>
-
-      <div>
-        <h3>Password Input</h3>
-        <ion-input
-          placeholder="Enter password"
-          inputType="password"
-          [(value)]="passwordInputValue"
-        ></ion-input>
-      </div>
-
-      <div>
-        <h3>Input with Clear Button</h3>
-        <ion-input
-          placeholder="Type to see clear button"
-          [clearButton]="true"
-          [(value)]="basicInputValue"
-        ></ion-input>
-      </div>
-
-      <div>
-        <h3>Input with Max Length (10 chars)</h3>
-        <ion-input
-          placeholder="Max 10 characters"
-          [maxLength]="10"
-          [(value)]="inputWithMaxLength"
-        ></ion-input>
-      </div>
-
-      <div>
-        <h3>Valid Input</h3>
-        <ion-input
-          placeholder="Valid input"
-          [valid]="true"
-          value="valid@email.com"
-        ></ion-input>
-      </div>
-
-      <div>
-        <h3>Invalid Input with Error</h3>
-        <ion-input
-          placeholder="Invalid input"
-          [invalid]="true"
-          errorMsg="This field is required"
-          value="invalid"
-        ></ion-input>
-      </div>
-
-      <div>
-        <h3>Disabled Input</h3>
-        <ion-input
-          placeholder="Disabled input"
-          [disabled]="true"
-          value="Cannot edit this"
-        ></ion-input>
-      </div>
-
-      <div>
-        <h3>Readonly Input</h3>
-        <ion-input
-          placeholder="Readonly input"
-          [readonly]="true"
-          value="Read only value"
-        ></ion-input>
-      </div>
-
-      <div>
-        <h3>Input with Button</h3>
-        <ion-input
-          placeholder="Search with button"
-          [inputButton]="true"
-          [inputButtonConfig]="{
-            label: 'Search',
-            type: 'primary',
-            iconType: 'search',
-          }"
-          (clickButton)="handleInputButtonClick()"
-          [(value)]="searchInputValue"
-        ></ion-input>
-      </div>
-
-      <div>
-        <h3>Number Input</h3>
-        <ion-input placeholder="Enter number" inputType="number"></ion-input>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Typography</h2>
-    <div style="display: flex; flex-direction: column; gap: 10px">
-      <ion-heading text="Heading 1" type="h1"></ion-heading>
-      <ion-heading text="Heading 2" type="h2"></ion-heading>
-      <ion-heading text="Heading 3" type="h3"></ion-heading>
-      <ion-heading text="Heading 4" type="h4"></ion-heading>
-      <ion-heading
-        text="Heading 1 (Secondary)"
-        type="h1"
-        colorScheme="secondary"
-      ></ion-heading>
-      <ion-heading
-        text="Heading 1 (Bold)"
-        type="h1"
-        weight="bold"
-      ></ion-heading>
-      <ion-heading
-        text="Heading 1 (Small)"
-        type="h1"
-        size="small"
-      ></ion-heading>
-    </div>
-  </section>
-
-  <section>
     <h2>Triple Toggle</h2>
     <div style="display: flex; flex-direction: column; gap: 20px">
       <div>
@@ -1144,13 +952,6 @@
                 <span>{{ switchValue ? 'ON' : 'OFF' }}</span>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section>
-          <h2>Table Normal</h2>
-          <div style="display: flex; flex-direction: column; gap: 20px">
-            <ion-table [config]="tableConfig"></ion-table>
           </div>
         </section>
 
@@ -1532,24 +1333,6 @@
   </section>
 
   <section>
-    <h2>Smart Table</h2>
-    <div style="display: flex; flex-direction: column; gap: 20px">
-      <ion-smart-table
-        [config]="smartTableConfig"
-        (events)="smartTableEvents($event)"
-      ></ion-smart-table>
-    </div>
-
-    <ng-template #quantityTemplate let-row>
-      <ion-input-counter
-        [count]="row.quantity"
-        inputSize="sm"
-        (changedValue)="row.quantity = $event.newValue"
-      ></ion-input-counter>
-    </ng-template>
-  </section>
-
-  <section>
     <h2>Radio Group</h2>
     <div style="display: flex; flex-direction: column; gap: 20px">
       <ion-radio-group
@@ -1822,111 +1605,6 @@
       ></ion-button>
     </div>
   </section>
-
-  <section>
-    <h2>Date Picker</h2>
-    <div style="display: flex; flex-direction: column; gap: 30px">
-      <div>
-        <h3>Basic Date Picker</h3>
-        <ion-date-picker
-          (event)="handleDatePickerChange($event)"
-        ></ion-date-picker>
-        @if (datePickerValue.length) {
-          <p style="margin-top: 10px">
-            <strong>Selected Date:</strong> {{ datePickerValue[0] }}
-          </p>
-        }
-      </div>
-
-      <div>
-        <h3>Date Range Picker</h3>
-        <ion-date-picker
-          [rangePicker]="true"
-          (event)="handleDateRangePickerChange($event)"
-        ></ion-date-picker>
-        @if (dateRangePickerValue.length) {
-          <p style="margin-top: 10px">
-            <strong>Selected Range:</strong> {{ dateRangePickerValue[0] }} -
-            {{ dateRangePickerValue[1] }}
-          </p>
-        }
-      </div>
-
-      <div>
-        <h3>Date Range with Predefined Ranges</h3>
-        <ion-date-picker
-          [rangePicker]="true"
-          [predefinedRanges]="predefinedRanges"
-          (event)="handleDatePickerWithPredefinedChange($event)"
-        ></ion-date-picker>
-        @if (datePickerWithPredefinedValue.length) {
-          <p style="margin-top: 10px">
-            <strong>Selected Range:</strong>
-            {{ datePickerWithPredefinedValue[0] }} -
-            {{ datePickerWithPredefinedValue[1] }}
-          </p>
-        }
-      </div>
-
-      <div>
-        <h3>Date Picker with Disabled Dates (Past dates disabled)</h3>
-        <ion-date-picker
-          [disabledDate]="disabledDateExample"
-          (event)="handleDatePickerChange($event)"
-        ></ion-date-picker>
-      </div>
-
-      <div>
-        <h3>Date Picker - Custom Format (DD/MM/YYYY)</h3>
-        <ion-date-picker
-          format="DD/MM/YYYY"
-          formatInDateInput="DD/MM/YYYY"
-          (event)="handleDatePickerChange($event)"
-        ></ion-date-picker>
-      </div>
-
-      <div>
-        <h3>Date Picker - Different Directions</h3>
-        <div
-          style="
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            margin-top: 20px;
-          "
-        >
-          <div>
-            <h4>Bottom Left (Default)</h4>
-            <ion-date-picker
-              [direction]="CalendarDirection.bottomLeft"
-              (event)="handleDatePickerChange($event)"
-            ></ion-date-picker>
-          </div>
-          <div>
-            <h4>Bottom Right</h4>
-            <ion-date-picker
-              [direction]="CalendarDirection.bottomRight"
-              (event)="handleDatePickerChange($event)"
-            ></ion-date-picker>
-          </div>
-          <div>
-            <h4>Top Left</h4>
-            <ion-date-picker
-              [direction]="CalendarDirection.topLeft"
-              (event)="handleDatePickerChange($event)"
-            ></ion-date-picker>
-          </div>
-          <div>
-            <h4>Top Right</h4>
-            <ion-date-picker
-              [direction]="CalendarDirection.topRight"
-              (event)="handleDatePickerChange($event)"
-            ></ion-date-picker>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
   <section>
     <h2>Simple Menu</h2>
     <div style="display: flex; flex-direction: column; gap: 30px">
@@ -2093,63 +1771,3 @@
     </ion-card>
   </div>
 </section>
-
-<section>
-  <h2>Ion Drawer</h2>
-  <div style="display: flex; gap: 16px; flex-wrap: wrap">
-    <ion-button
-      label="Abrir Direita"
-      (click)="openDrawer('right')"
-    ></ion-button>
-    <ion-button
-      label="Abrir Esquerda"
-      (click)="openDrawer('left')"
-    ></ion-button>
-    <ion-button label="Abrir Cima" (click)="openDrawer('top')"></ion-button>
-    <ion-button
-      label="Abrir 75% Baixo"
-      (click)="openDrawer('bottom', 75)"
-    ></ion-button>
-    <ion-button
-      label="Abrir 50% (Direita)"
-      (click)="openDrawer('right', 50)"
-    ></ion-button>
-  </div>
-</section>
-
-<section>
-  <h2>Easy Edit Drawer</h2>
-  <div style="display: flex; gap: 16px; flex-wrap: wrap">
-    <ion-button label="Editar Usuário" (click)="openEditDrawer()"></ion-button>
-  </div>
-  <div style="margin-top: 10px">
-    <strong>JSON atual:</strong>
-    <pre>{{ editData() | json }}</pre>
-  </div>
-</section>
-
-<bn-edit-drawer
-  [isOpen]="isEditDrawerOpen()"
-  [loading]="simulatingLoading()"
-  [fields]="editFormFields"
-  [data]="editData()"
-  title="Editar Perfil"
-  iconTitle="pencil"
-  (ionOnSave)="saveEdit($event)"
-  (ionOnClose)="isEditDrawerOpen.set(false)"
-></bn-edit-drawer>
-
-<ion-drawer
-  [isOpen]="isDrawerOpen()"
-  [direction]="drawerDirection()"
-  [size]="drawerSize()"
-  title="Título do Drawer"
-  iconTitle="box"
-  (ionOnClose)="closeDrawer()"
-  [submitButton]="submitButton()"
-  [cancelButton]="{ label: 'Cancelar' }"
-  [secondaryButton]="secondaryButton()"
-  (ionOnSubmit)="submitDrawer()"
->
-  <bn-form [formGroup]="editFormGroup" [fields]="editFormFields"></bn-form>
-</ion-drawer>

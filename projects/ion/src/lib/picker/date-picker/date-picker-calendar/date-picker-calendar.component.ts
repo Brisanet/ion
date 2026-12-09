@@ -1,24 +1,19 @@
-
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  ElementRef,
   OnInit,
+  computed,
   effect,
+  inject,
   input,
   output,
   signal,
+  untracked,
+  viewChildren,
 } from '@angular/core';
-import {
-  FINAL_RANGE,
-  INITIAL_RANGE,
-  TOTAL_DAYS,
-  arrangeDates,
-  getFormattedDate,
-  getInitialDate,
-  isBetweenRange,
-  isSameDay,
-  isToday,
-} from '../../utils/date-picker';
+import { INITIAL_RANGE } from '../../utils/date-picker';
 import {
   Calendar,
   CalendarControlActions,
@@ -26,7 +21,29 @@ import {
   IonDatePickerCalendarComponentProps,
   UpdateLabelCalendar,
 } from '../../core';
+import {
+  CalendarKeyboardHost,
+  CalendarKeyboardNavigation,
+} from './date-picker-calendar.keyboard';
+import {
+  applyCalendarNavigation,
+  applyRangeMetadata,
+  buildCalendarWeeks,
+  buildSelectionFromCurrentDate,
+  decorateCalendarDays,
+  getActiveDayIndex,
+  getCalendarGridAriaLabel,
+  getInitialRenderDay,
+  getMonthDaysGrid,
+  getNextSelection,
+  isSelectedDay,
+  resolveSelectedDays,
+} from './utils';
 
+/**
+ * Grid de dias do date-picker: estado do mês exibido e da seleção.
+ * A navegação por teclado fica em `CalendarKeyboardNavigation`.
+ */
 @Component({
   selector: 'date-picker-calendar',
   standalone: true,
@@ -35,7 +52,9 @@ import {
   styleUrls: ['./date-picker-calendar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class IonDatePickerCalendarComponent implements OnInit {
+export class IonDatePickerCalendarComponent
+  implements OnInit, CalendarKeyboardHost
+{
   currentDate = input<IonDatePickerCalendarComponentProps['currentDate']>([]);
   lang = input<IonDatePickerCalendarComponentProps['lang']>('default');
   goToMonthInCalendar = input<string | undefined>();
@@ -43,64 +62,111 @@ export class IonDatePickerCalendarComponent implements OnInit {
   calendarControlAction = input<{ action: CalendarControlActions } | undefined>(
     undefined,
   );
+  labelledBy = input<string | null>(null);
   selectedDaysInput = input<Day[]>([]);
   rangePicker = input<boolean>(false);
   disabledDate = input<IonDatePickerCalendarComponentProps['disabledDate']>();
 
   events = output<Day[]>();
+  rangeStartSelected = output<Day>();
   updateLabelCalendar = output<UpdateLabelCalendar>();
+  focusControl = output<void>();
 
   days = signal<Day[]>([]);
+  weeks = computed(() => buildCalendarWeeks(this.days()));
   calendar = signal<Calendar | null>(null);
   selectedDaysState = signal<Day[]>([]);
+  focusedIndex = signal<number | null>(null);
+  gridAriaLabel = signal<string>('');
   finalRange = true;
 
-  private readonly calendarAction = {
-    previousYear: (): void => this.previousYear(),
-    previousMonth: (): void => this.previousMonth(),
-    nextMonth: (): void => this.nextMonth(),
-    nextYear: (): void => this.nextYear(),
-  };
+  readonly keyboard = new CalendarKeyboardNavigation(this);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly dayButtons =
+    viewChildren<ElementRef<HTMLButtonElement>>('dayBtn');
+
+  activeDayIndex = computed(() =>
+    getActiveDayIndex(this.days(), this.focusedIndex(), (d) =>
+      this.isSelectedDate(d),
+    ),
+  );
 
   constructor() {
-    effect(() => {
-      this.selectedDaysState.set([...this.selectedDaysInput()]);
-    });
+    effect(
+      () => {
+        const inputDays = this.selectedDaysInput();
+        const current = this.currentDate();
+        const isRange = this.rangePicker();
+        const lang = this.lang();
+
+        untracked(() => {
+          this.selectedDaysState.set(
+            resolveSelectedDays(inputDays, current, isRange, lang),
+          );
+          this.updateDaysRangeMetadata();
+        });
+      },
+    );
 
     effect(() => {
       const controlAction = this.calendarControlAction();
       if (controlAction) {
-        this.calendarAction[controlAction.action]();
-        this.renderDays();
+        untracked(() => this.applyControlAction(controlAction.action));
       }
     });
 
     effect(() => {
       const month = this.goToMonthInCalendar();
-      if (month && this.calendar()) {
-        this.calendar()?.goToDate(Number(month) + 1, this.calendar()!.year);
-        this.renderDays();
+      if (month !== undefined && month !== '') {
+        untracked(() => this.goToMonth(Number(month) + 1));
       }
     });
 
     effect(() => {
       const year = this.goToYearInCalendar();
-      if (year && this.calendar()) {
-        this.calendar()?.goToDate(this.calendar()!.month.number, Number(year));
-        this.renderDays();
+      if (year !== undefined && year !== '') {
+        untracked(() => this.goToYear(Number(year)));
       }
     });
   }
 
   ngOnInit(): void {
-    const initialSelected = this.selectedDaysInput();
-    if (initialSelected.length) {
-      arrangeDates(initialSelected);
-      this.selectedDaysState.set([...initialSelected]);
-    }
-
-    this.setCalendarInitialState(initialSelected);
+    this.setCalendarInitialState(this.selectedDaysInput());
     this.renderDays();
+  }
+
+  applyControlAction(action: CalendarControlActions): void {
+    applyCalendarNavigation(this.calendar(), action);
+    this.renderDays();
+  }
+
+  goToMonth(monthNumber: number): void {
+    const calendar = this.calendar();
+    if (!calendar) return;
+    calendar.goToDate(monthNumber, calendar.year);
+    this.renderDays();
+  }
+
+  goToYear(year: number): void {
+    const calendar = this.calendar();
+    if (!calendar) return;
+    calendar.goToDate(calendar.month.number, year);
+    this.renderDays();
+  }
+
+  containsFocus(): boolean {
+    return this.host.nativeElement.contains(document.activeElement);
+  }
+
+  focusedDayLabel(): string {
+    const index = this.focusedIndex();
+    const day = index === null ? undefined : this.days()[index];
+    return day ? `${day.getAriaLabel()}, botão de apertar` : '';
+  }
+
+  focusActiveDay(): void {
+    this.focusDayAt(this.activeDayIndex());
   }
 
   handleClick(dayIndex: number): void {
@@ -109,56 +175,72 @@ export class IonDatePickerCalendarComponent implements OnInit {
       return;
     }
 
-    const selectedDays = [...this.selectedDaysState()];
+    this.focusedIndex.set(dayIndex);
+    const { selection, rangeStarted } = getNextSelection(
+      [...this.selectedDaysState()],
+      day,
+      this.rangePicker(),
+    );
+    this.selectedDaysState.set(selection);
+    this.updateDaysRangeMetadata();
 
-    if (this.rangePicker()) {
-      if (!selectedDays.length || selectedDays[FINAL_RANGE]) {
-        this.selectedDaysState.set([day]);
-        return;
-      }
-
-      const range = [...selectedDays];
-      range[FINAL_RANGE] = day;
-      arrangeDates(range);
-      this.selectedDaysState.set(range);
-      this.emitEvent(range);
-      this.setDateInCalendar(range);
+    if (rangeStarted) {
+      this.rangeStartSelected.emit(day);
       return;
     }
 
-    this.selectedDaysState.set([day]);
-    this.emitEvent(this.selectedDaysState());
-    this.setDateInCalendar(this.selectedDaysState());
+    this.events.emit(selection);
+    this.setDateInCalendar(selection);
   }
 
   isSelectedDate(date: Day, isFinalOfRange?: boolean): boolean {
-    return isSameDay(
-      date,
-      isFinalOfRange
-        ? this.selectedDaysState()[FINAL_RANGE]
-        : this.selectedDaysState()[INITIAL_RANGE],
-    );
+    return isSelectedDay(date, this.selectedDaysState(), isFinalOfRange);
   }
 
-  private renderDays(): void {
+  // ---------------------------------------------------------------- CalendarKeyboardHost
+
+  exitToControl(): void {
+    this.focusControl.emit();
+  }
+
+  detectChanges(): void {
+    this.cdr.detectChanges();
+  }
+
+  focusDayAt(index: number): void {
+    if (index < 0) return;
+    this.focusedIndex.set(index);
+    this.cdr.detectChanges();
+    this.dayButtons()[index]?.nativeElement.focus();
+  }
+
+  // ---------------------------------------------------------------- privados
+
+  private updateDaysRangeMetadata(): void {
+    const currentDays = this.days();
+    if (!currentDays.length) return;
+
+    applyRangeMetadata(currentDays, this.selectedDaysState());
+    this.days.set([...currentDays]);
+  }
+
+  renderDays(): void {
     const calendar = this.calendar();
     if (!calendar) {
       return;
     }
 
-    const days = this.getMonthDaysGrid(calendar);
-    days.forEach((day) => {
-      day.isDayCurrentMonth = this.isDayMonthCurrent(calendar, day);
-      day.isToday = isToday(day, this.lang());
-      day.isBetweenRange = isBetweenRange(day, this.selectedDaysState());
-      day.isRangeInitialLimit = this.isRangeLimit(day);
-      day.isRangeFinalLimit = this.isRangeLimit(day, this.finalRange);
-      if (this.disabledDate()) {
-        day.disabled = this.disabledDate()!(day.Date);
-      }
+    const days = decorateCalendarDays(getMonthDaysGrid(calendar), {
+      calendar,
+      selected: untracked(() => this.selectedDaysState()),
+      disabledDate: untracked(() => this.disabledDate()),
+      lang: untracked(() => this.lang()),
     });
 
     this.days.set(days);
+    this.gridAriaLabel.set(
+      getCalendarGridAriaLabel(calendar.month.name, calendar.year),
+    );
 
     this.updateLabelCalendar.emit({
       month: calendar.month.name,
@@ -167,23 +249,20 @@ export class IonDatePickerCalendarComponent implements OnInit {
   }
 
   private setCalendarInitialState(selectedDays: Day[]): void {
-    const selected = [...selectedDays];
-    if (this.currentDate()?.length && !selected.length) {
-      selected[INITIAL_RANGE] = new Day(
-        getFormattedDate(this.currentDate()!, false),
+    let selected = [...selectedDays];
+    const currentDate = this.currentDate();
+    if (currentDate?.length && !selected.length) {
+      selected = buildSelectionFromCurrentDate(
+        currentDate,
         this.lang(),
+        this.rangePicker(),
       );
-      if (this.rangePicker() && this.currentDate()?.[FINAL_RANGE]) {
-        selected[FINAL_RANGE] = new Day(
-          getFormattedDate(this.currentDate()!, this.finalRange),
-          this.lang(),
-        );
-      }
       this.selectedDaysState.set(selected);
     }
 
-    const initialRenderDay = new Day(
-      getInitialDate(this.currentDate()),
+    const initialRenderDay = getInitialRenderDay(
+      selected,
+      currentDate,
       this.lang(),
     );
     this.calendar.set(
@@ -203,84 +282,5 @@ export class IonDatePickerCalendarComponent implements OnInit {
       selected[INITIAL_RANGE].monthNumber,
       selected[INITIAL_RANGE].year,
     );
-  }
-
-  private getMonthDaysGrid(calendar: Calendar): Day[] {
-    const prevMonth = calendar.getPreviousMonth();
-    const totalLastMonthFinalDays = calendar.getLastMonthFinalDays();
-    const totalDays = this.getTotalDaysForCalendar(
-      calendar,
-      totalLastMonthFinalDays,
-    );
-    const monthList = Array.from<Day>({ length: totalDays });
-
-    for (let i = totalLastMonthFinalDays; i < totalDays; i++) {
-      monthList[i] = calendar.getDay(i + 1 - totalLastMonthFinalDays);
-    }
-
-    for (let i = 0; i < totalLastMonthFinalDays; i++) {
-      const inverted = totalLastMonthFinalDays - (i + 1);
-      monthList[i] = prevMonth.getDay(prevMonth.numberOfDays - inverted);
-    }
-
-    return monthList;
-  }
-
-  private getTotalDaysForCalendar(
-    calendar: Calendar,
-    totalLastMonthFinalDays: number,
-  ): number {
-    const totalDays = calendar.month.numberOfDays + totalLastMonthFinalDays;
-
-    if (totalDays > TOTAL_DAYS.WITH_FIVE_WEEKS) {
-      return TOTAL_DAYS.WITH_SIX_WEEKS;
-    }
-
-    if (totalDays > TOTAL_DAYS.WITH_FOUR_WEEKS) {
-      return TOTAL_DAYS.WITH_FIVE_WEEKS;
-    }
-
-    return TOTAL_DAYS.WITH_FOUR_WEEKS;
-  }
-
-  private isDayMonthCurrent(calendar: Calendar, day: Day): boolean {
-    return day.monthNumber === calendar.month.number;
-  }
-
-  private isRangeLimit(date: Day, isFinalOfRange?: boolean): boolean {
-    const [DAY_NAME, RANGE_TO_AVOID, RANGE_TO_CONFIRM] = isFinalOfRange
-      ? ['sábado', INITIAL_RANGE, FINAL_RANGE]
-      : ['domingo', FINAL_RANGE, INITIAL_RANGE];
-    return (
-      (date.day === DAY_NAME &&
-        !isSameDay(date, this.selectedDaysState()[RANGE_TO_AVOID])) ||
-      isSameDay(date, this.selectedDaysState()[RANGE_TO_CONFIRM])
-    );
-  }
-
-  private previousYear(): void {
-    const calendar = this.calendar();
-    if (calendar) {
-      calendar.goToPreviousYear(calendar.month.number - 1);
-    }
-  }
-
-  private previousMonth(): void {
-    this.calendar()?.goToPreviousMonth();
-  }
-
-  private nextMonth(): void {
-    this.calendar()?.goToNextMonth();
-  }
-
-  private nextYear(): void {
-    const calendar = this.calendar();
-    if (calendar) {
-      calendar.goToNextYear(calendar.month.number - 1);
-    }
-  }
-
-  private emitEvent(selected: Day[]): void {
-    this.events.emit(selected);
   }
 }
