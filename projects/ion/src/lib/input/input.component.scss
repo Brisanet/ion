@@ -374,6 +374,7 @@ div.input {
 
   &:is(.valid, .invalid){
     box-shadow: none;
+    border-color: var(--input-base-color);
   }
 }
 
