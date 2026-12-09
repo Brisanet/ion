@@ -43,6 +43,8 @@
     data-testid="badge-multiple"
     aria-hidden="true"
   ></ion-badge>
+  }
+  @if (multiple()) {
   <span class="sr-only" data-testid="badge-multiple-sr">
     {{ selectionCountLabel() }}
   </span>

@@ -99,8 +99,11 @@ export class IonChipComponent {
 
   selectionCountLabel = computed(() => {
     const count = this.chipSelectionBadge().value;
-    if (!this.multiple() || count <= 0) {
+    if (!this.multiple()) {
       return '';
+    }
+    if (count <= 0) {
+      return 'Nenhum selecionado';
     }
     return count === 1 ? '1 selecionado' : `${count} selecionados`;
   });

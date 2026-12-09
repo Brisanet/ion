@@ -75,6 +75,18 @@ describe('ChipComponent', () => {
       '2 selecionados'
     );
     expect(liveRegion).toHaveTextContent('2 selecionados');
+
+    fixture.componentRef.setInput('options', [
+      { label: 'Option 1', selected: false },
+      { label: 'Option 2', selected: false },
+    ]);
+    fixture.detectChanges();
+
+    expect(screen.queryByTestId('badge-multiple')).not.toBeInTheDocument();
+    expect(screen.getByTestId('badge-multiple-sr')).toHaveTextContent(
+      'Nenhum selecionado'
+    );
+    expect(liveRegion).toHaveTextContent('Nenhum selecionado');
   });
 
   it('should reflect the selected state with aria-pressed when no options exist', async () => {
