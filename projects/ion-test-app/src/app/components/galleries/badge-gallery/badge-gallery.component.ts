@@ -10,6 +10,8 @@ import {
   BadgeType,
   BadgeVariant,
   ChipInGroup,
+  DropdownItem,
+  IconType,
   InfoBadgeSize,
   InfoBadgeStatus,
   InfoBadgeType,
@@ -17,7 +19,9 @@ import {
   IonChipGroupComponent,
   IonInfoBadgeComponent,
   IonInputComponent,
+  IonSelectComponent,
 } from 'ion';
+import { iconsPaths } from '../../../../../../ion/src/lib/icon/svgs/icons';
 
 interface Choice<T> {
   readonly label: string;
@@ -82,6 +86,12 @@ const INFO_STATUS_DEFAULT_TEXT: Record<InfoBadgeStatus, string> = {
   negative: 'Negativo',
 };
 
+const INFO_ICON_OPTIONS: DropdownItem[] = (
+  Object.keys(iconsPaths) as IconType[]
+)
+  .sort((a, b) => a.localeCompare(b))
+  .map((icon) => ({ label: icon, key: icon, icon }));
+
 @Component({
   selector: 'app-badge-gallery',
   imports: [
@@ -89,6 +99,7 @@ const INFO_STATUS_DEFAULT_TEXT: Record<InfoBadgeStatus, string> = {
     IonChipGroupComponent,
     IonInputComponent,
     IonInfoBadgeComponent,
+    IonSelectComponent,
   ],
   templateUrl: './badge-gallery.component.html',
   styleUrl: './badge-gallery.component.scss',
@@ -159,6 +170,9 @@ export class BadgeGalleryComponent {
     ],
     false,
   );
+
+  readonly infoIcon = signal<IconType>('check');
+  readonly infoIconOptions = INFO_ICON_OPTIONS;
 
   readonly infoSize = createChipField<InfoBadgeSize>(
     [

@@ -83,7 +83,18 @@
     color: var(--ion-neutral-6, #64748b);
   }
 
+  &__inline-options {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+
   ion-input {
+    width: min(100%, 340px);
+  }
+
+  ion-select {
     width: min(100%, 340px);
   }
 

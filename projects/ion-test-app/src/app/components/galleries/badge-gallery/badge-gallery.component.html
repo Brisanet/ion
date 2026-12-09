@@ -121,15 +121,27 @@
           ></ion-chip-group>
         </div>
 
-        <div class="control-field">
+        <div class="control-field control-field--full">
           <span class="control-field__label">
             {{ infoMode.value() === 'legend' ? 'Indicador' : 'Conteúdo' }}
           </span>
-          <ion-chip-group
-            [(chips)]="infoHasIcon.chips"
-            [required]="true"
-            (selected)="infoHasIcon.select($event)"
-          ></ion-chip-group>
+          <div class="control-field__inline-options">
+            <ion-chip-group
+              [(chips)]="infoHasIcon.chips"
+              [required]="true"
+              (selected)="infoHasIcon.select($event)"
+            ></ion-chip-group>
+            @if (infoHasIcon.value()) {
+              <ion-select
+                placeholder="Selecione um ícone"
+                [options]="infoIconOptions"
+                [value]="infoIcon()"
+                [enableSearch]="true"
+                [required]="true"
+                (valueChange)="infoIcon.set($event)"
+              ></ion-select>
+            }
+          </div>
         </div>
 
         @if (infoMode.value() === 'legend') {
@@ -180,7 +192,7 @@
             <ion-info-badge
               [type]="infoType.value()"
               [text]="infoText()"
-              [icon]="infoHasIcon.value() ? 'check' : undefined"
+              [icon]="infoHasIcon.value() ? infoIcon() : undefined"
               [aria-label]="'Status: ' + infoText()"
             ></ion-info-badge>
           } @else {
@@ -188,7 +200,7 @@
               [variant]="infoStatus.value()"
               [text]="infoText()"
               [size]="infoSize.value()"
-              [icon]="infoHasIcon.value() ? 'check' : undefined"
+              [icon]="infoHasIcon.value() ? infoIcon() : undefined"
               [aria-label]="'Status: ' + infoText()"
             ></ion-info-badge>
           }
