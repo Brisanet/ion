@@ -4,6 +4,7 @@ import {
   RenderResult,
   screen,
 } from '@testing-library/angular';
+import { ComponentFixture } from '@angular/core';
 import userEvent from '@testing-library/user-event';
 import { IonBadgeComponent } from '../badge/badge.component';
 import { IonDropdownComponent } from '../dropdown/dropdown.component';
@@ -150,19 +151,28 @@ describe('ChipComponent', () => {
 
   describe('With Dropdown', () => {
     let dropdownEvent: jest.Mock;
+    let fixture: ComponentFixture<IonChipComponent>;
 
     beforeEach(async () => {
       dropdownEvent = jest.fn();
-      const { fixture } = await sut({
+      const renderResult = await sut({
         label: 'dropdown',
         options: defaultOptions,
       });
+      fixture = renderResult.fixture;
       fixture.componentInstance.dropdownEvents.subscribe(dropdownEvent);
     });
 
-    it('should render icon semi-down when has options', async () => {
-      const icon = document.getElementById('ion-icon-semi-down');
+    it('should render icon chevron-down when has options', async () => {
+      const icon = document.getElementById('ion-icon-chevron-down');
       expect(icon).toBeInTheDocument();
+    });
+
+    it('should support semi icons as a compatibility fallback', async () => {
+      fixture.componentRef.setInput('dropdownIconStyle', 'semi');
+      fixture.detectChanges();
+
+      expect(document.getElementById('ion-icon-semi-down')).toBeInTheDocument();
     });
 
     it('should render icon semi-up when has options and click in chip', async () => {
