@@ -1,0 +1,256 @@
+@use 'scroll-area.theme';
+
+@import '../../styles/index.scss';
+@import '../../styles/themes/theme.scss';
+
+@mixin scroll-area-palette($prefix) {
+  .ion-scroll-area__rail {
+    background-color: ion-theme(#{$prefix}-track-background-color);
+  }
+
+  .ion-scroll-area__thumb-pill {
+    background-color: ion-theme(#{$prefix}-thumb-background-color);
+  }
+
+  .ion-scroll-area__track {
+    // Hover na barra/cursor aplica bn/primary/600 no cursor quando não estiver desabilitado nem em foco ativo (teclado/arraste)
+    &:hover:not(.ion-scroll-area__track--disabled):not(.ion-scroll-area__track--focused) {
+      .ion-scroll-area__rail {
+        background-color: ion-theme(#{$prefix}-hover-track-background-color);
+      }
+
+      .ion-scroll-area__thumb-pill {
+        background-color: ion-theme(#{$prefix}-hover-thumb-background-color);
+      }
+    }
+
+    // Estado visual de foco (navegação por teclado ou arraste ativo)
+    &--focused:not(.ion-scroll-area__track--disabled),
+    &:focus-visible:not(.ion-scroll-area__track--disabled) {
+      .ion-scroll-area__rail {
+        background-color: ion-theme(#{$prefix}-focus-track-background-color);
+      }
+
+      .ion-scroll-area__thumb-pill {
+        background-color: ion-theme(#{$prefix}-focus-thumb-background-color);
+      }
+    }
+
+    // Anel de foco exibido ao navegar por teclado (:focus-visible / keyboard) OU durante o arraste (--focus-ring)
+    &--focus-ring:not(.ion-scroll-area__track--disabled),
+    &:focus-visible:not(.ion-scroll-area__track--disabled) {
+      .ion-scroll-area__thumb-pill {
+        @include focus;
+        outline-color: ion-theme(#{$prefix}-focus-outline-color);
+      }
+    }
+
+    &--disabled {
+      cursor: not-allowed;
+
+      .ion-scroll-area__rail {
+        background-color: ion-theme(#{$prefix}-disabled-track-background-color);
+      }
+
+      .ion-scroll-area__thumb-pill {
+        background-color: ion-theme(#{$prefix}-disabled-thumb-background-color);
+      }
+    }
+  }
+
+  .ion-scroll-area__thumb {
+    &:hover:not(.ion-scroll-area__thumb--disabled):not(.ion-scroll-area__thumb--focused) {
+      .ion-scroll-area__thumb-pill {
+        background-color: ion-theme(#{$prefix}-hover-thumb-background-color);
+      }
+    }
+
+    &--focused:not(.ion-scroll-area__thumb--disabled),
+    &--dragging:not(.ion-scroll-area__thumb--disabled) {
+      .ion-scroll-area__thumb-pill {
+        background-color: ion-theme(#{$prefix}-focus-thumb-background-color);
+      }
+    }
+
+    &--disabled {
+      cursor: not-allowed;
+
+      .ion-scroll-area__thumb-pill {
+        background-color: ion-theme(#{$prefix}-disabled-thumb-background-color);
+      }
+    }
+  }
+}
+
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  isolation: isolate;
+
+  @include scroll-area-palette(scroll-area);
+
+  &.ion-scroll-area--orange {
+    @include scroll-area-palette(scroll-area-orange);
+  }
+
+  &.ion-scroll-area--dragging {
+    user-select: none;
+  }
+}
+
+.ion-scroll-area__viewport {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  &:focus-visible {
+    @include focus;
+  }
+
+  &--vertical {
+    overflow-y: auto;
+  }
+
+  &--horizontal {
+    overflow-x: auto;
+  }
+
+  &--disabled {
+    overflow-x: hidden;
+    overflow-y: hidden;
+  }
+}
+
+.ion-scroll-area__content {
+  min-width: 100%;
+  box-sizing: border-box;
+}
+
+// Área interativa ampliada (>= 24 px) para clique e toque
+.ion-scroll-area__track {
+  position: absolute;
+  z-index: ion-theme(scroll-area-z-index);
+  background: transparent;
+  box-sizing: border-box;
+  user-select: none;
+  touch-action: none;
+
+  &:focus {
+    outline: none;
+  }
+
+  &--vertical {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: ion-theme(scroll-area-hit-area-size);
+    min-width: ion-theme(scroll-area-hit-area-size);
+    min-height: ion-theme(scroll-area-hit-area-size);
+
+    &.ion-scroll-area__track--with-corner {
+      bottom: ion-theme(scroll-area-thickness);
+    }
+  }
+
+  &--horizontal {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: ion-theme(scroll-area-hit-area-size);
+    min-height: ion-theme(scroll-area-hit-area-size);
+    min-width: ion-theme(scroll-area-hit-area-size);
+
+    &.ion-scroll-area__track--with-corner {
+      right: ion-theme(scroll-area-thickness);
+    }
+  }
+}
+
+// Trilha visual de 8 px com radius/full
+.ion-scroll-area__rail {
+  position: absolute;
+  border-radius: ion-theme(scroll-area-border-radius);
+  pointer-events: none;
+  box-sizing: border-box;
+  transition: background-color 150ms ease;
+
+  &--vertical {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: ion-theme(scroll-area-thickness);
+  }
+
+  &--horizontal {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: ion-theme(scroll-area-thickness);
+  }
+}
+
+// Área interativa do cursor (>= 24 px x 24 px)
+.ion-scroll-area__thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: transparent;
+  cursor: grab;
+  will-change: transform;
+  box-sizing: border-box;
+
+  &--vertical {
+    width: ion-theme(scroll-area-hit-area-size);
+    min-width: ion-theme(scroll-area-hit-area-size);
+    min-height: ion-theme(scroll-area-hit-area-size);
+  }
+
+  &--horizontal {
+    height: ion-theme(scroll-area-hit-area-size);
+    min-height: ion-theme(scroll-area-hit-area-size);
+    min-width: ion-theme(scroll-area-hit-area-size);
+  }
+
+  &--dragging {
+    cursor: grabbing;
+  }
+}
+
+// Cursor visual de 8 px com radius/full
+.ion-scroll-area__thumb-pill {
+  position: absolute;
+  border-radius: ion-theme(scroll-area-border-radius);
+  pointer-events: none;
+  box-sizing: border-box;
+  transition: background-color 150ms ease;
+
+  &--vertical {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: ion-theme(scroll-area-thickness);
+  }
+
+  &--horizontal {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: ion-theme(scroll-area-thickness);
+  }
+}

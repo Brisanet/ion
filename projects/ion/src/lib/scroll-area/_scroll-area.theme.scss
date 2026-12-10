@@ -1,0 +1,87 @@
+@import '../../styles/themes/theme.scss';
+
+$default: (
+  thickness: 8px,
+  hit-area-size: 24px,
+  border-radius: 9999px, // radius/full
+  z-index: 2,
+  track-background-color: ion-theme(neutral-2),
+  thumb-background-color: ion-theme(neutral-6),
+  hover: (
+    track-background-color: ion-theme(neutral-2),
+    thumb-background-color: ion-theme(primary-6), // bn/primary/600
+  ),
+  focus: (
+    track-background-color: ion-theme(neutral-2),
+    thumb-background-color: ion-theme(primary-7),
+    outline-color: ion-theme(primary-5),
+  ),
+  disabled: (
+    track-background-color: ion-theme(neutral-2),
+    thumb-background-color: ion-theme(neutral-4),
+  ),
+  orange: (
+    track-background-color: ion-theme(neutral-2),
+    thumb-background-color: ion-theme(neutral-6),
+    hover: (
+      track-background-color: ion-theme(neutral-2),
+      thumb-background-color: var(--ion-orange-6, #{ion-theme(primary-6)}),
+    ),
+    focus: (
+      track-background-color: ion-theme(neutral-2),
+      thumb-background-color: var(--ion-orange-7, #{ion-theme(primary-7)}),
+      outline-color: var(--ion-orange-5, #{ion-theme(primary-5)}),
+    ),
+    disabled: (
+      track-background-color: ion-theme(neutral-2),
+      thumb-background-color: ion-theme(neutral-4),
+    ),
+  ),
+);
+
+$dark: (
+  thickness: 8px,
+  hit-area-size: 24px,
+  border-radius: 9999px, // radius/full
+  z-index: 2,
+  track-background-color: ion-theme(neutral-8),
+  thumb-background-color: ion-theme(neutral-4),
+  hover: (
+    track-background-color: ion-theme(neutral-8),
+    thumb-background-color: ion-theme(primary-6), // bn/primary/600 (>= 3:1 sobre neutral-8)
+  ),
+  focus: (
+    track-background-color: ion-theme(neutral-8),
+    thumb-background-color: ion-theme(primary-5),
+    outline-color: ion-theme(primary-4),
+  ),
+  disabled: (
+    track-background-color: ion-theme(neutral-7),
+    thumb-background-color: ion-theme(neutral-6),
+  ),
+  orange: (
+    track-background-color: ion-theme(neutral-8),
+    thumb-background-color: ion-theme(neutral-4),
+    hover: (
+      track-background-color: ion-theme(neutral-8),
+      thumb-background-color: var(--ion-orange-6, #{ion-theme(primary-6)}),
+    ),
+    focus: (
+      track-background-color: ion-theme(neutral-8),
+      thumb-background-color: var(--ion-orange-5, #{ion-theme(primary-5)}),
+      outline-color: var(--ion-orange-4, #{ion-theme(primary-4)}),
+    ),
+    disabled: (
+      track-background-color: ion-theme(neutral-7),
+      thumb-background-color: ion-theme(neutral-6),
+    ),
+  ),
+);
+
+@include register-component(
+  scroll-area,
+  (
+    default: $default,
+    dark: $dark,
+  )
+);
