@@ -6,6 +6,9 @@
     [value]="value()"
     class="ion-checkbox"
     type="checkbox"
+    [attr.aria-checked]="
+      state() === 'indeterminate' ? 'mixed' : state() === 'checked'
+    "
     (click)="changeState()"
     #checkBox
   />

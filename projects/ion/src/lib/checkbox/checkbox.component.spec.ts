@@ -123,6 +123,7 @@ describe('CheckboxComponent', () => {
       '[data-testid="ion-checkbox"]',
     );
     expect(checkbox.indeterminate).toBe(true);
+    expect(checkbox).toHaveAttribute('aria-checked', 'mixed');
   });
 
   it('should render disabled checkbox', () => {
