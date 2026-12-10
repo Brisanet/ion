@@ -4,9 +4,12 @@ $default: (
   size: 16px,
   margin: 4px,
   border-radius: 4px,
+  gap: 8px,
+  transition: 300ms ease-out,
   enabled: (
     background-color: ion-theme(neutral-1),
     border-color: ion-theme(neutral-5),
+    focus-border-color: ion-theme(primary-5),
     hover: (
       background-color: ion-theme(neutral-1),
       shadow-color: ion-theme(primary-2),
@@ -23,6 +26,7 @@ $default: (
       icon-color: ion-theme(primary-1),
       hover-background-color: ion-theme(primary-5),
       active-background-color: ion-theme(primary-7),
+      focus-background-color: ion-theme(primary-6),
     ),
   ),
   disabled: (
@@ -42,7 +46,15 @@ $default: (
       background-color: ion-theme(primary-5),
       icon-color: ion-theme(primary-1),
     ),
+    active: (
+      background-color: ion-theme(primary-7),
+      icon-color: ion-theme(primary-1),
+    ),
+    focus: (
+      background-color: ion-theme(primary-6),
+    ),
     disabled: (
+      background-color: ion-theme(neutral-2),
       icon-color: ion-theme(neutral-4),
     ),
   ),
@@ -60,9 +72,12 @@ $dark: (
   size: 16px,
   margin: 4px,
   border-radius: 4px,
+  gap: 8px,
+  transition: 300ms ease-out,
   enabled: (
     background-color: transparent,
     border-color: ion-theme(neutral-1),
+    focus-border-color: ion-theme(primary-5),
     hover: (
       background-color: ion-theme(neutral-1),
       shadow-color: ion-theme(primary-2),
@@ -79,6 +94,7 @@ $dark: (
       icon-color: ion-theme(primary-1),
       hover-background-color: ion-theme(primary-5),
       active-background-color: ion-theme(primary-7),
+      focus-background-color: ion-theme(primary-6),
     ),
   ),
   disabled: (
@@ -98,7 +114,15 @@ $dark: (
       background-color: ion-theme(primary-5),
       icon-color: ion-theme(primary-1),
     ),
+    active: (
+      background-color: ion-theme(primary-7),
+      icon-color: ion-theme(primary-1),
+    ),
+    focus: (
+      background-color: ion-theme(primary-6),
+    ),
     disabled: (
+      background-color: ion-theme(neutral-6),
       icon-color: ion-theme(neutral-3),
     ),
   ),
@@ -112,10 +136,152 @@ $dark: (
   ),
 );
 
+$light-v2: (
+  size: 16px,
+  margin: 4px,
+  border-radius: 4px,
+  gap: 8px,
+  transition: 300ms ease-out,
+  enabled: (
+    background-color: ion-theme(primary-1),
+    border-color: ion-theme(neutral-5),
+    focus-border-color: ion-theme(primary-5),
+    hover: (
+      background-color: ion-theme(primary-1),
+      shadow-color: transparent,
+      border-color: ion-theme(primary-8),
+      icon-color: transparent,
+    ),
+    active: (
+      background-color: ion-theme(primary-1),
+      border-color: ion-theme(primary-4),
+      shadow-color: ion-theme(primary-4),
+      icon-color: transparent,
+    ),
+    checked: (
+      background-color: ion-theme(primary-6),
+      icon-color: ion-theme(primary-1),
+      hover-background-color: ion-theme(primary-8),
+      active-background-color: ion-theme(primary-4),
+      focus-background-color: ion-theme(primary-6),
+    ),
+  ),
+  disabled: (
+    background-color: ion-theme(neutral-3),
+    border-color: ion-theme(neutral-4),
+    icon-color: ion-theme(neutral-5),
+    checked: (
+      background-color: ion-theme(neutral-3),
+      icon-color: ion-theme(neutral-5),
+    ),
+  ),
+  indeterminate: (
+    background-color: ion-theme(primary-6),
+    border-radius: 4px,
+    icon-color: ion-theme(primary-1),
+    hover: (
+      background-color: ion-theme(primary-8),
+      icon-color: ion-theme(primary-1),
+    ),
+    active: (
+      background-color: ion-theme(primary-4),
+      shadow-color: ion-theme(primary-4),
+      icon-color: ion-theme(primary-1),
+    ),
+    focus: (
+      background-color: ion-theme(primary-6),
+    ),
+    disabled: (
+      background-color: ion-theme(neutral-3),
+      icon-color: ion-theme(neutral-5),
+    ),
+  ),
+  label: (
+    font-size: 14px,
+    line-height: 20px,
+    color: ion-theme(neutral-8),
+    disabled: (
+      text-color: ion-theme(neutral-6),
+    ),
+  ),
+);
+
+$orange-light-v2: (
+  size: 16px,
+  margin: 4px,
+  border-radius: 4px,
+  gap: 8px,
+  transition: 300ms ease-out,
+  enabled: (
+    background-color: ion-theme(primary-1),
+    border-color: ion-theme(neutral-5),
+    focus-border-color: ion-theme(primary-6),
+    hover: (
+      background-color: ion-theme(primary-1),
+      shadow-color: transparent,
+      border-color: ion-theme(primary-8),
+      icon-color: transparent,
+    ),
+    active: (
+      background-color: ion-theme(primary-1),
+      border-color: ion-theme(primary-7),
+      shadow-color: ion-theme(primary-4),
+      icon-color: transparent,
+    ),
+    checked: (
+      background-color: ion-theme(primary-6),
+      icon-color: ion-theme(primary-1),
+      hover-background-color: ion-theme(primary-8),
+      active-background-color: ion-theme(primary-7),
+      focus-background-color: ion-theme(primary-6),
+    ),
+  ),
+  disabled: (
+    background-color: ion-theme(neutral-3),
+    border-color: ion-theme(neutral-4),
+    icon-color: ion-theme(neutral-5),
+    checked: (
+      background-color: ion-theme(neutral-3),
+      icon-color: ion-theme(neutral-5),
+    ),
+  ),
+  indeterminate: (
+    background-color: ion-theme(primary-6),
+    border-radius: 4px,
+    icon-color: ion-theme(primary-1),
+    hover: (
+      background-color: ion-theme(primary-8),
+      icon-color: ion-theme(primary-1),
+    ),
+    active: (
+      background-color: ion-theme(primary-7),
+      shadow-color: ion-theme(primary-4),
+      icon-color: ion-theme(primary-1),
+    ),
+    focus: (
+      background-color: ion-theme(primary-6),
+    ),
+    disabled: (
+      background-color: ion-theme(neutral-3),
+      icon-color: ion-theme(neutral-5),
+    ),
+  ),
+  label: (
+    font-size: 14px,
+    line-height: 20px,
+    color: ion-theme(neutral-8),
+    disabled: (
+      text-color: ion-theme(neutral-6),
+    ),
+  ),
+);
+
 @include register-component(
   checkbox,
   (
     default: $default,
     dark: $dark,
+    light-v2: $light-v2,
+    orange-light-v2: $orange-light-v2,
   )
 );
