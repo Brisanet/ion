@@ -1,81 +1,142 @@
-@import '../../styles/themes/theme.scss';
+@use 'sass:map';
+@use '../../styles/themes/theme.scss' as *;
 
-$default: (
+$shared-base: (
   thickness: 8px,
+  inset: 4px,
   hit-area-size: 24px,
-  border-radius: 9999px, // radius/full
   z-index: 2,
-  track-background-color: ion-theme(neutral-2),
-  thumb-background-color: ion-theme(neutral-6),
-  hover: (
-    track-background-color: ion-theme(neutral-2),
-    thumb-background-color: ion-theme(primary-6), // bn/primary/600
-  ),
-  focus: (
-    track-background-color: ion-theme(neutral-2),
-    thumb-background-color: ion-theme(primary-7),
-    outline-color: ion-theme(primary-5),
-  ),
-  disabled: (
-    track-background-color: ion-theme(neutral-2),
-    thumb-background-color: ion-theme(neutral-4),
-  ),
-  orange: (
-    track-background-color: ion-theme(neutral-2),
-    thumb-background-color: ion-theme(neutral-6),
-    hover: (
-      track-background-color: ion-theme(neutral-2),
-      thumb-background-color: var(--ion-orange-6, #{ion-theme(primary-6)}),
-    ),
-    focus: (
-      track-background-color: ion-theme(neutral-2),
-      thumb-background-color: var(--ion-orange-7, #{ion-theme(primary-7)}),
-      outline-color: var(--ion-orange-5, #{ion-theme(primary-5)}),
-    ),
-    disabled: (
-      track-background-color: ion-theme(neutral-2),
-      thumb-background-color: ion-theme(neutral-4),
-    ),
+  rounding: (
+    full: 9999px,
   ),
 );
 
-$dark: (
-  thickness: 8px,
-  hit-area-size: 24px,
-  border-radius: 9999px, // radius/full
-  z-index: 2,
-  track-background-color: ion-theme(neutral-8),
-  thumb-background-color: ion-theme(neutral-4),
-  hover: (
-    track-background-color: ion-theme(neutral-8),
-    thumb-background-color: ion-theme(primary-6), // bn/primary/600 (>= 3:1 sobre neutral-8)
-  ),
-  focus: (
-    track-background-color: ion-theme(neutral-8),
-    thumb-background-color: ion-theme(primary-5),
-    outline-color: ion-theme(primary-4),
-  ),
-  disabled: (
-    track-background-color: ion-theme(neutral-7),
-    thumb-background-color: ion-theme(neutral-6),
-  ),
-  orange: (
-    track-background-color: ion-theme(neutral-8),
-    thumb-background-color: ion-theme(neutral-4),
+// Light v1 (Blue) — neutral-4 (#ced2db) track; primary-6 (#0858ce) = 4.21:1
+$default: map.merge(
+  $shared-base,
+  (
+    track-background-color: ion-theme(neutral-4),
+    track-border-color: transparent,
+    thumb-background-color: ion-theme(neutral-7),
     hover: (
-      track-background-color: ion-theme(neutral-8),
-      thumb-background-color: var(--ion-orange-6, #{ion-theme(primary-6)}),
+      track-background-color: ion-theme(neutral-4),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(primary-6), // bn/primary/600
     ),
     focus: (
-      track-background-color: ion-theme(neutral-8),
-      thumb-background-color: var(--ion-orange-5, #{ion-theme(primary-5)}),
-      outline-color: var(--ion-orange-4, #{ion-theme(primary-4)}),
+      track-background-color: ion-theme(neutral-4),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(primary-6),
+      ring-color: ion-theme(primary-5),
+      offset-color: ion-theme(neutral-1),
+    ),
+    active: (
+      track-background-color: ion-theme(neutral-4),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(primary-7),
+    ),
+    disabled: (
+      track-background-color: ion-theme(neutral-3),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(neutral-5),
+    ),
+  )
+);
+
+// Dark (Blue) — neutral-6 (#222222) track with neutral-4 (#383838) inset border; primary-4 (#5681ff) = 4.53:1
+$dark: map.merge(
+  $shared-base,
+  (
+    track-background-color: ion-theme(neutral-6),
+    track-border-color: ion-theme(neutral-4),
+    thumb-background-color: ion-theme(neutral-3),
+    hover: (
+      track-background-color: ion-theme(neutral-6),
+      track-border-color: ion-theme(neutral-4),
+      thumb-background-color: ion-theme(primary-4),
+    ),
+    focus: (
+      track-background-color: ion-theme(neutral-6),
+      track-border-color: ion-theme(neutral-4),
+      thumb-background-color: ion-theme(primary-4),
+      ring-color: ion-theme(primary-4),
+      offset-color: ion-theme(neutral-7),
+    ),
+    active: (
+      track-background-color: ion-theme(neutral-6),
+      track-border-color: ion-theme(neutral-4),
+      thumb-background-color: ion-theme(primary-3),
     ),
     disabled: (
       track-background-color: ion-theme(neutral-7),
-      thumb-background-color: ion-theme(neutral-6),
+      track-border-color: ion-theme(neutral-5),
+      thumb-background-color: ion-theme(neutral-4),
     ),
-  ),
+  )
+);
+
+// Blue v2 — focus uses primary-5 (#0858ce) thumb + primary-4 (#126aeb) track ring (4.21:1 on neutral-4 #ced2db)
+$light-v2: map.merge(
+  $shared-base,
+  (
+    track-background-color: ion-theme(neutral-4),
+    track-border-color: transparent,
+    thumb-background-color: ion-theme(neutral-7),
+    hover: (
+      track-background-color: ion-theme(neutral-4),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(primary-6), // bn/primary/600
+    ),
+    focus: (
+      track-background-color: ion-theme(neutral-4),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(primary-5),
+      ring-color: ion-theme(primary-4),
+      offset-color: ion-theme(neutral-1),
+    ),
+    active: (
+      track-background-color: ion-theme(neutral-4),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(primary-7),
+    ),
+    disabled: (
+      track-background-color: ion-theme(neutral-3),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(neutral-5),
+    ),
+  )
+);
+
+// Orange v2 — neutral-1 (#fcfcfd) fill keeps primary-6 (#ff5022) at 3.19:1; neutral-4 inset border ensures track visibility
+$orange-light-v2: map.merge(
+  $shared-base,
+  (
+    track-background-color: ion-theme(neutral-1),
+    track-border-color: ion-theme(neutral-4),
+    thumb-background-color: ion-theme(neutral-6),
+    hover: (
+      track-background-color: ion-theme(neutral-1),
+      track-border-color: ion-theme(neutral-4),
+      thumb-background-color: ion-theme(primary-6), // bn/primary/600
+    ),
+    focus: (
+      track-background-color: ion-theme(neutral-1),
+      track-border-color: ion-theme(neutral-4),
+      thumb-background-color: ion-theme(primary-6),
+      ring-color: ion-theme(primary-6),
+      offset-color: ion-theme(neutral-1),
+    ),
+    active: (
+      track-background-color: ion-theme(neutral-1),
+      track-border-color: ion-theme(neutral-4),
+      thumb-background-color: ion-theme(primary-7),
+    ),
+    disabled: (
+      track-background-color: ion-theme(neutral-3),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(neutral-5),
+    ),
+  )
 );
 
 @include register-component(
@@ -83,5 +144,7 @@ $dark: (
   (
     default: $default,
     dark: $dark,
+    'light-v2': $light-v2,
+    'orange-light-v2': $orange-light-v2,
   )
 );

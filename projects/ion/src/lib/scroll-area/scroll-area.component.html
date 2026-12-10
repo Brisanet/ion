@@ -1,111 +1,62 @@
 <div
   #viewport
+  cdkScrollable
   class="ion-scroll-area__viewport"
   [attr.id]="viewportId()"
-  [class.ion-scroll-area__viewport--vertical]="canScrollVertical() && !disabled()"
-  [class.ion-scroll-area__viewport--horizontal]="canScrollHorizontal() && !disabled()"
-  [class.ion-scroll-area__viewport--disabled]="disabled()"
+  [class.ion-scroll-area__viewport--vertical]="canScroll('vertical') && !disabled()"
+  [class.ion-scroll-area__viewport--horizontal]="canScroll('horizontal') && !disabled()"
+  [class.ion-scroll-area__viewport--reserve-vertical]="reserveSpace() && hasVerticalBar()"
+  [class.ion-scroll-area__viewport--reserve-horizontal]="reserveSpace() && hasHorizontalBar()"
+  [class.disabled]="disabled()"
   [attr.tabindex]="disabled() ? null : viewportTabIndex()"
-  data-testid="ion-scroll-area-viewport"
-  (scroll)="onViewportScroll()"
+  data-testid="scroll-area-viewport"
+  (scroll)="handleScroll()"
 >
   <div
     #content
     class="ion-scroll-area__content"
-    data-testid="ion-scroll-area-content"
+    [class.ion-scroll-area__content--horizontal]="canScroll('horizontal')"
+    data-testid="scroll-area-content"
   >
     <ng-content></ng-content>
   </div>
 </div>
 
-@if (showVerticalBar()) {
+@for (bar of scrollbars(); track bar.direction) {
   <div
-    #verticalTrack
+    #scrollbarElement
     role="scrollbar"
-    aria-orientation="vertical"
-    aria-valuemin="0"
+    [class]="'ion-scroll-area__scrollbar ion-scroll-area__scrollbar--' + bar.direction"
+    [class.ion-scroll-area__scrollbar--corner]="hasCorner()"
+    [class.focused]="!bar.disabled && focusedDirection() === bar.direction"
+    [class.dragging]="!bar.disabled && draggingDirection() === bar.direction"
+    [class.disabled]="bar.disabled"
+    [attr.data-direction]="bar.direction"
     [attr.aria-controls]="viewportId()"
-    [attr.aria-valuemax]="maxScrollTop()"
-    [attr.aria-valuenow]="ariaValueNowVertical()"
-    [attr.aria-disabled]="isVerticalBarDisabled() ? 'true' : 'false'"
-    [attr.aria-label]="verticalBarAriaLabel()"
-    [attr.tabindex]="isVerticalBarDisabled() ? null : barTabIndex()"
-    class="ion-scroll-area__track ion-scroll-area__track--vertical"
-    [class.ion-scroll-area__track--with-corner]="hasBothBars()"
-    [class.ion-scroll-area__track--focused]="showVerticalFocusState()"
-    [class.ion-scroll-area__track--focus-ring]="showVerticalFocusRing()"
-    [class.ion-scroll-area__track--disabled]="isVerticalBarDisabled()"
-    data-testid="ion-scroll-area-track-vertical"
-    (focus)="onBarFocus('vertical')"
-    (blur)="onBarBlur($event, 'vertical')"
-    (keydown)="onBarKeydown($event, 'vertical')"
-    (pointerdown)="onTrackPointerDown($event, 'vertical')"
+    [attr.aria-orientation]="bar.direction"
+    [attr.aria-label]="bar.ariaLabel"
+    aria-valuemin="0"
+    [attr.aria-valuemax]="bar.maxScroll"
+    [attr.aria-valuenow]="bar.valueNow"
+    [attr.aria-disabled]="bar.disabled ? 'true' : null"
+    [attr.tabindex]="bar.disabled ? null : barTabIndex()"
+    [attr.data-testid]="'scroll-area-bar-' + bar.direction"
+    (focus)="handleBarFocus(bar.direction)"
+    (blur)="handleBarBlur(bar.direction)"
+    (keydown)="handleBarKeydown($event, bar.direction)"
+    (pointerdown)="handleTrackPointerDown($event, bar.direction)"
   >
     <div
-      class="ion-scroll-area__rail ion-scroll-area__rail--vertical"
-      data-testid="ion-scroll-area-rail-vertical"
+      class="ion-scroll-area__thumb"
+      [style.height.px]="bar.direction === 'vertical' ? bar.thumbSize : null"
+      [style.width.px]="bar.direction === 'horizontal' ? bar.thumbSize : null"
+      [style.transform]="
+        bar.direction === 'vertical'
+          ? 'translate3d(0, ' + bar.thumbOffset + 'px, 0)'
+          : 'translate3d(' + bar.thumbOffset + 'px, 0, 0)'
+      "
+      [attr.data-testid]="'scroll-area-thumb-' + bar.direction"
+      (pointerdown)="handleThumbPointerDown($event, bar.direction)"
     ></div>
-
-    <div
-      class="ion-scroll-area__thumb ion-scroll-area__thumb--vertical"
-      [class.ion-scroll-area__thumb--dragging]="draggingAxis() === 'vertical'"
-      [class.ion-scroll-area__thumb--focused]="showVerticalFocusState()"
-      [class.ion-scroll-area__thumb--disabled]="isVerticalBarDisabled()"
-      [style.height.px]="verticalThumbSize()"
-      [style.transform]="'translate3d(0, ' + verticalThumbOffset() + 'px, 0)'"
-      data-testid="ion-scroll-area-thumb-vertical"
-      (pointerdown)="onThumbPointerDown($event, 'vertical')"
-    >
-      <div
-        class="ion-scroll-area__thumb-pill ion-scroll-area__thumb-pill--vertical"
-        data-testid="ion-scroll-area-thumb-pill-vertical"
-      ></div>
-    </div>
-  </div>
-}
-
-@if (showHorizontalBar()) {
-  <div
-    #horizontalTrack
-    role="scrollbar"
-    aria-orientation="horizontal"
-    aria-valuemin="0"
-    [attr.aria-controls]="viewportId()"
-    [attr.aria-valuemax]="maxScrollLeft()"
-    [attr.aria-valuenow]="ariaValueNowHorizontal()"
-    [attr.aria-disabled]="isHorizontalBarDisabled() ? 'true' : 'false'"
-    [attr.aria-label]="horizontalBarAriaLabel()"
-    [attr.tabindex]="isHorizontalBarDisabled() ? null : barTabIndex()"
-    class="ion-scroll-area__track ion-scroll-area__track--horizontal"
-    [class.ion-scroll-area__track--with-corner]="hasBothBars()"
-    [class.ion-scroll-area__track--focused]="showHorizontalFocusState()"
-    [class.ion-scroll-area__track--focus-ring]="showHorizontalFocusRing()"
-    [class.ion-scroll-area__track--disabled]="isHorizontalBarDisabled()"
-    data-testid="ion-scroll-area-track-horizontal"
-    (focus)="onBarFocus('horizontal')"
-    (blur)="onBarBlur($event, 'horizontal')"
-    (keydown)="onBarKeydown($event, 'horizontal')"
-    (pointerdown)="onTrackPointerDown($event, 'horizontal')"
-  >
-    <div
-      class="ion-scroll-area__rail ion-scroll-area__rail--horizontal"
-      data-testid="ion-scroll-area-rail-horizontal"
-    ></div>
-
-    <div
-      class="ion-scroll-area__thumb ion-scroll-area__thumb--horizontal"
-      [class.ion-scroll-area__thumb--dragging]="draggingAxis() === 'horizontal'"
-      [class.ion-scroll-area__thumb--focused]="showHorizontalFocusState()"
-      [class.ion-scroll-area__thumb--disabled]="isHorizontalBarDisabled()"
-      [style.width.px]="horizontalThumbSize()"
-      [style.transform]="'translate3d(' + horizontalThumbOffset() + 'px, 0, 0)'"
-      data-testid="ion-scroll-area-thumb-horizontal"
-      (pointerdown)="onThumbPointerDown($event, 'horizontal')"
-    >
-      <div
-        class="ion-scroll-area__thumb-pill ion-scroll-area__thumb-pill--horizontal"
-        data-testid="ion-scroll-area-thumb-pill-horizontal"
-      ></div>
-    </div>
   </div>
 }

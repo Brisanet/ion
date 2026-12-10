@@ -1,14 +1,37 @@
-export type IonScrollAreaAxes = 'vertical' | 'horizontal' | 'both';
+import { EventEmitter } from '@angular/core';
+import { DirectionType } from './direction';
 
-export type IonScrollAreaAxis = 'vertical' | 'horizontal';
+export type ScrollAreaAxes = DirectionType | 'both';
 
-export type IonScrollAreaTheme = 'blue' | 'orange';
+export type ScrollAreaOverflow = 'hide' | 'disabled';
 
-export type IonScrollAreaNoOverflowBehavior = 'hide' | 'disabled';
+export const ScrollAreaConfig = {
+  thickness: 8,
+  inset: 4,
+  minHitArea: 24,
+  overflowTolerance: 1,
+  keyboardStep: 40,
+  pageScrollFactor: 0.9,
+} as const;
 
-export interface IonScrollAreaScrollEvent {
+export interface ScrollAreaEvent {
   scrollTop: number;
   scrollLeft: number;
   maxScrollTop: number;
   maxScrollLeft: number;
+}
+
+export interface IonScrollAreaProps {
+  id?: string;
+  axes?: ScrollAreaAxes;
+  disabled?: boolean;
+  reserveSpace?: boolean;
+  overflowBehavior?: ScrollAreaOverflow;
+  minThumbSize?: number;
+  pageScrollFactor?: number;
+  viewportTabIndex?: number | null;
+  barTabIndex?: number | null;
+  verticalAriaLabel?: string;
+  horizontalAriaLabel?: string;
+  ionOnScroll?: EventEmitter<ScrollAreaEvent>;
 }
