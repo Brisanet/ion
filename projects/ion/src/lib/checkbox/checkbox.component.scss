@@ -24,26 +24,47 @@
 .ion-checkbox {
   position: relative;
   box-sizing: border-box;
-  width: ion-theme(checkbox-size);
-  height: ion-theme(checkbox-size);
-  margin: ion-theme(checkbox-margin);
-  border-radius: ion-theme(checkbox-border-radius);
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
   transition:
     background-color ion-theme(checkbox-transition),
     border-color ion-theme(checkbox-transition),
     box-shadow ion-theme(checkbox-transition);
 
+  &::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 1px solid ion-theme(checkbox-enabled-border-color);
+    border-radius: ion-theme(checkbox-border-radius);
+    background-color: ion-theme(checkbox-enabled-background-color);
+    transition:
+      background-color ion-theme(checkbox-transition),
+      border-color ion-theme(checkbox-transition),
+      box-shadow ion-theme(checkbox-transition);
+  }
+
   &::after {
     content: '';
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    top: 4px;
+    left: 4px;
+    width: 16px;
+    height: 16px;
     opacity: 0;
     transition:
       opacity ion-theme(checkbox-transition),
@@ -52,116 +73,160 @@
 }
 
 .ion-checkbox:enabled {
-  appearance: none;
-  border: 1px solid ion-theme(checkbox-enabled-border-color);
-  background: ion-theme(checkbox-enabled-background-color);
-  cursor: pointer;
-
   &:hover {
-    background-color: ion-theme(checkbox-enabled-hover-background-color);
-    box-shadow: 0 0 2px 2px ion-theme(checkbox-enabled-hover-shadow-color);
-    border-color: ion-theme(checkbox-enabled-hover-border-color);
+    &::before {
+      background-color: ion-theme(checkbox-enabled-hover-background-color);
+      box-shadow: 0 0 2px 2px
+        ion-theme(checkbox-enabled-hover-shadow-color);
+      border-color: ion-theme(checkbox-enabled-hover-border-color);
+    }
+
     @include setBackgroundChecked(checkbox-enabled-hover-icon-color);
   }
 
   &:active:not(:checked):not(:indeterminate) {
-    box-shadow: 0 0 7px 0 ion-theme(checkbox-enabled-active-shadow-color);
-    background-color: ion-theme(checkbox-enabled-active-background-color);
-    border-color: ion-theme(checkbox-enabled-active-border-color);
+    &::before {
+      box-shadow: 0 0 7px 0
+        ion-theme(checkbox-enabled-active-shadow-color);
+      background-color: ion-theme(checkbox-enabled-active-background-color);
+      border-color: ion-theme(checkbox-enabled-active-border-color);
+    }
+
     @include setBackgroundChecked(checkbox-enabled-active-icon-color);
   }
 
   &:active:is(:checked, :indeterminate) {
-    box-shadow: none;
+    &::before {
+      box-shadow: none;
+    }
   }
 
   &:focus-visible {
-    @include focus;
-    border-color: ion-theme(checkbox-enabled-focus-border-color);
+    &::before {
+      @include focus;
+      border-color: ion-theme(checkbox-enabled-focus-border-color);
+    }
   }
 
   &:checked {
-    border: none;
-    background-color: ion-theme(checkbox-enabled-checked-background-color);
+    &::before {
+      border: none;
+      background-color: ion-theme(
+        checkbox-enabled-checked-background-color
+      );
+    }
+
     @include setBackgroundChecked(checkbox-enabled-checked-icon-color);
 
     &:hover {
-      background-color: ion-theme(
-        checkbox-enabled-checked-hover-background-color
-      );
+      &::before {
+        background-color: ion-theme(
+          checkbox-enabled-checked-hover-background-color
+        );
+      }
+
       @include setBackgroundChecked(checkbox-enabled-checked-icon-color);
     }
 
     &:active {
-      box-shadow: none;
-      background-color: ion-theme(
-        checkbox-enabled-checked-active-background-color
-      );
+      &::before {
+        box-shadow: none;
+        background-color: ion-theme(
+          checkbox-enabled-checked-active-background-color
+        );
+      }
+
       @include setBackgroundChecked(checkbox-enabled-checked-icon-color);
     }
 
     &:focus-visible {
-      background-color: ion-theme(
-        checkbox-enabled-checked-focus-background-color
-      );
+      &::before {
+        background-color: ion-theme(
+          checkbox-enabled-checked-focus-background-color
+        );
+      }
     }
   }
 }
 
 .ion-checkbox:disabled {
-  appearance: none;
-  background-color: ion-theme(checkbox-disabled-background-color);
-  border: 1px solid ion-theme(checkbox-disabled-border-color);
   cursor: not-allowed;
 
+  &::before {
+    background-color: ion-theme(checkbox-disabled-background-color);
+    border: 1px solid ion-theme(checkbox-disabled-border-color);
+  }
+
   &:checked {
-    background-color: ion-theme(checkbox-disabled-checked-background-color);
-    border: none;
+    &::before {
+      background-color: ion-theme(
+        checkbox-disabled-checked-background-color
+      );
+      border: none;
+    }
+
     @include setBackgroundChecked(checkbox-disabled-checked-icon-color);
   }
 }
 
 .ion-checkbox:indeterminate {
   &:enabled {
-    border: none;
     cursor: pointer;
-    background-color: ion-theme(checkbox-indeterminate-background-color);
+
+    &::before {
+      border: none;
+      background-color: ion-theme(
+        checkbox-indeterminate-background-color
+      );
+    }
+
     @include setBackgroundDash(checkbox-indeterminate-icon-color);
 
     &:hover {
-      background-color: ion-theme(
-        checkbox-indeterminate-hover-background-color
-      );
+      &::before {
+        background-color: ion-theme(
+          checkbox-indeterminate-hover-background-color
+        );
+      }
+
       @include setBackgroundDash(checkbox-indeterminate-hover-icon-color);
     }
 
     &:active {
-      box-shadow: none;
-      background-color: ion-theme(
-        checkbox-indeterminate-active-background-color
-      );
+      &::before {
+        box-shadow: none;
+        background-color: ion-theme(
+          checkbox-indeterminate-active-background-color
+        );
+      }
+
       @include setBackgroundDash(checkbox-indeterminate-active-icon-color);
     }
 
     &:focus-visible {
-      background-color: ion-theme(
-        checkbox-indeterminate-focus-background-color
-      );
+      &::before {
+        background-color: ion-theme(
+          checkbox-indeterminate-focus-background-color
+        );
+      }
     }
   }
 
   &:disabled {
-    border: none;
-    background-color: ion-theme(
-      checkbox-indeterminate-disabled-background-color
-    );
+    &::before {
+      border: none;
+      background-color: ion-theme(
+        checkbox-indeterminate-disabled-background-color
+      );
+    }
+
     @include setBackgroundDash(checkbox-indeterminate-disabled-icon-color);
   }
 }
 
 .ion-input-checkbox {
   display: flex;
-  gap: calc(#{ion-theme(checkbox-gap)} - #{ion-theme(checkbox-margin)});
+  gap: ion-theme(checkbox-gap);
   align-items: center;
 }
 
