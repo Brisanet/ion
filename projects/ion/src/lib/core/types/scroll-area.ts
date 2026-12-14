@@ -12,6 +12,7 @@ export const ScrollAreaConfig = {
   overflowTolerance: 1,
   keyboardStep: 40,
   pageScrollFactor: 0.9,
+  ariaAnnounceDelay: 180,
 } as const;
 
 export interface ScrollAreaEvent {
@@ -31,6 +32,8 @@ export interface IonScrollAreaProps {
   pageScrollFactor?: number;
   viewportTabIndex?: number | null;
   barTabIndex?: number | null;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
   verticalAriaLabel?: string;
   horizontalAriaLabel?: string;
   ionOnScroll?: OutputEmitterRef<ScrollAreaEvent> | EventEmitter<ScrollAreaEvent>;

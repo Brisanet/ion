@@ -23,7 +23,9 @@ import {
 } from '../core/types/scroll-area';
 import { MOUSE_BUTTONS } from '../utils/mouse-buttons';
 import {
+  blurScrollbarInHost,
   buildScrollbars,
+  createDebouncedSync,
   getKeyboardScrollTarget,
   getTrackPageClickTarget,
   observeScrollLayout,
@@ -66,12 +68,20 @@ export class IonScrollAreaComponent {
   pageScrollFactor = input<number>(ScrollAreaConfig.pageScrollFactor);
   viewportTabIndex = input<number | null>(0);
   barTabIndex = input<number | null>(0);
-  verticalAriaLabel = input<string>('Barra de rolagem vertical');
-  horizontalAriaLabel = input<string>('Barra de rolagem horizontal');
+  ariaLabel = input<string>('Área de rolagem', { alias: 'aria-label' });
+  ariaLabelledBy = input<string | undefined>(undefined, {
+    alias: 'aria-labelledby',
+  });
+  verticalAriaLabel = input<string>('Vertical');
+  horizontalAriaLabel = input<string>('Horizontal');
 
   ionOnScroll = output<ScrollAreaEvent>();
 
   private readonly layoutVersion = signal<number>(0);
+  private readonly announcedScroll = signal<Record<DirectionType, number>>({
+    vertical: 0,
+    horizontal: 0,
+  });
   readonly focusedDirection = signal<DirectionType | null>(null);
   readonly draggingDirection = signal<DirectionType | null>(null);
 
@@ -92,7 +102,8 @@ export class IonScrollAreaComponent {
       {
         vertical: this.verticalAriaLabel(),
         horizontal: this.horizontalAriaLabel(),
-      }
+      },
+      this.announcedScroll()
     );
   });
 
@@ -102,6 +113,10 @@ export class IonScrollAreaComponent {
 
   private isPointerFocus = false;
   private stopDrag: (() => void) | null = null;
+  private readonly ariaSync = createDebouncedSync(
+    ScrollAreaConfig.ariaAnnounceDelay,
+    () => this.commitAriaScroll()
+  );
 
   constructor() {
     afterNextRender(() => {
@@ -120,27 +135,23 @@ export class IonScrollAreaComponent {
       if (this.disabled()) this.stopDrag?.();
       const focused = this.focusedDirection();
       if (focused && (this.getBar(focused)?.disabled ?? true)) {
-        const active = this.document.activeElement as HTMLElement | null;
-        if (
-          active &&
-          this.hostRef.nativeElement.contains(active) &&
-          active.getAttribute('role') === 'scrollbar'
-        ) {
-          active.blur();
-        }
-        this.focusedDirection.set(null);
+        this.clearBarFocus();
       }
     });
 
-    this.destroyRef.onDestroy(() => this.stopDrag?.());
+    this.destroyRef.onDestroy(() => {
+      this.stopDrag?.();
+      this.ariaSync.cancel();
+    });
   }
 
   get viewportElement(): HTMLDivElement | undefined {
     return this.viewportRef()?.nativeElement;
   }
 
-  updateMetrics(): void {
+  updateMetrics(syncAria = true): void {
     this.layoutVersion.update((v) => v + 1);
+    if (syncAria) this.ariaSync.flush();
   }
 
   canScroll(direction: DirectionType): boolean {
@@ -154,7 +165,8 @@ export class IonScrollAreaComponent {
   handleScroll(): void {
     const el = this.viewportElement;
     if (!el) return;
-    this.updateMetrics();
+    this.updateMetrics(false);
+    this.ariaSync.schedule();
     this.ionOnScroll.emit({
       scrollTop: el.scrollTop,
       scrollLeft: el.scrollLeft,
@@ -177,13 +189,19 @@ export class IonScrollAreaComponent {
     const bar = this.getBar(direction);
     const next =
       bar && !bar.disabled
-        ? getKeyboardScrollTarget(event.key, bar, this.pageScrollFactor())
+        ? getKeyboardScrollTarget(
+            event.key,
+            bar,
+            this.pageScrollFactor(),
+            event.shiftKey
+          )
         : undefined;
     if (next === undefined) return;
 
     event.preventDefault();
     this.focusedDirection.set(direction);
     this.scrollAxisTo(direction, next);
+    this.ariaSync.schedule();
   }
 
   handleThumbPointerDown(
@@ -198,6 +216,7 @@ export class IonScrollAreaComponent {
     event.stopPropagation();
     this.stopDrag?.();
     this.focusBarByPointer(barEl);
+    this.ariaSync.cancel();
     this.draggingDirection.set(direction);
 
     this.stopDrag = startThumbDrag(
@@ -205,10 +224,14 @@ export class IonScrollAreaComponent {
       event,
       bar,
       () => this.getBar(direction),
-      (next) => this.scrollAxisTo(direction, next),
+      (next) => {
+        this.scrollAxisTo(direction, next);
+        this.ariaSync.schedule();
+      },
       () => {
         this.draggingDirection.set(null);
         this.stopDrag = null;
+        this.ariaSync.flush();
       }
     );
   }
@@ -229,7 +252,10 @@ export class IonScrollAreaComponent {
       bar,
       this.pageScrollFactor()
     );
-    if (next !== undefined) this.scrollAxisTo(direction, next);
+    if (next !== undefined) {
+      this.scrollAxisTo(direction, next);
+      this.ariaSync.schedule();
+    }
   }
 
   private getBar(direction: DirectionType): ScrollbarItem | undefined {
@@ -248,13 +274,32 @@ export class IonScrollAreaComponent {
 
   private scrollAxisTo(direction: DirectionType, value: number): void {
     setAxisScroll(this.viewportElement, direction, value);
-    this.updateMetrics();
+    this.updateMetrics(false);
   }
 
   private focusBarByPointer(barEl: HTMLElement): void {
+    this.focusedDirection.set(null);
+    if (this.document.activeElement === barEl) return;
+
     this.isPointerFocus = true;
     barEl.focus({ preventScroll: true });
     this.isPointerFocus = false;
+  }
+
+  private clearBarFocus(): void {
+    blurScrollbarInHost(this.document, this.hostRef.nativeElement);
     this.focusedDirection.set(null);
+  }
+
+  private commitAriaScroll(): void {
+    const el = this.viewportElement;
+    const next = {
+      vertical: el?.scrollTop ?? 0,
+      horizontal: el?.scrollLeft ?? 0,
+    };
+    const prev = this.announcedScroll();
+    if (prev.vertical !== next.vertical || prev.horizontal !== next.horizontal) {
+      this.announcedScroll.set(next);
+    }
   }
 }

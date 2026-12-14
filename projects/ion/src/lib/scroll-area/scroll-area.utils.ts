@@ -13,10 +13,17 @@ export interface ScrollbarItem {
   trackSize: number;
   maxScroll: number;
   valueNow: number;
+  valueText: string;
   thumbSize: number;
   thumbOffset: number;
   transform: string;
   disabled: boolean;
+}
+
+export interface DebouncedSync {
+  schedule: () => void;
+  flush: () => void;
+  cancel: () => void;
 }
 
 const DIRECTIONS: readonly DirectionType[] = ['vertical', 'horizontal'];
@@ -76,7 +83,8 @@ export function buildScrollbars(
   disabled: boolean,
   overflowBehavior: ScrollAreaOverflow,
   minThumbSize: number,
-  labels: Record<DirectionType, string>
+  labels: Record<DirectionType, string>,
+  announcedPos?: Record<DirectionType, number>
 ): ScrollbarItem[] {
   // Single DOM geometry read per enabled axis
   const visible = DIRECTIONS.flatMap((direction) => {
@@ -118,6 +126,14 @@ export function buildScrollbars(
           ? `translate3d(0, ${thumbOffset}px, 0)`
           : `translate3d(${thumbOffset}px, 0, 0)`;
 
+      const settledPos = clamp(
+        announcedPos ? announcedPos[direction] : scrollPos,
+        0,
+        maxScroll
+      );
+      const valueNow =
+        maxScroll > 0 ? Math.round((settledPos / maxScroll) * 100) : 0;
+
       return {
         direction,
         ariaLabel: labels[direction],
@@ -125,7 +141,8 @@ export function buildScrollbars(
         scrollPos,
         trackSize,
         maxScroll: Math.round(maxScroll),
-        valueNow: Math.round(clampedPos),
+        valueNow,
+        valueText: `${valueNow}%`,
         thumbSize,
         thumbOffset,
         transform,
@@ -138,10 +155,14 @@ export function buildScrollbars(
 export function getKeyboardScrollTarget(
   key: string,
   bar: ScrollbarItem,
-  pageFactor: number
+  pageFactor: number,
+  shiftKey = false
 ): number | undefined {
   const { fwd, bwd } = AXIS[bar.direction];
   const pageStep = bar.clientSize * pageFactor;
+  if (key === ' ') {
+    return bar.scrollPos + (shiftKey ? -pageStep : pageStep);
+  }
   const targets: Record<string, number> = {
     [fwd]: bar.scrollPos + ScrollAreaConfig.keyboardStep,
     [bwd]: bar.scrollPos - ScrollAreaConfig.keyboardStep,
@@ -208,6 +229,46 @@ export function startThumbDrag(
   DRAG_END_EVENTS.forEach((evt) => doc.addEventListener(evt, handleEnd));
   win?.addEventListener('blur', handleEnd);
   return handleEnd;
+}
+
+export function blurScrollbarInHost(doc: Document, host: HTMLElement): void {
+  const active = doc.activeElement as HTMLElement | null;
+  if (
+    active &&
+    host.contains(active) &&
+    active.getAttribute('role') === 'scrollbar'
+  ) {
+    active.blur();
+  }
+}
+
+export function createDebouncedSync(
+  delayMs: number,
+  commit: () => void
+): DebouncedSync {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const cancel = (): void => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+
+  const flush = (): void => {
+    cancel();
+    commit();
+  };
+
+  const schedule = (): void => {
+    cancel();
+    timer = setTimeout(() => {
+      timer = null;
+      commit();
+    }, delayMs);
+  };
+
+  return { schedule, flush, cancel };
 }
 
 export function observeScrollLayout(

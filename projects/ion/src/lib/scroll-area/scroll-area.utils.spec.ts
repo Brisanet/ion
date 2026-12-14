@@ -1,19 +1,24 @@
 import {
   buildScrollbars,
   calculateTrackSize,
+  createDebouncedSync,
   getKeyboardScrollTarget,
   getTrackPageClickTarget,
   observeScrollLayout,
 } from './scroll-area.utils';
 
 describe('scroll-area.utils', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('deducts 4px edge insets and 12px corner space without negative values', () => {
     expect(calculateTrackSize(208, false)).toBe(200);
     expect(calculateTrackSize(220, true)).toBe(200);
     expect(calculateTrackSize(10, true)).toBe(0);
   });
 
-  it('reads DOM geometry once per enabled axis and skips disabled axes', () => {
+  it('reads DOM geometry once per enabled axis and computes percentage ARIA values', () => {
     let heightReads = 0;
     let widthReads = 0;
 
@@ -38,17 +43,19 @@ describe('scroll-area.utils', () => {
     });
 
     const [bar] = buildScrollbars(mockViewport, 'vertical', false, 'hide', 24, {
-      vertical: 'Barra de rolagem vertical',
-      horizontal: 'Barra de rolagem horizontal',
+      vertical: 'Vertical',
+      horizontal: 'Horizontal',
     });
 
     expect(heightReads).toBe(1);
     expect(widthReads).toBe(0);
     expect(bar).toMatchObject({
       direction: 'vertical',
+      ariaLabel: 'Vertical',
       trackSize: 200,
       maxScroll: 624,
-      valueNow: 312,
+      valueNow: 50,
+      valueText: '50%',
       thumbSize: 50,
       thumbOffset: 75,
       transform: 'translate3d(0, 75px, 0)',
@@ -64,7 +71,8 @@ describe('scroll-area.utils', () => {
       scrollPos: 100,
       trackSize: 192,
       maxScroll: 800,
-      valueNow: 100,
+      valueNow: 13,
+      valueText: '13%',
       thumbSize: 40,
       thumbOffset: 20,
       transform: 'translate3d(0, 20px, 0)',
@@ -81,6 +89,29 @@ describe('scroll-area.utils', () => {
     expect(
       getTrackPageClickTarget({ clientY: 120 } as PointerEvent, barEl, bar, 0.9)
     ).toBe(280);
+  });
+
+  it('coalesces rapid schedule calls in createDebouncedSync and supports flush/cancel', () => {
+    jest.useFakeTimers();
+    const commit = jest.fn();
+    const sync = createDebouncedSync(180, commit);
+
+    sync.schedule();
+    sync.schedule();
+    jest.advanceTimersByTime(179);
+    expect(commit).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(1);
+    expect(commit).toHaveBeenCalledTimes(1);
+
+    sync.schedule();
+    sync.flush();
+    expect(commit).toHaveBeenCalledTimes(2);
+
+    sync.schedule();
+    sync.cancel();
+    jest.advanceTimersByTime(200);
+    expect(commit).toHaveBeenCalledTimes(2);
   });
 
   it('cancels pending animation frame and removes listeners on cleanup', () => {
