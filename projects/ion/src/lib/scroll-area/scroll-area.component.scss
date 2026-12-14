@@ -121,26 +121,26 @@
     outline: none;
   }
 
-  &.focused:not(.disabled) {
+  // Merged focus + pressed/dragging state
+  &.focused:not(.disabled),
+  &.dragging:not(.disabled),
+  &:active:not(.disabled) {
+    @include scrollbar-style(scroll-area-focus);
     @include scrollbar-focus-ring;
   }
 
-  &.focused:not(.disabled):not(:hover):not(.dragging) {
-    @include scrollbar-style(scroll-area-focus);
+  &.dragging:not(.disabled) .ion-scroll-area__thumb {
+    cursor: grabbing;
   }
 
   @media (hover: hover) {
-    &:hover:not(.disabled):not(.dragging) {
+    &:hover:not(.disabled):not(.dragging):not(:active) {
       @include scrollbar-style(scroll-area-hover);
-    }
-  }
 
-  &.dragging:not(.disabled) {
-    @include scrollbar-style(scroll-area-active);
-    @include scrollbar-focus-ring;
-
-    .ion-scroll-area__thumb {
-      cursor: grabbing;
+      .ion-scroll-area__thumb {
+        box-shadow: 0 0 0 theme.ion-theme(scroll-area-thumb-border-width)
+          theme.ion-theme(scroll-area-hover-thumb-border-color);
+      }
     }
   }
 
@@ -213,8 +213,11 @@
   left: 0;
   z-index: 1;
   border-radius: theme.ion-theme(scroll-area-rounding-full);
+  box-shadow: 0 0 0 theme.ion-theme(scroll-area-thumb-border-width) transparent;
   cursor: grab;
   will-change: transform;
   box-sizing: border-box;
-  transition: background-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
