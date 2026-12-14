@@ -1,0 +1,25 @@
+<fieldset
+  class="ion-checkbox-group"
+  [attr.id]="id() || null"
+  [disabled]="disabled()"
+  data-testid="ion-checkbox-group"
+>
+  @if (label()) {
+    <legend
+      class="ion-checkbox-group__label ion-font-source-sans-pro ion-text-footnotesmall io-n-text-semibold"
+    >
+      {{ label() }}
+    </legend>
+  }
+
+  @for (option of options(); track option.value; let index = $index) {
+    <ion-checkbox
+      [label]="option.label"
+      [value]="option.value"
+      [inputId]="id() ? id() + '-checkbox-' + index : undefined"
+      [state]="value().includes(option.value) ? 'checked' : 'enabled'"
+      [disabled]="disabled() || !!option.disabled"
+      (ionClick)="toggleOption(option)"
+    ></ion-checkbox>
+  }
+</fieldset>

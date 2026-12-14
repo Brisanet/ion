@@ -1,0 +1,16 @@
+@import '../../styles/index.scss';
+
+.ion-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: spacing(2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ion-checkbox-group__label {
+  margin-block-end: spacing(2);
+  line-height: 18px;
+}
