@@ -13,7 +13,6 @@ $shared-base: (
   ),
 );
 
-// Light v1 (Blue) — neutral-4 (#ced2db) track; primary-6 (#0858ce) = 4.21:1
 $default: map.merge(
   $shared-base,
   (
@@ -23,7 +22,7 @@ $default: map.merge(
     hover: (
       track-background-color: ion-theme(neutral-4),
       track-border-color: transparent,
-      thumb-background-color: ion-theme(primary-6), // bn/primary/600
+      thumb-background-color: ion-theme(primary-6), 
       thumb-border-color: ion-theme(primary-3),
     ),
     focus: (
@@ -41,7 +40,6 @@ $default: map.merge(
   )
 );
 
-// Dark (Blue) — neutral-6 (#222222) track with neutral-4 (#383838) inset border; primary-4 (#5681ff) = 4.53:1
 $dark: map.merge(
   $shared-base,
   (
@@ -69,7 +67,6 @@ $dark: map.merge(
   )
 );
 
-// Blue v2 — focus uses primary-5 (#0858ce) thumb + primary-4 (#126aeb) track ring (4.21:1 on neutral-4 #ced2db)
 $light-v2: map.merge(
   $shared-base,
   (
@@ -79,7 +76,7 @@ $light-v2: map.merge(
     hover: (
       track-background-color: ion-theme(neutral-3),
       track-border-color: transparent,
-      thumb-background-color: ion-theme(primary-8), // bn/primary/600
+      thumb-background-color: ion-theme(primary-8), 
       thumb-border-color: ion-theme(primary-2),
     ),
     focus: (
@@ -97,33 +94,7 @@ $light-v2: map.merge(
   )
 );
 
-// Orange v2 — neutral-1 (#fcfcfd) fill keeps primary-6 (#ff5022) at 3.19:1; neutral-4 inset border ensures track visibility
-$orange-light-v2: map.merge(
-  $shared-base,
-  (
-    track-background-color: ion-theme(neutral-1),
-    track-border-color: ion-theme(neutral-4),
-    thumb-background-color: ion-theme(neutral-6),
-    hover: (
-      track-background-color: ion-theme(neutral-1),
-      track-border-color: ion-theme(neutral-4),
-      thumb-background-color: ion-theme(primary-6), // bn/primary/600
-      thumb-border-color: ion-theme(primary-3),
-    ),
-    focus: (
-      track-background-color: ion-theme(neutral-1),
-      track-border-color: ion-theme(neutral-4),
-      thumb-background-color: ion-theme(primary-6),
-      ring-color: ion-theme(primary-6),
-      offset-color: ion-theme(neutral-1),
-    ),
-    disabled: (
-      track-background-color: ion-theme(neutral-3),
-      track-border-color: transparent,
-      thumb-background-color: ion-theme(neutral-5),
-    ),
-  )
-);
+$orange-light-v2: $light-v2;
 
 @include register-component(
   scroll-area,
