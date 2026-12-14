@@ -2,8 +2,7 @@
 
 $default: (
   size: 16px,
-  margin: 4px,
-  hit-area-offset: 0px,
+  hit-area-size: 16px,
   border-radius: 4px,
   gap: 8px,
   transition: 300ms ease-out,
@@ -71,8 +70,7 @@ $default: (
 
 $dark: (
   size: 16px,
-  margin: 4px,
-  hit-area-offset: 0px,
+  hit-area-size: 16px,
   border-radius: 4px,
   gap: 8px,
   transition: 300ms ease-out,
@@ -140,8 +138,7 @@ $dark: (
 
 $light-v2: (
   size: 16px,
-  margin: 4px,
-  hit-area-offset: 4px,
+  hit-area-size: 24px,
   border-radius: 4px,
   gap: 8px,
   transition: 300ms ease-out,
@@ -211,8 +208,7 @@ $light-v2: (
 
 $orange-light-v2: (
   size: 16px,
-  margin: 4px,
-  hit-area-offset: 4px,
+  hit-area-size: 24px,
   border-radius: 4px,
   gap: 8px,
   transition: 300ms ease-out,

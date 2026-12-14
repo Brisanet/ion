@@ -26,7 +26,7 @@
   box-sizing: border-box;
   width: ion-theme(checkbox-size);
   height: ion-theme(checkbox-size);
-  margin: ion-theme(checkbox-margin);
+  margin: 0;
   border-radius: ion-theme(checkbox-border-radius);
   display: flex;
   align-items: center;
@@ -36,12 +36,6 @@
     background-color ion-theme(checkbox-transition),
     border-color ion-theme(checkbox-transition),
     box-shadow ion-theme(checkbox-transition);
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: calc(-1 * #{ion-theme(checkbox-hit-area-offset)});
-  }
 
   &::after {
     content: '';
@@ -71,7 +65,8 @@
   }
 
   &:active:not(:checked):not(:indeterminate) {
-    box-shadow: 0 0 7px 0 ion-theme(checkbox-enabled-active-shadow-color);
+    box-shadow: 0 0 7px 0
+      var(--ion-checkbox-enabled-active-shadow-color, transparent);
     background-color: ion-theme(checkbox-enabled-active-background-color);
     border-color: ion-theme(checkbox-enabled-active-border-color);
     @include setBackgroundChecked(checkbox-enabled-active-icon-color);
@@ -167,8 +162,20 @@
 
 .ion-input-checkbox {
   display: flex;
-  gap: calc(#{ion-theme(checkbox-gap)} - #{ion-theme(checkbox-margin)});
+  width: fit-content;
+  max-width: 100%;
+  gap: ion-theme(checkbox-gap);
   align-items: center;
+  cursor: pointer;
+}
+
+.ion-checkbox__hit-area {
+  display: inline-flex;
+  flex: 0 0 ion-theme(checkbox-hit-area-size);
+  width: ion-theme(checkbox-hit-area-size);
+  height: ion-theme(checkbox-hit-area-size);
+  align-items: center;
+  justify-content: center;
 }
 
 .ion-checkbox__label {
@@ -177,9 +184,13 @@
   font-size: ion-theme(checkbox-label-font-size);
   line-height: ion-theme(checkbox-label-line-height);
   transition: color ion-theme(checkbox-transition);
+}
 
-  &--disabled {
-    cursor: not-allowed;
-    color: ion-theme(checkbox-label-disabled-text-color);
-  }
+.ion-input-checkbox--disabled .ion-checkbox__hit-area {
+  cursor: not-allowed;
+}
+
+.ion-input-checkbox--disabled .ion-checkbox__label {
+  color: ion-theme(checkbox-label-disabled-text-color);
+  cursor: not-allowed;
 }
