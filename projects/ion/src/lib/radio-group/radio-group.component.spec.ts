@@ -48,6 +48,7 @@ describe('IonRadioGroup', () => {
     expect(
       screen.getByRole('radiogroup', { name: 'Choose an option' }),
     ).toBeInTheDocument();
+    expect(screen.getByText('Choose an option')).toBeVisible();
   });
 
   it('renders each option with the group name and its own value', async () => {
