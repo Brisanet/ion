@@ -1,11 +1,12 @@
 @use 'sass:map';
+@use '../../styles/index.scss' as styles;
 @use '../../styles/themes/theme.scss' as *;
 
 $shared-base: (
-  thickness: 8px,
-  inset: 4px,
-  hit-area-size: 24px,
-  z-index: 2,
+  thickness: styles.spacing(1),
+  inset: styles.spacing(0.5),
+  hit-area-size: styles.spacing(3),
+  z-index: styles.$zIndexLow,
   rounding: (
     full: 9999px,
   ),

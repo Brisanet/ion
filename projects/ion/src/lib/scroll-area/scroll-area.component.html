@@ -5,18 +5,18 @@
   [attr.id]="viewportId()"
   [class.ion-scroll-area__viewport--vertical]="canScroll('vertical') && !disabled()"
   [class.ion-scroll-area__viewport--horizontal]="canScroll('horizontal') && !disabled()"
-  [class.ion-scroll-area__viewport--reserve-vertical]="reserveSpace() && hasVerticalBar()"
-  [class.ion-scroll-area__viewport--reserve-horizontal]="reserveSpace() && hasHorizontalBar()"
+  [class.ion-scroll-area__viewport--reserve-vertical]="reserveSpace() && hasBar('vertical')"
+  [class.ion-scroll-area__viewport--reserve-horizontal]="reserveSpace() && hasBar('horizontal')"
   [class.disabled]="disabled()"
-  [attr.tabindex]="disabled() ? null : viewportTabIndex()"
-  data-testid="scroll-area-viewport"
+  [attr.tabindex]="hasScrollableBar() ? viewportTabIndex() : null"
+  data-testid="ion-scroll-area-viewport"
   (scroll)="handleScroll()"
 >
   <div
     #content
     class="ion-scroll-area__content"
     [class.ion-scroll-area__content--horizontal]="canScroll('horizontal')"
-    data-testid="scroll-area-content"
+    data-testid="ion-scroll-area-content"
   >
     <ng-content></ng-content>
   </div>
@@ -24,14 +24,15 @@
 
 @for (bar of scrollbars(); track bar.direction) {
   <div
-    #scrollbarElement
+    #barEl
     role="scrollbar"
-    [class]="'ion-scroll-area__scrollbar ion-scroll-area__scrollbar--' + bar.direction"
-    [class.ion-scroll-area__scrollbar--corner]="hasCorner()"
+    class="ion-scroll-area__scrollbar"
+    [class.ion-scroll-area__scrollbar--vertical]="bar.direction === 'vertical'"
+    [class.ion-scroll-area__scrollbar--horizontal]="bar.direction === 'horizontal'"
+    [class.ion-scroll-area__scrollbar--corner]="scrollbars().length === 2"
     [class.focused]="!bar.disabled && focusedDirection() === bar.direction"
     [class.dragging]="!bar.disabled && draggingDirection() === bar.direction"
     [class.disabled]="bar.disabled"
-    [attr.data-direction]="bar.direction"
     [attr.aria-controls]="viewportId()"
     [attr.aria-orientation]="bar.direction"
     [attr.aria-label]="bar.ariaLabel"
@@ -40,23 +41,19 @@
     [attr.aria-valuenow]="bar.valueNow"
     [attr.aria-disabled]="bar.disabled ? 'true' : null"
     [attr.tabindex]="bar.disabled ? null : barTabIndex()"
-    [attr.data-testid]="'scroll-area-bar-' + bar.direction"
+    [attr.data-testid]="'ion-scroll-area-bar-' + bar.direction"
     (focus)="handleBarFocus(bar.direction)"
     (blur)="handleBarBlur(bar.direction)"
     (keydown)="handleBarKeydown($event, bar.direction)"
-    (pointerdown)="handleTrackPointerDown($event, bar.direction)"
+    (pointerdown)="handleTrackPointerDown($event, bar.direction, barEl)"
   >
     <div
       class="ion-scroll-area__thumb"
       [style.height.px]="bar.direction === 'vertical' ? bar.thumbSize : null"
       [style.width.px]="bar.direction === 'horizontal' ? bar.thumbSize : null"
-      [style.transform]="
-        bar.direction === 'vertical'
-          ? 'translate3d(0, ' + bar.thumbOffset + 'px, 0)'
-          : 'translate3d(' + bar.thumbOffset + 'px, 0, 0)'
-      "
-      [attr.data-testid]="'scroll-area-thumb-' + bar.direction"
-      (pointerdown)="handleThumbPointerDown($event, bar.direction)"
+      [style.transform]="bar.transform"
+      [attr.data-testid]="'ion-scroll-area-thumb-' + bar.direction"
+      (pointerdown)="handleThumbPointerDown($event, bar.direction, barEl)"
     ></div>
   </div>
 }

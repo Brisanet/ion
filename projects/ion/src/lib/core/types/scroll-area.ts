@@ -1,4 +1,4 @@
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, OutputEmitterRef } from '@angular/core';
 import { DirectionType } from './direction';
 
 export type ScrollAreaAxes = DirectionType | 'both';
@@ -33,5 +33,5 @@ export interface IonScrollAreaProps {
   barTabIndex?: number | null;
   verticalAriaLabel?: string;
   horizontalAriaLabel?: string;
-  ionOnScroll?: EventEmitter<ScrollAreaEvent>;
+  ionOnScroll?: OutputEmitterRef<ScrollAreaEvent> | EventEmitter<ScrollAreaEvent>;
 }

@@ -12,6 +12,7 @@
 }
 
 @mixin scrollbar-focus-ring {
+  // Scoped inside :host isolation stacking context
   z-index: calc(#{theme.ion-theme(scroll-area-z-index)} + 1);
   box-shadow:
     inset 0 0 0 1px var(--_track-border),
@@ -41,8 +42,9 @@
   max-height: inherit;
   overflow: hidden;
   box-sizing: border-box;
+  // Confine projected child z-indexes (e.g. sticky table headers) below scrollbar tracks
+  isolation: isolate;
   scrollbar-width: none;
-  -ms-overflow-style: none;
 
   &::-webkit-scrollbar {
     display: none;
@@ -62,7 +64,6 @@
     overflow-x: auto;
   }
 
-  // Optional 24px reservation so interactive controls near edges are not covered by the hit area
   &--reserve-vertical {
     padding-right: theme.ion-theme(scroll-area-hit-area-size);
   }
@@ -80,13 +81,19 @@
   min-width: 100%;
   box-sizing: border-box;
 
-  // Allow ResizeObserver to detect horizontal child expansion when horizontal scrolling is enabled
+  // Allow ResizeObserver to detect horizontal child expansion
   &--horizontal {
     width: fit-content;
   }
 }
 
 .ion-scroll-area__scrollbar {
+  --_inset: #{theme.ion-theme(scroll-area-inset)};
+  --_neg-inset: calc(var(--_inset) * -1);
+  --_corner: calc(
+    #{theme.ion-theme(scroll-area-thickness)} + var(--_inset) * 2
+  );
+
   position: absolute;
   z-index: theme.ion-theme(scroll-area-z-index);
   border-radius: theme.ion-theme(scroll-area-rounding-full);
@@ -100,8 +107,9 @@
 
   @include scrollbar-style(scroll-area);
 
-  // Expanded >= 24px click and touch hit area flush with the outer container edge
-  &::before {
+  // Expanded >= 24px click and touch hit area on track and thumb
+  &::before,
+  .ion-scroll-area__thumb::after {
     content: '';
     position: absolute;
     min-width: theme.ion-theme(scroll-area-hit-area-size);
@@ -113,12 +121,10 @@
     outline: none;
   }
 
-  &:focus-visible:not(.disabled),
   &.focused:not(.disabled) {
     @include scrollbar-focus-ring;
   }
 
-  &:focus-visible:not(.disabled):not(:hover):not(.dragging),
   &.focused:not(.disabled):not(:hover):not(.dragging) {
     @include scrollbar-style(scroll-area-focus);
   }
@@ -153,22 +159,15 @@
   }
 
   &--vertical {
-    top: theme.ion-theme(scroll-area-inset);
-    right: theme.ion-theme(scroll-area-inset);
-    bottom: theme.ion-theme(scroll-area-inset);
+    inset: var(--_inset) var(--_inset) var(--_inset) auto;
     width: theme.ion-theme(scroll-area-thickness);
 
     &.ion-scroll-area__scrollbar--corner {
-      bottom: calc(
-        #{theme.ion-theme(scroll-area-thickness)} +
-          (#{theme.ion-theme(scroll-area-inset)} * 2)
-      );
+      bottom: var(--_corner);
     }
 
     &::before {
-      top: calc(#{theme.ion-theme(scroll-area-inset)} * -1);
-      right: calc(#{theme.ion-theme(scroll-area-inset)} * -1);
-      bottom: calc(#{theme.ion-theme(scroll-area-inset)} * -1);
+      inset: var(--_neg-inset) var(--_neg-inset) var(--_neg-inset) auto;
     }
 
     .ion-scroll-area__thumb {
@@ -176,7 +175,7 @@
 
       &::after {
         top: 50%;
-        right: calc(#{theme.ion-theme(scroll-area-inset)} * -1);
+        right: var(--_neg-inset);
         height: 100%;
         transform: translateY(-50%);
       }
@@ -184,22 +183,15 @@
   }
 
   &--horizontal {
-    left: theme.ion-theme(scroll-area-inset);
-    right: theme.ion-theme(scroll-area-inset);
-    bottom: theme.ion-theme(scroll-area-inset);
+    inset: auto var(--_inset) var(--_inset) var(--_inset);
     height: theme.ion-theme(scroll-area-thickness);
 
     &.ion-scroll-area__scrollbar--corner {
-      right: calc(
-        #{theme.ion-theme(scroll-area-thickness)} +
-          (#{theme.ion-theme(scroll-area-inset)} * 2)
-      );
+      right: var(--_corner);
     }
 
     &::before {
-      left: calc(#{theme.ion-theme(scroll-area-inset)} * -1);
-      right: calc(#{theme.ion-theme(scroll-area-inset)} * -1);
-      bottom: calc(#{theme.ion-theme(scroll-area-inset)} * -1);
+      inset: auto var(--_neg-inset) var(--_neg-inset) var(--_neg-inset);
     }
 
     .ion-scroll-area__thumb {
@@ -207,7 +199,7 @@
 
       &::after {
         left: 50%;
-        bottom: calc(#{theme.ion-theme(scroll-area-inset)} * -1);
+        bottom: var(--_neg-inset);
         width: 100%;
         transform: translateX(-50%);
       }
@@ -225,13 +217,4 @@
   will-change: transform;
   box-sizing: border-box;
   transition: background-color 150ms ease;
-
-  // Expanded >= 24px click and touch hit area around the 8px visual thumb
-  &::after {
-    content: '';
-    position: absolute;
-    min-width: theme.ion-theme(scroll-area-hit-area-size);
-    min-height: theme.ion-theme(scroll-area-hit-area-size);
-    border-radius: inherit;
-  }
 }

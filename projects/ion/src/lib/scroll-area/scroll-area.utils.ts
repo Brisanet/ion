@@ -2,92 +2,72 @@ import { DirectionType } from '../core/types/direction';
 import {
   ScrollAreaAxes,
   ScrollAreaConfig,
-  ScrollAreaEvent,
   ScrollAreaOverflow,
 } from '../core/types/scroll-area';
 
 export interface ScrollbarItem {
   direction: DirectionType;
   ariaLabel: string;
+  clientSize: number;
+  scrollPos: number;
   trackSize: number;
   maxScroll: number;
   valueNow: number;
   thumbSize: number;
   thumbOffset: number;
+  transform: string;
   disabled: boolean;
 }
 
 const DIRECTIONS: readonly DirectionType[] = ['vertical', 'horizontal'];
+const DRAG_END_EVENTS = ['pointerup', 'pointercancel'] as const;
+
+const AXIS = {
+  vertical: {
+    client: 'clientHeight',
+    scroll: 'scrollHeight',
+    pos: 'scrollTop',
+    coord: 'clientY',
+    edge: 'top',
+    fwd: 'ArrowDown',
+    bwd: 'ArrowUp',
+  },
+  horizontal: {
+    client: 'clientWidth',
+    scroll: 'scrollWidth',
+    pos: 'scrollLeft',
+    coord: 'clientX',
+    edge: 'left',
+    fwd: 'ArrowRight',
+    bwd: 'ArrowLeft',
+  },
+} as const;
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
-
-const getPointerCoord = (event: PointerEvent, dir: DirectionType): number =>
-  dir === 'vertical' ? event.clientY : event.clientX;
-
-export function canScrollAxis(
-  axes: ScrollAreaAxes,
-  direction: DirectionType
-): boolean {
-  return axes === 'both' || axes === direction;
-}
-
-export function getAxisMetrics(
-  viewport: HTMLElement | undefined,
-  direction: DirectionType
-) {
-  if (!viewport) {
-    return { clientSize: 0, scrollSize: 0, scrollPos: 0 };
-  }
-
-  return direction === 'vertical'
-    ? {
-        clientSize: viewport.clientHeight,
-        scrollSize: viewport.scrollHeight,
-        scrollPos: viewport.scrollTop,
-      }
-    : {
-        clientSize: viewport.clientWidth,
-        scrollSize: viewport.scrollWidth,
-        scrollPos: viewport.scrollLeft,
-      };
-}
 
 export function calculateTrackSize(
   clientSize: number,
   hasCorner: boolean
 ): number {
-  const edgeDeduction = ScrollAreaConfig.inset * 2;
-  const cornerDeduction = hasCorner
+  const corner = hasCorner
     ? ScrollAreaConfig.thickness + ScrollAreaConfig.inset
     : 0;
-  return Math.max(0, clientSize - edgeDeduction - cornerDeduction);
+  return Math.max(0, clientSize - ScrollAreaConfig.inset * 2 - corner);
 }
 
-export function getViewportScrollEvent(viewport: HTMLElement): ScrollAreaEvent {
-  return {
-    scrollTop: viewport.scrollTop,
-    scrollLeft: viewport.scrollLeft,
-    maxScrollTop: Math.max(0, viewport.scrollHeight - viewport.clientHeight),
-    maxScrollLeft: Math.max(0, viewport.scrollWidth - viewport.clientWidth),
-  };
-}
-
-export function setViewportAxisScroll(
+export function setAxisScroll(
   viewport: HTMLElement | undefined,
   direction: DirectionType,
   value: number
 ): void {
   if (!viewport) return;
-
-  const { clientSize, scrollSize } = getAxisMetrics(viewport, direction);
-  const clamped = clamp(value, 0, Math.max(0, scrollSize - clientSize));
-
-  if (direction === 'vertical') {
-    viewport.scrollTop = clamped;
-  } else {
-    viewport.scrollLeft = clamped;
-  }
+  const { client, scroll, pos } = AXIS[direction];
+  viewport[pos] = clamp(
+    value,
+    0,
+    Math.max(0, viewport[scroll] - viewport[client])
+  );
 }
 
 export function buildScrollbars(
@@ -98,77 +78,78 @@ export function buildScrollbars(
   minThumbSize: number,
   labels: Record<DirectionType, string>
 ): ScrollbarItem[] {
-  // Single DOM read per enabled axis
-  const visibleAxes = DIRECTIONS.filter((direction) =>
-    canScrollAxis(axes, direction)
-  )
-    .map((direction) => {
-      const metrics = getAxisMetrics(viewport, direction);
-      const hasOverflow =
-        metrics.clientSize > 0 &&
-        metrics.scrollSize - metrics.clientSize >
-          ScrollAreaConfig.overflowTolerance;
-      return { direction, metrics, hasOverflow };
-    })
-    .filter(
-      ({ hasOverflow }) => hasOverflow || overflowBehavior === 'disabled'
-    );
+  // Single DOM geometry read per enabled axis
+  const visible = DIRECTIONS.flatMap((direction) => {
+    if (axes !== 'both' && axes !== direction) return [];
+    const { client, scroll, pos } = AXIS[direction];
+    const clientSize = viewport ? viewport[client] : 0;
+    const scrollSize = viewport ? viewport[scroll] : 0;
+    const scrollPos = viewport ? viewport[pos] : 0;
+    const hasOverflow =
+      clientSize > 0 &&
+      scrollSize - clientSize > ScrollAreaConfig.overflowTolerance;
 
-  const hasCorner = visibleAxes.length === 2;
-
-  return visibleAxes.map(({ direction, metrics, hasOverflow }) => {
-    const { clientSize, scrollSize, scrollPos } = metrics;
-    const trackSize = calculateTrackSize(clientSize, hasCorner);
-    const maxScroll = hasOverflow ? Math.max(0, scrollSize - clientSize) : 0;
-    const rawThumb =
-      hasOverflow && scrollSize > 0
-        ? (clientSize / scrollSize) * trackSize
-        : trackSize;
-    const minThumb = Math.min(Math.max(0, minThumbSize), trackSize);
-    const thumbSize =
-      trackSize > 0 ? Math.min(trackSize, Math.max(minThumb, rawThumb)) : 0;
-    const maxOffset = Math.max(0, trackSize - thumbSize);
-    const clampedPos = clamp(scrollPos, 0, maxScroll);
-    const thumbOffset =
-      maxScroll > 0 && maxOffset > 0 ? (clampedPos / maxScroll) * maxOffset : 0;
-
-    return {
-      direction,
-      ariaLabel: labels[direction],
-      trackSize,
-      maxScroll: Math.round(maxScroll),
-      valueNow: Math.round(clampedPos),
-      thumbSize,
-      thumbOffset,
-      disabled: disabled || !hasOverflow,
-    };
+    return hasOverflow || overflowBehavior === 'disabled'
+      ? [{ direction, clientSize, scrollSize, scrollPos, hasOverflow }]
+      : [];
   });
+
+  const hasCorner = visible.length === 2;
+
+  return visible.map(
+    ({ direction, clientSize, scrollSize, scrollPos, hasOverflow }) => {
+      const trackSize = calculateTrackSize(clientSize, hasCorner);
+      const maxScroll = hasOverflow ? Math.max(0, scrollSize - clientSize) : 0;
+      const rawThumb =
+        hasOverflow && scrollSize > 0
+          ? (clientSize / scrollSize) * trackSize
+          : trackSize;
+      const minThumb = Math.min(Math.max(0, minThumbSize), trackSize);
+      const thumbSize =
+        trackSize > 0 ? Math.min(trackSize, Math.max(minThumb, rawThumb)) : 0;
+      const maxOffset = Math.max(0, trackSize - thumbSize);
+      const clampedPos = clamp(scrollPos, 0, maxScroll);
+      const thumbOffset =
+        maxScroll > 0 && maxOffset > 0
+          ? (clampedPos / maxScroll) * maxOffset
+          : 0;
+      const transform =
+        direction === 'vertical'
+          ? `translate3d(0, ${thumbOffset}px, 0)`
+          : `translate3d(${thumbOffset}px, 0, 0)`;
+
+      return {
+        direction,
+        ariaLabel: labels[direction],
+        clientSize,
+        scrollPos,
+        trackSize,
+        maxScroll: Math.round(maxScroll),
+        valueNow: Math.round(clampedPos),
+        thumbSize,
+        thumbOffset,
+        transform,
+        disabled: disabled || !hasOverflow,
+      };
+    }
+  );
 }
 
 export function getKeyboardScrollTarget(
   key: string,
-  direction: DirectionType,
-  viewport: HTMLElement | undefined,
-  pageScrollFactor: number
+  bar: ScrollbarItem,
+  pageFactor: number
 ): number | undefined {
-  const { clientSize, scrollSize, scrollPos } = getAxisMetrics(
-    viewport,
-    direction
-  );
-  const maxScroll = Math.max(0, scrollSize - clientSize);
-  const pageStep = clientSize * pageScrollFactor;
-  const forwardKey = direction === 'vertical' ? 'ArrowDown' : 'ArrowRight';
-  const backwardKey = direction === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
-
-  const targets: Partial<Record<string, number>> = {
-    [forwardKey]: scrollPos + ScrollAreaConfig.keyboardStep,
-    [backwardKey]: scrollPos - ScrollAreaConfig.keyboardStep,
-    PageDown: scrollPos + pageStep,
-    PageUp: scrollPos - pageStep,
+  const { fwd, bwd } = AXIS[bar.direction];
+  const pageStep = bar.clientSize * pageFactor;
+  const targets: Record<string, number> = {
+    [fwd]: bar.scrollPos + ScrollAreaConfig.keyboardStep,
+    [bwd]: bar.scrollPos - ScrollAreaConfig.keyboardStep,
+    PageDown: bar.scrollPos + pageStep,
+    PageUp: bar.scrollPos - pageStep,
     Home: 0,
-    End: maxScroll,
+    End: bar.maxScroll,
   };
-
   return Object.hasOwn(targets, key) ? targets[key] : undefined;
 }
 
@@ -176,97 +157,68 @@ export function getTrackPageClickTarget(
   event: PointerEvent,
   barElement: HTMLElement,
   bar: ScrollbarItem,
-  viewport: HTMLElement | undefined,
-  pageScrollFactor: number
+  pageFactor: number
 ): number | undefined {
-  const rect = barElement.getBoundingClientRect();
-  const trackStart = bar.direction === 'vertical' ? rect.top : rect.left;
-  const clickOffset = getPointerCoord(event, bar.direction) - trackStart;
-
-  if (
-    clickOffset >= bar.thumbOffset &&
-    clickOffset <= bar.thumbOffset + bar.thumbSize
-  ) {
+  const { coord, edge } = AXIS[bar.direction];
+  const offset = event[coord] - barElement.getBoundingClientRect()[edge];
+  if (offset >= bar.thumbOffset && offset <= bar.thumbOffset + bar.thumbSize) {
     return undefined;
   }
-
-  const stepDirection = clickOffset < bar.thumbOffset ? -1 : 1;
-  const { clientSize, scrollPos } = getAxisMetrics(viewport, bar.direction);
-  return scrollPos + stepDirection * clientSize * pageScrollFactor;
+  return (
+    bar.scrollPos +
+    (offset < bar.thumbOffset ? -1 : 1) * bar.clientSize * pageFactor
+  );
 }
 
 export function startThumbDrag(
   doc: Document,
   startEvent: PointerEvent,
-  direction: DirectionType,
-  getViewport: () => HTMLElement | undefined,
+  initialBar: ScrollbarItem,
   getBar: () => ScrollbarItem | undefined,
   onScroll: (nextScroll: number) => void,
   onEnd: () => void
 ): () => void {
   let active = true;
-  const startPointer = getPointerCoord(startEvent, direction);
-  const startScroll = getAxisMetrics(getViewport(), direction).scrollPos;
+  const win = doc.defaultView;
+  const { coord } = AXIS[initialBar.direction];
+  const startPointer = startEvent[coord];
+  const startScroll = initialBar.scrollPos;
 
   const handleMove = (moveEvent: PointerEvent): void => {
-    const currentBar = getBar();
-    if (!active || !currentBar || currentBar.disabled) return;
-
-    const maxOffset = currentBar.trackSize - currentBar.thumbSize;
-    const { clientSize, scrollSize } = getAxisMetrics(getViewport(), direction);
-    const maxScroll = Math.max(0, scrollSize - clientSize);
-    if (maxScroll <= 0 || maxOffset <= 0) return;
-
-    const delta = getPointerCoord(moveEvent, direction) - startPointer;
-    onScroll(startScroll + (delta / maxOffset) * maxScroll);
+    const bar = getBar();
+    const maxOffset = bar ? bar.trackSize - bar.thumbSize : 0;
+    if (!active || !bar || bar.disabled || bar.maxScroll <= 0 || maxOffset <= 0) {
+      return;
+    }
+    onScroll(
+      startScroll + ((moveEvent[coord] - startPointer) / maxOffset) * bar.maxScroll
+    );
   };
 
   const handleEnd = (): void => {
     if (!active) return;
     active = false;
     doc.removeEventListener('pointermove', handleMove);
-    doc.removeEventListener('pointerup', handleEnd);
-    doc.removeEventListener('pointercancel', handleEnd);
+    DRAG_END_EVENTS.forEach((evt) => doc.removeEventListener(evt, handleEnd));
+    win?.removeEventListener('blur', handleEnd);
     onEnd();
   };
 
   doc.addEventListener('pointermove', handleMove);
-  doc.addEventListener('pointerup', handleEnd);
-  doc.addEventListener('pointercancel', handleEnd);
-
+  DRAG_END_EVENTS.forEach((evt) => doc.addEventListener(evt, handleEnd));
+  win?.addEventListener('blur', handleEnd);
   return handleEnd;
-}
-
-export function findBarElement(
-  refs: readonly { nativeElement: HTMLDivElement }[],
-  direction: DirectionType
-): HTMLDivElement | undefined {
-  return refs.find((ref) => ref.nativeElement.dataset['direction'] === direction)
-    ?.nativeElement;
-}
-
-export function blurFocusedBar(
-  doc: Document,
-  refs: readonly { nativeElement: HTMLDivElement }[]
-): void {
-  const active = doc.activeElement as HTMLElement | null;
-  if (refs.some((ref) => ref.nativeElement === active)) {
-    active?.blur();
-  }
 }
 
 export function observeScrollLayout(
   viewport: HTMLElement | undefined,
   content: HTMLElement | undefined,
   win: Window | null,
-  onLayoutChange: () => void,
-  registerOnDestroy: (cleanup: () => void) => void
-): void {
+  onLayoutChange: () => void
+): () => void {
   let rafId: number | null = null;
-
-  const scheduleSync = (): void => {
+  const schedule = (): void => {
     if (rafId !== null) return;
-
     if (win && typeof win.requestAnimationFrame === 'function') {
       rafId = win.requestAnimationFrame(() => {
         rafId = null;
@@ -277,34 +229,26 @@ export function observeScrollLayout(
     }
   };
 
-  const resizeObserver =
-    typeof ResizeObserver !== 'undefined'
-      ? new ResizeObserver(scheduleSync)
-      : null;
-  if (viewport) resizeObserver?.observe(viewport);
-  if (content) resizeObserver?.observe(content);
+  const ro =
+    typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+  if (viewport) ro?.observe(viewport);
+  if (content) ro?.observe(content);
 
-  const mutationObserver =
+  const mo =
     typeof MutationObserver !== 'undefined'
-      ? new MutationObserver(scheduleSync)
+      ? new MutationObserver(schedule)
       : null;
   if (content) {
-    mutationObserver?.observe(content, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
+    mo?.observe(content, { childList: true, subtree: true, characterData: true });
   }
+  win?.addEventListener('resize', schedule, { passive: true });
 
-  win?.addEventListener('resize', scheduleSync, { passive: true });
-
-  registerOnDestroy(() => {
+  return () => {
     if (rafId !== null && win && typeof win.cancelAnimationFrame === 'function') {
       win.cancelAnimationFrame(rafId);
-      rafId = null;
     }
-    resizeObserver?.disconnect();
-    mutationObserver?.disconnect();
-    win?.removeEventListener('resize', scheduleSync);
-  });
+    ro?.disconnect();
+    mo?.disconnect();
+    win?.removeEventListener('resize', schedule);
+  };
 }
