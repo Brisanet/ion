@@ -1,4 +1,4 @@
-<div
+<fieldset
   #groupElement
   class="ion-radio-group"
   role="radiogroup"
@@ -6,6 +6,14 @@
   data-testid="ion-radio-group"
   (keydown)="handleKeydown($event)"
 >
+  @if (label()) {
+    <legend
+      class="ion-radio-group__label ion-font-source-sans-pro ion-text-footnote-small ion-text-semibold"
+    >
+      {{ label() }}
+    </legend>
+  }
+
   @for (option of options(); track option.value; let i = $index) {
     <ion-radio
       [label]="option.label"
@@ -18,4 +26,4 @@
       (checkedChange)="handleSelection(option)"
     ></ion-radio>
   }
-</div>
+</fieldset>
