@@ -1,0 +1,235 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.scroll-area-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: min(100%, 960px);
+  margin: 0 auto;
+  padding: clamp(8px, 2vw, 20px);
+  box-sizing: border-box;
+  color: var(--ion-neutral-8);
+}
+
+.gallery-intro {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gallery-subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ion-neutral-6);
+}
+
+.gallery-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+:host ::ng-deep .card-ion {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+:host ::ng-deep .card-ion-container {
+  padding: clamp(12px, 2.5vw, 24px);
+  min-width: 0;
+}
+
+:host ::ng-deep .chip-group {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 20px 24px;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field-hint {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ion-neutral-6);
+  overflow-wrap: anywhere;
+}
+
+.info-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--ion-neutral-6);
+  cursor: help;
+}
+
+.stepper-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border: 1px solid var(--ion-neutral-3);
+  border-radius: 999px;
+  background: var(--ion-neutral-2);
+
+  &--disabled {
+    opacity: 0.55;
+  }
+}
+
+.stepper__value {
+  min-width: 44px;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+ion-divider {
+  display: block;
+}
+
+.preview-wrapper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.demo-scroll-area {
+  width: 100%;
+  height: 230px;
+  min-width: 0;
+  contain: inline-size;
+  border: 1px solid var(--ion-neutral-3);
+  border-radius: 8px;
+  // Contrasting surface highlights the 24px padding when Reserve Space is enabled
+  background: var(--ion-neutral-2);
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols, 7), minmax(152px, 1fr));
+  gap: 8px;
+  min-width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+
+  &--vertical {
+    grid-template-columns: repeat(var(--grid-cols, 2), minmax(0, 1fr));
+  }
+
+  &--horizontal {
+    height: 100%;
+    grid-template-columns: repeat(var(--grid-cols, 7), minmax(152px, 1fr));
+    grid-template-rows: repeat(var(--grid-rows, 2), minmax(0, 1fr));
+  }
+}
+
+.demo-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--ion-neutral-3);
+  border-radius: 6px;
+  background: var(--ion-neutral-1);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.demo-cell__coords {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.demo-cell__badge {
+  font-family: monospace;
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ion-primary-1);
+  color: var(--ion-primary-7);
+  white-space: nowrap;
+}
+
+.preview-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--ion-neutral-6);
+}
+
+.caption-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.caption-coords {
+  font-family: monospace;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--ion-neutral-2);
+  color: var(--ion-neutral-7);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .demo-grid--vertical {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

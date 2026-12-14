@@ -1,0 +1,181 @@
+<section class="scroll-area-gallery">
+  <header class="gallery-intro">
+    <ion-heading text="Scroll Area" type="h1" weight="bold"></ion-heading>
+    <p class="gallery-subtitle">
+      Contêiner de rolagem customizado com detecção automática de overflow nos
+      eixos vertical e horizontal.
+    </p>
+  </header>
+
+  <ion-card class="gallery-card">
+    <div class="card-content">
+      <div class="controls">
+        <div class="field">
+          <span class="field-label">
+            Eixos
+            <ion-icon
+              class="info-icon"
+              type="information"
+              [size]="16"
+              ionTooltip
+              ionTooltipTitle="Define as direções ativas: vertical, horizontal ou ambas (reservando o canto inferior direito)."
+            ></ion-icon>
+          </span>
+          <ion-chip-group
+            [(chips)]="axesChips"
+            [required]="true"
+            (selected)="onAxesSelect($event)"
+          ></ion-chip-group>
+          <span class="field-hint">Direções habilitadas para rolagem.</span>
+        </div>
+
+        <div class="field">
+          <span class="field-label">
+            Grade (Linhas × Colunas)
+            <ion-icon
+              class="info-icon"
+              type="information"
+              [size]="16"
+              ionTooltip
+              ionTooltipTitle="Ajuste linhas para o scroll vertical e colunas para o horizontal. Reduza para 2×2 para remover o overflow."
+            ></ion-icon>
+          </span>
+          <div class="stepper-group">
+            <div class="stepper" [class.stepper--disabled]="axes() === 'horizontal'">
+              <ion-button
+                iconType="sub"
+                type="secondary"
+                size="sm"
+                aria-label="Diminuir linhas"
+                [circularButton]="true"
+                [disabled]="axes() === 'horizontal' || rows() <= 1"
+                (ionOnClick)="changeRows(-1)"
+              ></ion-button>
+              <span class="stepper__value">{{ displayRows() }} lin.</span>
+              <ion-button
+                iconType="add"
+                type="secondary"
+                size="sm"
+                aria-label="Aumentar linhas"
+                [circularButton]="true"
+                [disabled]="axes() === 'horizontal' || rows() >= 20"
+                (ionOnClick)="changeRows(1)"
+              ></ion-button>
+            </div>
+
+            <div class="stepper" [class.stepper--disabled]="axes() === 'vertical'">
+              <ion-button
+                iconType="sub"
+                type="secondary"
+                size="sm"
+                aria-label="Diminuir colunas"
+                [circularButton]="true"
+                [disabled]="axes() === 'vertical' || cols() <= 1"
+                (ionOnClick)="changeCols(-1)"
+              ></ion-button>
+              <span class="stepper__value">{{ displayCols() }} col.</span>
+              <ion-button
+                iconType="add"
+                type="secondary"
+                size="sm"
+                aria-label="Aumentar colunas"
+                [circularButton]="true"
+                [disabled]="axes() === 'vertical' || cols() >= 20"
+                (ionOnClick)="changeCols(1)"
+              ></ion-button>
+            </div>
+          </div>
+          <span class="field-hint">{{ cells().length }} células na grade.</span>
+        </div>
+
+        <div class="field">
+          <span class="field-label">
+            Sem overflow
+            <ion-icon
+              class="info-icon"
+              type="information"
+              [size]="16"
+              ionTooltip
+              ionTooltipTitle="Hide oculta a barra quando o conteúdo cabe na área; Disabled mantém a trilha visível e inativa."
+            ></ion-icon>
+          </span>
+          <ion-chip-group
+            [(chips)]="overflowChips"
+            [required]="true"
+            (selected)="onOverflowSelect($event)"
+          ></ion-chip-group>
+          <span class="field-hint">Reduza para 2×2 para comparar.</span>
+        </div>
+
+        <div class="field">
+          <span class="field-label">
+            Opções
+            <ion-icon
+              class="info-icon"
+              type="information"
+              [size]="16"
+              ionTooltip
+              ionTooltipTitle="Disabled trava a rolagem. Reserve Space adiciona 24px de padding no viewport para impedir que a barra cubra o fim das células."
+            ></ion-icon>
+          </span>
+          <ion-chip-group
+            [(chips)]="flagChips"
+            [multiple]="true"
+            (selected)="onFlagToggle($event)"
+          ></ion-chip-group>
+          <span class="field-hint">
+            {{
+              reserveSpace()
+                ? '24px reservados nas bordas com barra ativa.'
+                : 'Sem reserva: barras ficam sobrepostas às células.'
+            }}
+          </span>
+        </div>
+      </div>
+
+      <ion-divider label="Pré-visualização" type="text"></ion-divider>
+
+      <div class="preview-wrapper">
+        <ion-scroll-area
+          #previewArea
+          class="demo-scroll-area"
+          aria-label="Grade de demonstração"
+          [axes]="axes()"
+          [overflowBehavior]="overflowBehavior()"
+          [disabled]="disabled()"
+          [reserveSpace]="reserveSpace()"
+          (ionOnScroll)="onScroll($event)"
+        >
+          <div
+            class="demo-grid"
+            [class.demo-grid--vertical]="axes() === 'vertical'"
+            [class.demo-grid--horizontal]="axes() === 'horizontal'"
+            [style.--grid-cols]="displayCols()"
+            [style.--grid-rows]="displayRows()"
+          >
+            @for (cell of cells(); track cell.key) {
+              <div class="demo-cell">
+                <span class="demo-cell__coords">{{ cell.coords }}</span>
+                <span class="demo-cell__badge">#{{ cell.index }}</span>
+              </div>
+            }
+          </div>
+        </ion-scroll-area>
+
+        <footer class="preview-caption">
+          <span class="caption-tip">
+            <ion-icon
+              class="info-icon"
+              type="information"
+              [size]="16"
+              ionTooltip
+              ionTooltipTitle="Teclado na barra focada: Setas (40px), PageUp/PageDown ou Espaço (página) e Home/End."
+            ></ion-icon>
+            Arraste as barras, clique na trilha ou navegue pelo teclado.
+          </span>
+          <span class="caption-coords">{{ scrollPositionLabel() }}</span>
+        </footer>
+      </div>
+    </div>
+  </ion-card>
+</section>
