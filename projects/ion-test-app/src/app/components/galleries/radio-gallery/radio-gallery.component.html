@@ -1,0 +1,149 @@
+<section class="radio-gallery">
+  <header class="radio-gallery__header">
+    <div>
+      <h2>Galeria do Radio</h2>
+      <p>Configure o radio e o radio group em tempo real.</p>
+    </div>
+  </header>
+
+  <section class="radio-gallery__group" aria-labelledby="radio-gallery-radio">
+    <div class="radio-gallery__section-bar">
+      <h3 id="radio-gallery-radio">IonRadio</h3>
+      <ion-button
+        label="Resetar"
+        type="secondary"
+        size="md"
+        iconType="refresh-cw"
+        (ionOnClick)="resetRadio()"
+      ></ion-button>
+    </div>
+
+    <div class="radio-gallery__sandbox">
+      <div class="radio-gallery__stage">
+        <div class="radio-gallery__stage-preview">
+          <ion-radio
+            [label]="radioState().label"
+            [value]="radioState().value"
+            [name]="radioState().name"
+            [checked]="radioState().checked"
+            [disabled]="radioState().disabled"
+            (checkedChange)="updateRadio({ checked: $event })"
+          ></ion-radio>
+        </div>
+        <div class="radio-gallery__telemetry">
+          <div><strong>Selecionado:</strong><code>{{ radioState().checked }}</code></div>
+          <div><strong>Valor:</strong><code>{{ radioState().value }}</code></div>
+        </div>
+      </div>
+
+      <div class="radio-gallery__controls">
+        <div class="radio-gallery__field">
+          <span class="radio-gallery__field-label">label</span>
+          <ion-input
+            [value]="radioState().label"
+            [clearButton]="true"
+            (valueChange)="updateRadio({ label: $event })"
+          ></ion-input>
+        </div>
+        <div class="radio-gallery__field">
+          <span class="radio-gallery__field-label">Valor</span>
+          <ion-input
+            [value]="radioState().value"
+            [clearButton]="true"
+            (valueChange)="updateRadio({ value: $event })"
+          ></ion-input>
+        </div>
+        <div class="radio-gallery__field">
+          <span class="radio-gallery__field-label">Nome</span>
+          <ion-input
+            [value]="radioState().name"
+            [clearButton]="true"
+            (valueChange)="updateRadio({ name: $event })"
+          ></ion-input>
+        </div>
+        <div class="radio-gallery__field">
+          <span class="radio-gallery__field-label">Desabilitado</span>
+          <ion-button
+            [label]="radioState().disabled ? 'Sim' : 'Não'"
+            [type]="radioState().disabled ? 'primary' : 'secondary'"
+            [iconType]="radioState().disabled ? 'check' : 'close'"
+            size="lg"
+            [expand]="true"
+            (ionOnClick)="updateRadio({ disabled: !radioState().disabled })"
+          ></ion-button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="radio-gallery__group" aria-labelledby="radio-gallery-group">
+    <div class="radio-gallery__section-bar">
+      <h3 id="radio-gallery-group">IonRadioGroup</h3>
+      <ion-button
+        label="Resetar"
+        type="secondary"
+        size="md"
+        iconType="refresh-cw"
+        (ionOnClick)="resetRadioGroup()"
+      ></ion-button>
+    </div>
+
+    <div class="radio-gallery__sandbox">
+      <div class="radio-gallery__stage">
+        <div class="radio-gallery__stage-preview">
+          <ion-radio-group
+            [label]="radioGroupState().label"
+            [name]="radioGroupState().name"
+            [options]="radioOptionsByScenario[radioGroupState().scenario]"
+            [disabled]="radioGroupState().disabled"
+            [value]="radioGroupState().value"
+            (valueChange)="updateRadioGroup({ value: $event })"
+          ></ion-radio-group>
+        </div>
+        <div class="radio-gallery__telemetry">
+          <div>
+            <strong>Valor:</strong>
+            <code>{{ radioGroupState().value || 'Nenhum' }}</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="radio-gallery__controls">
+        <ion-select
+          label="Conjunto de opções"
+          size="base"
+          [options]="scenarioOptions"
+          [value]="radioGroupState().scenario"
+          (valueChange)="updateRadioGroup({ scenario: $event })"
+        ></ion-select>
+        <div class="radio-gallery__field">
+          <span class="radio-gallery__field-label">label</span>
+          <ion-input
+            [value]="radioGroupState().label"
+            [clearButton]="true"
+            (valueChange)="updateRadioGroup({ label: $event })"
+          ></ion-input>
+        </div>
+        <div class="radio-gallery__field">
+          <span class="radio-gallery__field-label">Nome</span>
+          <ion-input
+            [value]="radioGroupState().name"
+            [clearButton]="true"
+            (valueChange)="updateRadioGroup({ name: $event })"
+          ></ion-input>
+        </div>
+        <div class="radio-gallery__field">
+          <span class="radio-gallery__field-label">Desabilitado</span>
+          <ion-button
+            [label]="radioGroupState().disabled ? 'Sim' : 'Não'"
+            [type]="radioGroupState().disabled ? 'primary' : 'secondary'"
+            [iconType]="radioGroupState().disabled ? 'check' : 'close'"
+            size="lg"
+            [expand]="true"
+            (ionOnClick)="updateRadioGroup({ disabled: !radioGroupState().disabled })"
+          ></ion-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>

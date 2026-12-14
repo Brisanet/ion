@@ -1,0 +1,139 @@
+<section class="checkbox-gallery">
+  <header class="checkbox-gallery__header">
+    <div>
+      <h2>Galeria do Checkbox</h2>
+      <p>Configure o checkbox e o checkbox group em tempo real.</p>
+    </div>
+  </header>
+
+  <section class="checkbox-gallery__group" aria-labelledby="checkbox-gallery-checkbox">
+    <div class="checkbox-gallery__section-bar">
+      <h3 id="checkbox-gallery-checkbox">IonCheckbox</h3>
+      <ion-button
+        label="Resetar"
+        type="secondary"
+        size="md"
+        iconType="refresh-cw"
+        (ionOnClick)="resetCheckbox()"
+      ></ion-button>
+    </div>
+
+    <div class="checkbox-gallery__sandbox">
+      <div class="checkbox-gallery__stage">
+        <div class="checkbox-gallery__stage-preview">
+          <ion-checkbox
+            [label]="checkboxState().label"
+            [value]="checkboxState().value"
+            [state]="checkboxState().state"
+            [disabled]="checkboxState().disabled"
+            (ionClick)="handleCheckboxClick($event)"
+          ></ion-checkbox>
+        </div>
+        <div class="checkbox-gallery__telemetry">
+          <div><strong>Estado:</strong><code>{{ checkboxState().state }}</code></div>
+          <div><strong>Valor:</strong><code>{{ checkboxState().value }}</code></div>
+        </div>
+      </div>
+
+      <div class="checkbox-gallery__controls">
+        <ion-select
+          label="Estado"
+          size="base"
+          [options]="checkboxStateOptions"
+          [value]="checkboxState().state"
+          (valueChange)="updateCheckbox({ state: $event })"
+        ></ion-select>
+        <div class="checkbox-gallery__field">
+          <span class="checkbox-gallery__field-label">Rótulo</span>
+          <ion-input
+            [value]="checkboxState().label"
+            [clearButton]="true"
+            (valueChange)="updateCheckbox({ label: $event })"
+          ></ion-input>
+        </div>
+        <div class="checkbox-gallery__field">
+          <span class="checkbox-gallery__field-label">Valor</span>
+          <ion-input
+            [value]="checkboxState().value"
+            [clearButton]="true"
+            (valueChange)="updateCheckbox({ value: $event })"
+          ></ion-input>
+        </div>
+        <div class="checkbox-gallery__field">
+          <span class="checkbox-gallery__field-label">Desabilitado</span>
+          <ion-button
+            [label]="checkboxState().disabled ? 'Sim' : 'Não'"
+            [type]="checkboxState().disabled ? 'primary' : 'secondary'"
+            [iconType]="checkboxState().disabled ? 'check' : 'close'"
+            size="lg"
+            [expand]="true"
+            (ionOnClick)="updateCheckbox({ disabled: !checkboxState().disabled })"
+          ></ion-button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="checkbox-gallery__group" aria-labelledby="checkbox-gallery-group">
+    <div class="checkbox-gallery__section-bar">
+      <h3 id="checkbox-gallery-group">IonCheckboxGroup</h3>
+      <ion-button
+        label="Resetar"
+        type="secondary"
+        size="md"
+        iconType="refresh-cw"
+        (ionOnClick)="resetCheckboxGroup()"
+      ></ion-button>
+    </div>
+
+    <div class="checkbox-gallery__sandbox">
+      <div class="checkbox-gallery__stage">
+        <div class="checkbox-gallery__stage-preview">
+          <ion-checkbox-group
+            id="checkbox-group-demo"
+            [label]="checkboxGroupState().label"
+            [options]="checkboxOptionsByScenario[checkboxGroupState().scenario]"
+            [disabled]="checkboxGroupState().disabled"
+            [value]="checkboxGroupState().value"
+            (valueChange)="updateCheckboxGroup({ value: $event })"
+          ></ion-checkbox-group>
+        </div>
+        <div class="checkbox-gallery__telemetry">
+          <div>
+            <strong>Valores:</strong>
+            <code>{{ checkboxGroupState().value.join(', ') || 'Nenhum' }}</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkbox-gallery__controls">
+        <ion-select
+          label="Conjunto de opções"
+          size="base"
+          [options]="scenarioOptions"
+          [value]="checkboxGroupState().scenario"
+          (valueChange)="updateCheckboxGroup({ scenario: $event })"
+        ></ion-select>
+        <div class="checkbox-gallery__field">
+          <span class="checkbox-gallery__field-label">Rótulo</span>
+          <ion-input
+            [value]="checkboxGroupState().label"
+            [clearButton]="true"
+            (valueChange)="updateCheckboxGroup({ label: $event })"
+          ></ion-input>
+        </div>
+        <div class="checkbox-gallery__field">
+          <span class="checkbox-gallery__field-label">Desabilitado</span>
+          <ion-button
+            [label]="checkboxGroupState().disabled ? 'Sim' : 'Não'"
+            [type]="checkboxGroupState().disabled ? 'primary' : 'secondary'"
+            [iconType]="checkboxGroupState().disabled ? 'check' : 'close'"
+            size="lg"
+            [expand]="true"
+            (ionOnClick)="updateCheckboxGroup({ disabled: !checkboxGroupState().disabled })"
+          ></ion-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>

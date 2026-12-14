@@ -53,9 +53,147 @@ $default: (
   ),
 );
 
+$light-v2: (
+  size: 16px,
+  dot-size: 6px,
+  gap: 8px,
+  hit-area-size: 24px,
+  hit-area-offset: 4px,
+  press-halo-blur: 7px,
+  focus-ring-inner-spread: 2px,
+  focus-ring-outer-spread: 4px,
+  unselected: (
+    background-color: ion-theme(primary-1),
+    border-color: ion-theme(neutral-5),
+  ),
+  selected: (
+    background-color: ion-theme(primary-6),
+    dot-color: ion-theme(primary-1),
+  ),
+  hover: (
+    unselected: (
+      background-color: ion-theme(primary-1),
+      border-color: ion-theme(primary-8),
+    ),
+    selected: (
+      background-color: ion-theme(primary-8),
+      dot-color: ion-theme(primary-1),
+    ),
+  ),
+  press: (
+    unselected: (
+      background-color: ion-theme(primary-1),
+      border-color: ion-theme(primary-4),
+      halo-color: ion-theme(primary-4),
+    ),
+    selected: (
+      background-color: ion-theme(primary-4),
+      dot-color: ion-theme(primary-1),
+    ),
+  ),
+  focus: (
+    unselected: (
+      background-color: ion-theme(primary-1),
+      border-color: ion-theme(primary-5),
+    ),
+    selected: (
+      background-color: ion-theme(primary-6),
+      dot-color: ion-theme(primary-1),
+    ),
+    ring-inner-color: ion-theme(neutral-1),
+    ring-outer-color: ion-theme(primary-4),
+  ),
+  disabled: (
+    unselected: (
+      background-color: ion-theme(neutral-3),
+      border-color: ion-theme(neutral-4),
+    ),
+    selected: (
+      background-color: ion-theme(neutral-3),
+      dot-color: ion-theme(neutral-5),
+    ),
+  ),
+  label: (
+    disabled: (
+      text-color: ion-theme(neutral-7),
+      checked-text-color: ion-theme(neutral-5),
+    ),
+  ),
+);
+
+$orange-light-v2: (
+  size: 16px,
+  dot-size: 6px,
+  gap: 8px,
+  hit-area-size: 24px,
+  hit-area-offset: 4px,
+  press-halo-blur: 7px,
+  focus-ring-inner-spread: 2px,
+  focus-ring-outer-spread: 4px,
+  unselected: (
+    background-color: ion-theme(primary-1),
+    border-color: ion-theme(neutral-5),
+  ),
+  selected: (
+    background-color: ion-theme(primary-6),
+    dot-color: ion-theme(primary-1),
+  ),
+  hover: (
+    unselected: (
+      background-color: ion-theme(primary-1),
+      border-color: ion-theme(primary-8),
+    ),
+    selected: (
+      background-color: ion-theme(primary-8),
+      dot-color: ion-theme(primary-1),
+    ),
+  ),
+  press: (
+    unselected: (
+      background-color: ion-theme(primary-1),
+      border-color: ion-theme(primary-7),
+      halo-color: ion-theme(primary-4),
+    ),
+    selected: (
+      background-color: ion-theme(primary-7),
+      dot-color: ion-theme(primary-1),
+    ),
+  ),
+  focus: (
+    unselected: (
+      background-color: ion-theme(primary-1),
+      border-color: ion-theme(primary-6),
+    ),
+    selected: (
+      background-color: ion-theme(primary-6),
+      dot-color: ion-theme(primary-1),
+    ),
+    ring-inner-color: ion-theme(neutral-1),
+    ring-outer-color: ion-theme(primary-6),
+  ),
+  disabled: (
+    unselected: (
+      background-color: ion-theme(neutral-3),
+      border-color: ion-theme(neutral-4),
+    ),
+    selected: (
+      background-color: ion-theme(neutral-3),
+      dot-color: ion-theme(neutral-5),
+    ),
+  ),
+  label: (
+    disabled: (
+      text-color: ion-theme(neutral-7),
+      checked-text-color: ion-theme(neutral-5),
+    ),
+  ),
+);
+
 @include register-component(
   radio,
   (
     default: $default,
+    light-v2: $light-v2,
+    orange-light-v2: $orange-light-v2,
   )
 );

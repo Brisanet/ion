@@ -63,6 +63,30 @@ describe('CheckboxComponent', () => {
       expect(checkbox.getAttribute('name')).toBe('checkbox value');
     });
 
+    it('should use the value as the input id by default', () => {
+      fixture.componentRef.setInput('value', 'checkbox value');
+      fixture.detectChanges();
+
+      const checkbox = fixture.nativeElement.querySelector(
+        '[data-testid="ion-checkbox"]',
+      );
+
+      expect(checkbox.getAttribute('id')).toBe('checkbox value');
+    });
+
+    it('should use inputId when provided', () => {
+      fixture.componentRef.setInput('value', 'checkbox value');
+      fixture.componentRef.setInput('inputId', 'checkbox-id');
+      fixture.detectChanges();
+
+      const checkbox = fixture.nativeElement.querySelector(
+        '[data-testid="ion-checkbox"]',
+      );
+
+      expect(checkbox.getAttribute('id')).toBe('checkbox-id');
+      expect(checkbox.getAttribute('value')).toBe('checkbox value');
+    });
+
     it('should emit event when checked', () => {
       const emitSpy = jest.spyOn(component.ionClick, 'emit');
       fixture.detectChanges();
@@ -93,13 +117,14 @@ describe('CheckboxComponent', () => {
   });
 
   describe('Without value property set', () => {
-    it('should have the attribute name defined but without value', () => {
+    it('should omit empty id and name attributes when value is not set', () => {
       fixture.componentRef.setInput('label', 'Custom label');
       fixture.detectChanges();
       const checkbox = fixture.nativeElement.querySelector(
         '[data-testid="ion-checkbox"]',
       );
-      expect(checkbox.getAttribute('name')).toBe('');
+      expect(checkbox.hasAttribute('id')).toBe(false);
+      expect(checkbox.hasAttribute('name')).toBe(false);
     });
 
     it('should emit event without value when checked', () => {
@@ -123,6 +148,7 @@ describe('CheckboxComponent', () => {
       '[data-testid="ion-checkbox"]',
     );
     expect(checkbox.indeterminate).toBe(true);
+    expect(checkbox).toHaveAttribute('aria-checked', 'mixed');
   });
 
   it('should render disabled checkbox', () => {
@@ -234,6 +260,21 @@ describe('CheckboxComponent', () => {
     const checkbox = fixture.nativeElement.querySelector(
       '[data-testid="ion-checkbox"]',
     );
+    expect(checkbox.checked).toBe(true);
+  });
+
+  it('should toggle when the checkbox touch area is clicked', () => {
+    fixture.detectChanges();
+
+    const hitArea = fixture.nativeElement.querySelector(
+      '.ion-checkbox__hit-area',
+    );
+    const checkbox = fixture.nativeElement.querySelector(
+      '[data-testid="ion-checkbox"]',
+    );
+
+    hitArea.click();
+
     expect(checkbox.checked).toBe(true);
   });
 });

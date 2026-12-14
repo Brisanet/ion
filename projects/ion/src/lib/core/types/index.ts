@@ -5,6 +5,7 @@ export * from './badge';
 export * from './breadcrumb';
 export * from './button';
 export * from './checkbox';
+export * from './checkbox-group';
 export * from './chip';
 export * from './chip-group';
 export * from './dropdown';

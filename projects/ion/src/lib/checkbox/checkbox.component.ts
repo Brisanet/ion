@@ -23,6 +23,7 @@ import {
 })
 export class IonCheckboxComponent {
   label = input<string>();
+  inputId = input<string>();
   value = input<string>('');
   state = input<CheckBoxStates>('enabled');
   disabled = input<boolean>(false);
