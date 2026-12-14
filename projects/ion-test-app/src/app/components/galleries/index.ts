@@ -8,6 +8,8 @@ import { SmartTableGalleryComponent } from './tables-galleries/smart-table-galle
 import { TableGalleryComponent } from './tables-galleries/table-gallery/table-gallery-component';
 import { TextInputGalleryComponent } from './text-galleries/text-input-gallery/text-input-gallery-component';
 import { TextInputRangeGalleryComponent } from './text-galleries/text-input-range-gallery/text-input-range-gallery-component';
+import { CheckboxGalleryComponent } from './checkbox-gallery/checkbox-gallery.component';
+import { RadioGalleryComponent } from './radio-gallery/radio-gallery.component';
 
 export type GalleryEntry = {
   key: string;
@@ -17,8 +19,10 @@ export type GalleryEntry = {
 
 // All galleries in ion-test-app must be imported here, ordered by key alphabetically
 export const GALLERIES: readonly GalleryEntry[] = [
+  { key: 'checkbox', label: 'Checkbox', component: CheckboxGalleryComponent },
   { key: 'colors', label: 'Cores', component: ColorGalleryComponent },
   { key: 'icons', label: 'Ícones', component: IconGalleryComponent },
+  { key: 'radio', label: 'Radio', component: RadioGalleryComponent },
   { key: 'select', label: 'Select', component: SelectGalleryComponent },
   { key: 'typography', label: 'Tipografia', component: TypographyGalleryComponent },
   { key: 'bn-form', label: 'Formulario', component: BnFormGalleryComponent },

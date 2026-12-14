@@ -1,0 +1,129 @@
+:host {
+  display: block;
+}
+
+.radio-gallery {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--ion-neutral-2);
+  color: var(--ion-neutral-8);
+  min-width: 0;
+}
+
+.radio-gallery__header h2,
+.radio-gallery__header p,
+.radio-gallery__group h3 {
+  margin: 0;
+}
+
+.radio-gallery__header p {
+  margin-top: 4px;
+  color: var(--ion-neutral-7);
+}
+
+.radio-gallery__group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.radio-gallery__section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.radio-gallery__sandbox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--ion-neutral-3);
+  border-radius: 8px;
+  background: var(--ion-neutral-1);
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.radio-gallery__stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border: 1px dashed var(--ion-neutral-4);
+  border-radius: 8px;
+  background: var(--ion-neutral-2);
+}
+
+.radio-gallery__stage-preview {
+  width: 100%;
+  max-width: 420px;
+  margin: auto 0;
+}
+
+.radio-gallery__telemetry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--ion-neutral-3);
+  border-radius: 6px;
+  background: var(--ion-neutral-1);
+  color: var(--ion-neutral-7);
+  font-size: 12px;
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: baseline;
+  }
+
+  code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--ion-neutral-2);
+    color: var(--ion-primary-7);
+    font-size: 12px;
+    word-break: break-all;
+  }
+}
+
+.radio-gallery__controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px 12px;
+  align-items: start;
+}
+
+.radio-gallery__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  ion-input,
+  ion-button {
+    width: 100%;
+  }
+
+  ion-input {
+    padding-bottom: 10px;
+  }
+}
+
+.radio-gallery__field-label {
+  color: var(--ion-neutral-7);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
