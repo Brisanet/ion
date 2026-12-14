@@ -21,6 +21,27 @@ describe('IonRadioComponent', () => {
     expect(screen.getAllByText(labelText)).toHaveLength(1);
   });
 
+  it('should select the radio when its label is clicked', async () => {
+    await sut({ label: 'Option' });
+
+    fireEvent.click(screen.getByText('Option'));
+
+    expect(screen.getByRole('radio')).toBeChecked();
+  });
+
+  it('should preserve the native form and input identification', async () => {
+    await sut({ label: 'Option', value: 'option-value' });
+    const radio = screen.getByRole('radio');
+    const form = radio.parentElement;
+
+    expect(form).toHaveClass('ion-input-radio');
+    expect(form?.children).toHaveLength(2);
+    expect(form?.children[1]).toHaveTextContent('Option');
+    expect(radio).toHaveAttribute('id', 'Option');
+    expect(radio).toHaveAttribute('name', 'Option');
+    expect(radio).toHaveAttribute('value', 'option-value');
+  });
+
   describe('Checked/Unchecked', () => {
     it('should create input unchecked by default', async () => {
       expect(await sut()).not.toBeChecked();
