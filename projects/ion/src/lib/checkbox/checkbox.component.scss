@@ -37,6 +37,12 @@
     border-color ion-theme(checkbox-transition),
     box-shadow ion-theme(checkbox-transition);
 
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * #{ion-theme(checkbox-hit-area-offset)});
+  }
+
   &::after {
     content: '';
     position: absolute;
