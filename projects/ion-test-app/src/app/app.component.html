@@ -200,6 +200,17 @@
   </section>
 
   <section>
+    <h2>Checkbox Group</h2>
+    <ion-checkbox-group
+      id="test-app-notification-channels"
+      label="Notification channels"
+      [options]="checkboxGroupOptions"
+      [(value)]="checkboxGroupValues"
+    ></ion-checkbox-group>
+    <p>Selected: {{ checkboxGroupValues.join(", ") || "none" }}</p>
+  </section>
+
+  <section>
     <h2>Checkbox Disabled</h2>
     <div style="display: flex; flex-direction: column; gap: 10px">
       <ion-checkbox

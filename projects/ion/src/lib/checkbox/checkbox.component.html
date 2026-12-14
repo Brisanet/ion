@@ -1,20 +1,23 @@
-<div class="ion-input-checkbox">
-  <input
-    data-testid="ion-checkbox"
-    [id]="value()"
-    [name]="value()"
-    [value]="value()"
-    class="ion-checkbox"
-    type="checkbox"
-    (click)="changeState()"
-    #checkBox
-  />
+<label
+  class="ion-input-checkbox"
+  [class.ion-input-checkbox--disabled]="disabled()"
+>
+  <span class="ion-checkbox__hit-area">
+    <input
+      data-testid="ion-checkbox"
+      [attr.id]="inputId() || value() || null"
+      [attr.name]="value() || null"
+      [value]="value()"
+      class="ion-checkbox"
+      type="checkbox"
+      [attr.aria-checked]="
+        state() === 'indeterminate' ? 'mixed' : state() === 'checked'
+      "
+      (click)="changeState()"
+      #checkBox
+    />
+  </span>
   @if (label()) {
-    <label
-      class="ion-checkbox__label"
-      [class.ion-checkbox__label--disabled]="disabled()"
-      [attr.for]="value()"
-      >{{ label() }}</label
-    >
+    <span class="ion-checkbox__label">{{ label() }}</span>
   }
-</div>
+</label>

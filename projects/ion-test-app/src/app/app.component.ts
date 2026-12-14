@@ -10,6 +10,8 @@ import {
   IonBadgeComponent,
   IonButtonComponent,
   IonCheckboxComponent,
+  IonCheckboxGroupComponent,
+  CheckboxGroupOption,
   IonIconComponent,
   IonInfoBadgeComponent,
   IonAccordionComponent,
@@ -104,6 +106,7 @@ class ModalLongContentComponent {
     IonBadgeComponent,
     IonButtonComponent,
     IonCheckboxComponent,
+    IonCheckboxGroupComponent,
     IonInfoBadgeComponent,
     IonIconComponent,
     IonAccordionComponent,
@@ -173,6 +176,13 @@ export class AppComponent {
   ];
 
   radioValue = false;
+
+  checkboxGroupOptions: CheckboxGroupOption[] = [
+    { label: 'Email', value: 'email' },
+    { label: 'SMS', value: 'sms' },
+    { label: 'Push notifications (disabled)', value: 'push', disabled: true },
+  ];
+  checkboxGroupValues = ['email'];
 
   // Tooltip enums for template
   TooltipPosition = TooltipPosition;
