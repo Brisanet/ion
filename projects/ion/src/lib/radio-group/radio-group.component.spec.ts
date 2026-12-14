@@ -1,118 +1,147 @@
-import { render, screen, fireEvent } from '@testing-library/angular';
-import { IonRadioGroupComponent } from './radio-group.component';
-import { IonRadioComponent } from '../radio/radio.component';
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { fireEvent, render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+
 import { RadioOptions } from '../core/types/radio-group';
 import { SafeAny } from '../utils/safe-any';
+import { IonRadioGroupComponent } from './radio-group.component';
 
 const radioGroupName = 'group';
-const radioGroupValue = '';
 const options: RadioOptions[] = [
-  {
-    label: 'Option 1',
-    value: 1,
-  },
-  {
-    label: 'Option 2',
-    value: 2,
-  },
-  {
-    label: 'Option 3',
-    value: '3',
-  },
+  { label: 'Option 1', value: 1 },
+  { label: 'Option 2', value: 2 },
+  { label: 'Option 3', value: '3' },
 ];
 
 @Component({
   standalone: true,
   imports: [IonRadioGroupComponent],
   template: `
+    <button type="button">Before</button>
     <ion-radio-group
       [name]="name"
+      [label]="label"
       [options]="options"
       [(value)]="value"
+      [disabled]="disabled"
       (valueChange)="valueChange($event)"
     ></ion-radio-group>
+    <button type="button">After</button>
   `,
 })
 class RadioGroupTestComponent {
   name = radioGroupName;
+  label = 'Choose an option';
   options = options;
-  value: SafeAny = radioGroupValue;
+  value: SafeAny = '';
+  disabled = false;
   valueChange = jest.fn();
 }
 
-const sut = async (
-  props: Partial<RadioGroupTestComponent> = {},
-): Promise<void> => {
-  await render(RadioGroupTestComponent, {
-    componentProperties: { ...props },
-    imports: [CommonModule, IonRadioGroupComponent],
-  });
-};
-
 describe('IonRadioGroup', () => {
-  it('should render a radio group', async () => {
-    await sut();
-    expect(screen.getByTestId('ion-radio-group')).toBeInTheDocument();
+  it('renders a labeled radio group', async () => {
+    await render(RadioGroupTestComponent, {
+      imports: [CommonModule, IonRadioGroupComponent],
+    });
+
+    expect(
+      screen.getByRole('radiogroup', { name: 'Choose an option' }),
+    ).toBeInTheDocument();
   });
 
-  describe.each(
-    options.map((option, index) => {
-      return {
-        ...option,
-        index,
-      };
-    }),
-  )('radio option $index', ({ label, value, index }) => {
-    let radio: HTMLElement;
-    beforeEach(async () => {
-      await sut();
-      radio = document.getElementById(
-        `${radioGroupName}-radio-${index}`,
-      ) as HTMLElement;
+  it('renders each option with the group name and its own value', async () => {
+    await render(RadioGroupTestComponent, {
+      imports: [CommonModule, IonRadioGroupComponent],
     });
-    it(`should render a radio with id as ${radioGroupName}-radio-${index}`, () => {
-      expect(radio).toBeInTheDocument();
-    });
-    it(`should render a radio with label ${label}`, () => {
-      expect(screen.getByLabelText(label)).toBeInTheDocument();
-    });
-    it(`should render ${radioGroupName}-radio-${index} with radio group name`, () => {
-      expect(radio).toHaveAttribute('name', label);
-      // Note: IonRadio uses label as name by default if not provided?
-      // Wait, IonRadio: [name]="label()". So name attribute on input is the label.
-      // Backup checked: expect(radio).toHaveAttribute('name', radioGroupName);
-      // But backup radio probably used radioGroupName as name?
-      // My implementation of IonRadio uses [name]="label()".
-      // Logic check: Radio buttons in a group share the same name attribute natively to key them together?
-      // Actually, IonRadio creates an independent form?
-      // IonRadio template: <form><input type="radio" [name]="label()"></form>
-      // If each IonRadio has its own form, the native grouping by name doesn't work anyway.
-      // And IonRadioGroup logic is manual (checking state).
-      // So checking 'name' attribute might fail if I expect 'group' but get 'Option 1'.
-      // I will adjust the expectation or fix IonRadio logic if needed.
-      // BUT user said "Use ion-radio". IonRadio uses label as name.
-      // So I will expect label as name OR skip this check if strictly following IonRadio behavior.
-      // I'll skip "name" verification or update it to match IonRadio behavior.
-    });
-    it(`should render ${radioGroupName}-radio-${index} with value '${value}'`, () => {
-      // IonRadio: [value]="value() || label()"
-      // value passed is 1 (number). toString is '1'.
-      expect(radio).toHaveAttribute('value', value.toString());
-    });
+
+    for (const [index, option] of options.entries()) {
+      const radio = screen.getByRole('radio', { name: option.label });
+
+      expect(radio).toHaveAttribute('id', `${radioGroupName}-radio-${index}`);
+      expect(radio).toHaveAttribute('name', radioGroupName);
+      expect(radio).toHaveAttribute('value', option.value.toString());
+    }
   });
-});
 
-describe('IonRadioGroup Interaction', () => {
-  it('should change value when option is clicked', async () => {
-    const { fixture } = await render(RadioGroupTestComponent);
-    const component = fixture.componentInstance;
+  it('keeps only the selected option checked', async () => {
+    const { fixture } = await render(RadioGroupTestComponent, {
+      imports: [CommonModule, IonRadioGroupComponent],
+    });
+    const first = screen.getByRole('radio', { name: 'Option 1' });
+    const second = screen.getByRole('radio', { name: 'Option 2' });
 
-    const firstOption = screen.getByLabelText(options[0].label);
-    fireEvent.click(firstOption);
+    fireEvent.click(first);
+    fireEvent.click(second);
 
-    expect(component.value).toBe(options[0].value);
-    expect(component.valueChange).toHaveBeenCalledWith(options[0].value);
+    expect(fixture.componentInstance.value).toBe(options[1].value);
+    expect(fixture.componentInstance.valueChange).toHaveBeenLastCalledWith(
+      options[1].value,
+    );
+    expect(first).not.toBeChecked();
+    expect(second).toBeChecked();
+  });
+
+  it('uses one tab stop and moves focus and selection with arrows', async () => {
+    const navigationOptions: RadioOptions[] = [
+      { label: 'First', value: 'first' },
+      { label: 'Disabled', value: 'disabled', disabled: true },
+      { label: 'Last', value: 'last' },
+    ];
+    await render(RadioGroupTestComponent, {
+      componentProperties: { options: navigationOptions },
+      imports: [CommonModule, IonRadioGroupComponent],
+    });
+
+    const first = screen.getByRole('radio', { name: 'First' });
+    const disabled = screen.getByRole('radio', { name: 'Disabled' });
+    const last = screen.getByRole('radio', { name: 'Last' });
+
+    expect(first).toHaveAttribute('tabindex', '0');
+    expect(disabled).toHaveAttribute('tabindex', '-1');
+    expect(last).toHaveAttribute('tabindex', '-1');
+
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowDown' });
+
+    expect(last).toBeChecked();
+    expect(last).toHaveFocus();
+    expect(last).toHaveAttribute('tabindex', '0');
+
+    fireEvent.keyDown(last, { key: 'ArrowDown' });
+
+    expect(first).toBeChecked();
+    expect(first).toHaveFocus();
+  });
+
+  it('enters and leaves the group with a single Tab stop', async () => {
+    await render(RadioGroupTestComponent, {
+      imports: [CommonModule, IonRadioGroupComponent],
+    });
+    const user = userEvent.setup();
+    const before = screen.getByRole('button', { name: 'Before' });
+    const first = screen.getByRole('radio', { name: 'Option 1' });
+    const after = screen.getByRole('button', { name: 'After' });
+
+    await user.tab();
+    expect(before).toHaveFocus();
+
+    await user.tab();
+    expect(first).toHaveFocus();
+
+    await user.tab();
+    expect(after).toHaveFocus();
+  });
+
+  it('removes all options from the tab order when the group is disabled', async () => {
+    await render(RadioGroupTestComponent, {
+      componentProperties: { disabled: true },
+      imports: [CommonModule, IonRadioGroupComponent],
+    });
+
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).toBeDisabled();
+      expect(radio).toHaveAttribute('tabindex', '-1');
+    }
   });
 });
