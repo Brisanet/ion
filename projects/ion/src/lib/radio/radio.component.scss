@@ -141,3 +141,137 @@
     }
   }
 }
+
+:host-context(body[ion-theme='light-v2']),
+:host-context(body[ion-theme='orange-light-v2']) {
+  .ion-input-radio {
+    gap: ion-theme(radio-gap);
+  }
+
+  .ion-input-radio label {
+    @include ion-text-body;
+    position: relative;
+  }
+
+  .radio,
+  .radio-checked {
+    border-radius: 50%;
+    box-shadow: none;
+  }
+
+  .ion-input-radio label::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(
+      0px - ion-theme(radio-size) - ion-theme(radio-gap) - ion-theme(
+          radio-hit-area-offset
+        )
+    );
+    width: ion-theme(radio-hit-area-size);
+    height: ion-theme(radio-hit-area-size);
+    transform: translateY(-50%);
+  }
+
+  .radio {
+    border: 1px solid ion-theme(radio-unselected-border-color);
+    background-color: ion-theme(radio-unselected-background-color);
+
+    &::before {
+      content: none;
+    }
+
+    &:hover:not(:disabled) {
+      border: 1px solid ion-theme(radio-hover-unselected-border-color);
+      background-color: ion-theme(radio-hover-unselected-background-color);
+      outline: none;
+    }
+
+    &:active:not(:disabled) {
+      border-color: ion-theme(radio-press-unselected-border-color);
+      background-color: ion-theme(radio-press-unselected-background-color);
+      box-shadow: 0 0 ion-theme(radio-press-halo-blur) 0
+        ion-theme(radio-press-unselected-halo-color);
+    }
+
+    &:focus-visible {
+      border-color: ion-theme(radio-focus-unselected-border-color);
+      background-color: ion-theme(radio-focus-unselected-background-color);
+      outline: none;
+      box-shadow:
+        0 0 0 ion-theme(radio-focus-ring-inner-spread)
+          ion-theme(radio-focus-ring-inner-color),
+        0 0 0 ion-theme(radio-focus-ring-outer-spread)
+          ion-theme(radio-focus-ring-outer-color);
+    }
+
+    &:disabled {
+      border-color: ion-theme(radio-disabled-unselected-border-color);
+      background-color: ion-theme(radio-disabled-unselected-background-color);
+    }
+  }
+
+  .radio-checked {
+    border: 0;
+    background-color: ion-theme(radio-selected-background-color);
+
+    &::before {
+      content: '';
+      display: block;
+      width: ion-theme(radio-dot-size);
+      height: ion-theme(radio-dot-size);
+      border: 0;
+      border-radius: 50%;
+      background-color: ion-theme(radio-selected-dot-color);
+    }
+
+    &:hover:not(:disabled) {
+      border: 0;
+      background-color: ion-theme(radio-hover-selected-background-color);
+      outline: none;
+
+      &::before {
+        background-color: ion-theme(radio-hover-selected-dot-color);
+      }
+    }
+
+    &:active:not(:disabled) {
+      border: 0;
+      background-color: ion-theme(radio-press-selected-background-color);
+      outline: none;
+      box-shadow: none;
+
+      &::before {
+        background-color: ion-theme(radio-press-selected-dot-color);
+      }
+    }
+
+    &:focus-visible {
+      border: 0;
+      background-color: ion-theme(radio-focus-selected-background-color);
+      outline: none;
+      outline-offset: 0;
+      box-shadow:
+        0 0 0 ion-theme(radio-focus-ring-inner-spread)
+          ion-theme(radio-focus-ring-inner-color),
+        0 0 0 ion-theme(radio-focus-ring-outer-spread)
+          ion-theme(radio-focus-ring-outer-color);
+
+      &::before {
+        background-color: ion-theme(radio-focus-selected-dot-color);
+      }
+    }
+
+    &:disabled {
+      border: 0;
+      background-color: ion-theme(radio-disabled-selected-background-color);
+
+      &::before {
+        width: ion-theme(radio-dot-size);
+        height: ion-theme(radio-dot-size);
+        border: 0;
+        background-color: ion-theme(radio-disabled-selected-dot-color);
+      }
+    }
+  }
+}
