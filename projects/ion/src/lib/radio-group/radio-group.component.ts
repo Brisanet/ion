@@ -27,7 +27,7 @@ export class IonRadioGroupComponent {
   value = model<SafeAny>();
 
   private groupElement =
-    viewChild.required<ElementRef<HTMLDivElement>>('groupElement');
+    viewChild.required<ElementRef<HTMLFieldSetElement>>('groupElement');
   private radios = viewChildren(IonRadioComponent);
 
   handleSelection(option: RadioOptions): void {
