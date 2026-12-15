@@ -1,5 +1,5 @@
 
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { IonIconComponent } from '../icon/icon.component';
 import { TagStatus } from '../core/types';
 import { IconType } from '../core/types/icon';
@@ -21,6 +21,9 @@ export class IonTagComponent {
   color = input<string>(defaultColor);
   backgroundColor = input<string>();
   icon = input<IconType>();
+  closable = input<boolean>(false);
+
+  ionOnClose = output<void>();
 
   tagType = computed(() => {
     return `ion-tag ${this.outline() ? 'outline' : ''} ${
@@ -31,6 +34,10 @@ export class IonTagComponent {
   tagStyle = computed(() => {
     return !this.status() && this.getTagColor();
   });
+
+  closeTag(): void {
+    this.ionOnClose.emit();
+  }
 
   tagBackgroundColor = computed(() => {
     if (this.status()) {
