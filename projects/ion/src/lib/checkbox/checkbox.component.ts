@@ -1,5 +1,6 @@
 
 import {
+  ChangeDetectionStrategy,
   Component,
   effect,
   ElementRef,
@@ -16,10 +17,10 @@ import {
 
 @Component({
   selector: 'ion-checkbox',
-  standalone: true,
   imports: [],
   templateUrl: './checkbox.component.html',
   styleUrls: ['./checkbox.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IonCheckboxComponent {
   label = input<string>();
