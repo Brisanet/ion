@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   input,
@@ -13,10 +14,10 @@ import { SafeAny } from '../utils/safe-any';
 
 @Component({
   selector: 'ion-radio-group',
-  standalone: true,
   imports: [IonRadioComponent],
   templateUrl: './radio-group.component.html',
   styleUrl: './radio-group.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IonRadioGroupComponent {
   name = input<string>('radio-group');
