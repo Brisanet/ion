@@ -11,6 +11,8 @@
 }
 
 .ion-checkbox-group__label {
+  @include ion-text-footnote-small;
+  font-weight: 600;
   margin-block-end: spacing(2);
   line-height: 18px;
 }
