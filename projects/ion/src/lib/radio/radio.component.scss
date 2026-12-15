@@ -9,11 +9,6 @@
   align-items: center;
 }
 
-.ion-input-radio label {
-  @include ion-text-body;
-  position: relative;
-}
-
 .labelDisabled {
   cursor: pointer;
   color: ion-theme(radio-label-disabled-text-color);
@@ -153,10 +148,13 @@
     gap: ion-theme(radio-gap);
   }
 
+  .ion-input-radio label {
+    @include ion-text-body;
+    position: relative;
+  }
+
   .radio,
   .radio-checked {
-    position: relative;
-    z-index: 1;
     border-radius: 50%;
     box-shadow: none;
   }
