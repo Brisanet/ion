@@ -2,14 +2,16 @@
   <input
     data-testid="ion-radio"
     (click)="check()"
-    [name]="label()"
+    [name]="name() || label()"
     [id]="id() || label()"
     [value]="value() || label()"
     [disabled]="disabled()"
+    [attr.tabindex]="tabIndex()"
     type="radio"
     [checked]="checked()"
     [class.radio]="!checked()"
     [class.radio-checked]="checked()"
+    #radioInput
   />
   <label
     [for]="id() || label()"
