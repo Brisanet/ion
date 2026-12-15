@@ -127,6 +127,16 @@ describe('IonTagComponent', () => {
     ).toBeInTheDocument();
   });
 
+  it('should use the tag text color for the close icon', async () => {
+    await sut({ ...defaultValue, closable: true, status: 'success' });
+    const closeButton = screen.getByTestId('tag-close');
+
+    expect(closeButton.querySelector('svg')).toHaveAttribute(
+      'fill',
+      'currentColor',
+    );
+  });
+
   it('should emit ionOnClose when the close button is clicked', async () => {
     const ionOnClose = jest.fn();
     await render(IonTagComponent, {
