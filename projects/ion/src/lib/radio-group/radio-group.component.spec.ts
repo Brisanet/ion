@@ -65,6 +65,41 @@ describe('IonRadioGroup', () => {
     }
   });
 
+  it('uses a unique name for each group without an explicit name', async () => {
+    await render(
+      `
+        <ion-radio-group
+          [options]="options"
+          [label]="'First group'"
+        ></ion-radio-group>
+        <ion-radio-group
+          [options]="options"
+          [label]="'Second group'"
+        ></ion-radio-group>
+      `,
+      {
+        imports: [IonRadioGroupComponent],
+        componentProperties: { options },
+      },
+    );
+
+    const groups = screen.getAllByRole('radiogroup');
+    const firstName = groups[0].querySelector('input')?.name;
+    const secondName = groups[1].querySelector('input')?.name;
+
+    expect(firstName).toMatch(/^radio-group-\d+$/);
+    expect(secondName).toMatch(/^radio-group-\d+$/);
+    expect(firstName).not.toBe(secondName);
+  });
+
+  it('does not add a generic aria-label when the label is omitted', async () => {
+    await render(IonRadioGroupComponent, {
+      componentInputs: { options },
+    });
+
+    expect(screen.getByRole('radiogroup')).not.toHaveAttribute('aria-label');
+  });
+
   it('keeps only the selected option checked', async () => {
     const { fixture } = await render(RadioGroupTestComponent, {
       imports: [CommonModule, IonRadioGroupComponent],

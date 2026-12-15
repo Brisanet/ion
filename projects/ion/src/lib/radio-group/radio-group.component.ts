@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   input,
   model,
   viewChild,
@@ -20,11 +21,18 @@ import { SafeAny } from '../utils/safe-any';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IonRadioGroupComponent {
-  name = input<string>('radio-group');
+  private static nextId = 0;
+
+  private readonly fallbackName = `radio-group-${++IonRadioGroupComponent.nextId}`;
+
+  name = input<string>();
   label = input<string>();
   options = input<RadioOptions[]>([]);
   disabled = input<boolean>(false);
   value = model<SafeAny>();
+  protected readonly groupName = computed(
+    () => this.name() || this.fallbackName,
+  );
 
   private groupElement =
     viewChild.required<ElementRef<HTMLFieldSetElement>>('groupElement');

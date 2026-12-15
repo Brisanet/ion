@@ -2,7 +2,7 @@
   #groupElement
   class="ion-radio-group"
   role="radiogroup"
-  [attr.aria-label]="label() || name()"
+  [attr.aria-label]="label() || null"
   data-testid="ion-radio-group"
   (keydown)="handleKeydown($event)"
 >
@@ -18,11 +18,11 @@
     <ion-radio
       [label]="option.label"
       [value]="option.value"
-      [name]="name()"
+      [name]="groupName()"
       [tabIndex]="tabIndex(i)"
       [disabled]="disabled() || !!option.disabled"
       [checked]="value() === option.value"
-      [id]="name() + '-radio-' + i"
+      [id]="groupName() + '-radio-' + i"
       (checkedChange)="handleSelection(option)"
     ></ion-radio>
   }
