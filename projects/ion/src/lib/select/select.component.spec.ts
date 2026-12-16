@@ -23,6 +23,20 @@ describe('IonSelectComponent', () => {
     expect(screen.getByText('Select an option')).toBeTruthy();
   });
 
+  it('should apply compact vertical padding when an option is selected', async () => {
+    const fixture = TestBed.createComponent(IonSelectComponent);
+    fixture.componentRef.setInput('options', options);
+    fixture.detectChanges();
+
+    const select = screen.getByTestId('ion-select');
+    expect(select.classList).not.toContain('has-selection');
+
+    fixture.componentRef.setInput('value', 'apple');
+    fixture.detectChanges();
+
+    expect(select.classList).toContain('has-selection');
+  });
+
   it('should open dropdown when clicked', async () => {
     const fixture = TestBed.createComponent(IonSelectComponent);
     fixture.componentRef.setInput('options', options);
