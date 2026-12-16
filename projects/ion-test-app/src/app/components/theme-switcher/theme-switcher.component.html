@@ -11,7 +11,7 @@
           [icon]="theme.useBrowserScheme ? 'palette' : theme.scheme === 'dark' ? 'moon' : 'sun'"
           size="sm"
           [chipGroup]="true"
-          (events)="onThemeSelected(selectedTheme()?.key === theme.key ? [] : [theme])"
+          (events)="onThemeSelected(theme)"
         ></ion-chip>
       }
     </div>

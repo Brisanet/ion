@@ -6,7 +6,6 @@ import {
   signal,
 } from '@angular/core';
 import {
-  IonButtonComponent,
   IonCardComponent,
   IonCardHeaderComponent,
   IonChipComponent,
@@ -16,11 +15,7 @@ import {
 
 @Component({
   selector: 'app-theme-switcher',
-  imports: [
-    IonCardComponent,
-    IonCardHeaderComponent,
-    IonChipComponent
-],
+  imports: [IonCardComponent, IonCardHeaderComponent, IonChipComponent],
   templateUrl: './theme-switcher.component.html',
   styleUrl: './theme-switcher.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,10 +35,8 @@ export class ThemeSwitcherComponent implements OnInit {
     this.selectedTheme.set(this.ionThemeService.theme);
   }
 
-  onThemeSelected(selection: IonFormattedThemes[]): void {
-    const selectedTheme = selection[0];
-
-    if (!selectedTheme || selectedTheme.key === this.selectedTheme()?.key) {
+  onThemeSelected(selectedTheme: IonFormattedThemes): void {
+    if (selectedTheme.key === this.selectedTheme()?.key) {
       this.restoreDefaultTheme();
       return;
     }
