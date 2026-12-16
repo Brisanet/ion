@@ -54,6 +54,7 @@ export class TagGalleryComponent {
   );
 
   readonly label = signal('Tag');
+  readonly isLabelEmpty = computed(() => this.label().trim().length === 0);
   readonly status = signal<TagStatus | undefined>(undefined);
   readonly size = signal<TagSize | undefined>(undefined);
   readonly outline = signal(true);

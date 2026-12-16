@@ -25,7 +25,9 @@
               placeholder="Texto da tag"
               [maxLength]="maxLabelLength"
               [value]="label()"
-              (valueChange)="label.set($event)"
+              [invalid]="isLabelEmpty()"
+              [errorMsg]="isLabelEmpty() ? 'O texto é obrigatório.' : ''"
+              (valueChange)="label.set($event ?? '')"
             ></ion-input>
           </div>
 
@@ -111,7 +113,18 @@
 
         <ion-divider label="Pré-visualização" type="text"></ion-divider>
         <div class="preview">
-          @if (previewVisible()) {
+          @if (!previewVisible()) {
+            <ion-button
+              label="Restaurar prévia"
+              type="secondary"
+              size="sm"
+              (ionOnClick)="restorePreview()"
+            ></ion-button>
+          } @else if (isLabelEmpty()) {
+            <span class="preview-empty">
+              Informe um texto para visualizar a tag.
+            </span>
+          } @else {
             <ion-tag
               [label]="label()"
               [status]="status()"
@@ -123,13 +136,6 @@
               [icon]="icon()"
               (ionOnClose)="onTagClose()"
             ></ion-tag>
-          } @else {
-            <ion-button
-              label="Restaurar prévia"
-              type="secondary"
-              size="sm"
-              (ionOnClick)="restorePreview()"
-            ></ion-button>
           }
         </div>
       </section>

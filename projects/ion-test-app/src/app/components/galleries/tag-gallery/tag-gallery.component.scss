@@ -83,6 +83,11 @@
   box-sizing: border-box;
 }
 
+.preview-empty {
+  font-size: 0.875rem;
+  color: var(--ion-neutral-6);
+}
+
 @media (max-width: 600px) {
   .tag-gallery {
     padding: 16px;
