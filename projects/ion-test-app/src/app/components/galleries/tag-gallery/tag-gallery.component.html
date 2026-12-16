@@ -69,7 +69,7 @@
             <span class="field-label">Ícone (opcional)</span>
             <ion-select
               [options]="iconOptions()"
-              [value]="icon() || undefined"
+              [value]="icon() || null"
               placeholder="Escolher ícone"
               (click)="iconSearch.set('')"
               [enableSearch]="true"
