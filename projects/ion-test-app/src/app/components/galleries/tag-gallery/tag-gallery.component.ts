@@ -67,6 +67,7 @@ export class TagGalleryComponent {
   readonly previewVisible = signal(true);
   readonly customColorsEnabled = computed(() => this.status() === undefined);
   readonly applyColorButton = computed<IonButtonProps>(() => ({
+    label: 'Aplicar',
     type: 'primary',
     size: 'sm',
     iconType: 'check',
