@@ -4,6 +4,7 @@ import {
   RenderResult,
   screen,
 } from '@testing-library/angular';
+import { ComponentFixture } from '@angular/core';
 import userEvent from '@testing-library/user-event';
 import { IonBadgeComponent } from '../badge/badge.component';
 import { IonDropdownComponent } from '../dropdown/dropdown.component';
@@ -136,6 +137,22 @@ describe('ChipComponent', () => {
     expect(screen.getByTestId('badge-multiple')).toHaveTextContent('1');
   });
 
+  it('should render the multiple selection badge after the label', async () => {
+    await sut({
+      label: 'Chip',
+      options: [{ label: 'Option 1', selected: true }],
+      multiple: true,
+    });
+
+    const chip = screen.getByTestId('ion-chip');
+    const children = Array.from(chip.children);
+    const labelIndex = children.indexOf(screen.getByTestId('ion-chip-label'));
+    const badgeIndex = children.indexOf(screen.getByTestId('badge-multiple'));
+
+    expect(labelIndex).toBeGreaterThanOrEqual(0);
+    expect(badgeIndex).toBeGreaterThan(labelIndex);
+  });
+
   it('should start with badge when an item is already selected', async () => {
     await sut({
       label: 'dropdown',
@@ -150,25 +167,34 @@ describe('ChipComponent', () => {
 
   describe('With Dropdown', () => {
     let dropdownEvent: jest.Mock;
+    let fixture: ComponentFixture<IonChipComponent>;
 
     beforeEach(async () => {
       dropdownEvent = jest.fn();
-      const { fixture } = await sut({
+      const renderResult = await sut({
         label: 'dropdown',
         options: defaultOptions,
       });
+      fixture = renderResult.fixture;
       fixture.componentInstance.dropdownEvents.subscribe(dropdownEvent);
     });
 
-    it('should render icon semi-down when has options', async () => {
-      const icon = document.getElementById('ion-icon-semi-down');
+    it('should render icon chevron-down when has options', async () => {
+      const icon = document.getElementById('ion-icon-chevron-down');
       expect(icon).toBeInTheDocument();
     });
 
-    it('should render icon semi-up when has options and click in chip', async () => {
-      const element = screen.getByText('dropdown');
-      fireEvent.click(element);
-      expect(screen.getByText(defaultOptions[0].label)).toBeInTheDocument();
+    it('should support semi icons as a compatibility fallback', async () => {
+      fixture.componentRef.setInput('dropdownIconStyle', 'semi');
+      fixture.detectChanges();
+
+      expect(document.getElementById('ion-icon-semi-down')).toBeInTheDocument();
+    });
+
+    it('should render icon chevron-up when dropdown is open', async () => {
+      fireEvent.click(screen.getByTestId('ion-chip'));
+
+      expect(document.getElementById('ion-icon-chevron-up')).toBeInTheDocument();
     });
 
     it('should emit options selected when select in chip', async () => {

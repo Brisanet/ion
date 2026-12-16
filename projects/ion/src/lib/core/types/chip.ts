@@ -25,6 +25,7 @@ export interface IonChipProps {
   disabled?: boolean;
   selected?: boolean;
   size?: ChipSize;
+  dropdownIconStyle?: 'chevron' | 'semi';
   events?: EventEmitter<ChipEvent>;
   options?: DropdownItem[];
   icon?: string;

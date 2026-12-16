@@ -63,6 +63,7 @@ export class IonChipComponent {
   required = input<boolean>(false);
   chipGroup = input<boolean>(false);
   chipGroupRequired = input<boolean>(false);
+  dropdownIconStyle = input<'chevron' | 'semi'>('chevron');
   dropdownSearchConfig = input<IonChipProps['dropdownSearchConfig']>(undefined);
 
   // Outputs
@@ -87,6 +88,12 @@ export class IonChipComponent {
 
   displaySelected = computed(() => {
     return this.internalSelected() || this.selected();
+  });
+
+  dropdownIcon = computed<IconType>(() => {
+    const openIcon = this.dropdownIconStyle() === 'semi' ? 'semi-up' : 'chevron-up';
+    const closedIcon = this.dropdownIconStyle() === 'semi' ? 'semi-down' : 'chevron-down';
+    return this.showDropdown() ? openIcon : closedIcon;
   });
 
   constructor() {

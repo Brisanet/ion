@@ -5,6 +5,7 @@
     [class.disabled]="disabled()"
     [class.invalid]="invalid()"
     [class.open]="showDropdown()"
+    [class.has-selection]="dropdownSelectedItems().length > 0"
     (click)="toggleDropdown()"
     tabindex="0"
     (keydown.enter)="toggleDropdown()"
