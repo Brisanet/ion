@@ -24,6 +24,8 @@ import { iconsPaths } from '../../../../../../ion/src/lib/icon/svgs/icons';
 
 type IconOption = DropdownItem & { key: IconType };
 
+const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
+
 @Component({
   selector: 'app-tag-gallery',
   imports: [
@@ -61,6 +63,8 @@ export class TagGalleryComponent {
   readonly closable = signal(false);
   readonly colorDraft = signal('');
   readonly backgroundColorDraft = signal('');
+  readonly colorError = signal('');
+  readonly backgroundColorError = signal('');
   readonly color = signal('');
   readonly backgroundColor = signal('');
   readonly icon = signal<IconType | undefined>(undefined);
@@ -156,12 +160,38 @@ export class TagGalleryComponent {
     this.previewVisible.set(false);
   }
 
+  onColorDraft(value: string): void {
+    this.colorDraft.set(value ?? '');
+    this.colorError.set('');
+  }
+
+  onBackgroundColorDraft(value: string): void {
+    this.backgroundColorDraft.set(value ?? '');
+    this.backgroundColorError.set('');
+  }
+
   applyTextColor(): void {
-    this.color.set(this.colorDraft().trim());
+    const value = this.colorDraft().trim();
+    if (value && !HEX_COLOR_REGEX.test(value)) {
+      this.colorError.set('Informe uma cor hexadecimal válida (ex.: #be531c).');
+      return;
+    }
+
+    this.colorError.set('');
+    this.color.set(value);
   }
 
   applyBackgroundColor(): void {
-    this.backgroundColor.set(this.backgroundColorDraft().trim());
+    const value = this.backgroundColorDraft().trim();
+    if (value && !HEX_COLOR_REGEX.test(value)) {
+      this.backgroundColorError.set(
+        'Informe uma cor hexadecimal válida (ex.: #ffe0d0).',
+      );
+      return;
+    }
+
+    this.backgroundColorError.set('');
+    this.backgroundColor.set(value);
   }
 
   resetToDefault(): void {
@@ -172,6 +202,8 @@ export class TagGalleryComponent {
     this.closable.set(false);
     this.colorDraft.set('');
     this.backgroundColorDraft.set('');
+    this.colorError.set('');
+    this.backgroundColorError.set('');
     this.color.set('');
     this.backgroundColor.set('');
     this.icon.set(undefined);

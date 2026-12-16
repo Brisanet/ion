@@ -90,9 +90,11 @@
               placeholder="#be531c"
               [value]="colorDraft()"
               [disabled]="!customColorsEnabled()"
+              [invalid]="customColorsEnabled() && !!colorError()"
+              [errorMsg]="customColorsEnabled() ? colorError() : ''"
               [inputButton]="true"
               [inputButtonConfig]="applyColorButton()"
-              (valueChange)="colorDraft.set($event)"
+              (valueChange)="onColorDraft($event)"
               (clickButton)="applyTextColor()"
             ></ion-input>
           </div>
@@ -103,9 +105,11 @@
               placeholder="#ffe0d0"
               [value]="backgroundColorDraft()"
               [disabled]="!customColorsEnabled()"
+              [invalid]="customColorsEnabled() && !!backgroundColorError()"
+              [errorMsg]="customColorsEnabled() ? backgroundColorError() : ''"
               [inputButton]="true"
               [inputButtonConfig]="applyColorButton()"
-              (valueChange)="backgroundColorDraft.set($event)"
+              (valueChange)="onBackgroundColorDraft($event)"
               (clickButton)="applyBackgroundColor()"
             ></ion-input>
           </div>
