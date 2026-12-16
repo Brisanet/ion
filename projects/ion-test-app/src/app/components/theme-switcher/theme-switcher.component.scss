@@ -13,10 +13,11 @@ ion-card {
   flex-direction: column;
   gap: 12px;
 
-  p {
-    margin: 0;
-    font-size: 0.875rem;
-  }
+p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ion-neutral-8);
+}
 }
 
 .theme-options {
