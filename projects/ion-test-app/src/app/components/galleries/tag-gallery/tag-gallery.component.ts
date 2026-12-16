@@ -83,9 +83,9 @@ export class TagGalleryComponent {
 
   readonly sizeChips = signal<ChipInGroup[]>([
     { label: 'Padrão', selected: true },
-    { label: 'Small', selected: false },
-    { label: 'Medium', selected: false },
-    { label: 'Large', selected: false },
+    { label: 'sm', selected: false },
+    { label: 'md', selected: false },
+    { label: 'lg', selected: false },
   ]);
 
   readonly outlineChips = signal<ChipInGroup[]>([
@@ -120,9 +120,9 @@ export class TagGalleryComponent {
 
     const sizeByLabel: Record<string, TagSize | undefined> = {
       Padrão: undefined,
-      Small: 'small',
-      Medium: 'medium',
-      Large: 'large',
+      sm: 'sm',
+      md: 'md',
+      lg: 'lg',
     };
     this.size.set(sizeByLabel[chip.label]);
   }
