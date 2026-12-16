@@ -111,7 +111,6 @@ $dark: map.merge(
     ),
   )
 );
-
 $orange-light-v2: $light-v2;
 
 @include register-component(

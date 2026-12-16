@@ -1,6 +1,6 @@
 import { TagStatus } from './status';
 
-export type TagSize = 'small' | 'medium' | 'large';
+export type TagSize = 'sm' | 'md' | 'lg';
 
 export interface IonTagProps {
   outline?: boolean;

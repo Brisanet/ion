@@ -48,9 +48,9 @@
 }
 
 @each $size, $height, $font-size in (
-  small 24px 12px,
-  medium 28px 14px,
-  large 32px 16px
+  sm 24px 12px,
+  md 28px 14px,
+  lg 32px 16px
 ) {
   .ion-tag.size-#{$size} {
     height: $height;
