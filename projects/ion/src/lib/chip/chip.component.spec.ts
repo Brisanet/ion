@@ -137,6 +137,22 @@ describe('ChipComponent', () => {
     expect(screen.getByTestId('badge-multiple')).toHaveTextContent('1');
   });
 
+  it('should render the multiple selection badge after the label', async () => {
+    await sut({
+      label: 'Chip',
+      options: [{ label: 'Option 1', selected: true }],
+      multiple: true,
+    });
+
+    const chip = screen.getByTestId('ion-chip');
+    const children = Array.from(chip.children);
+    const labelIndex = children.indexOf(screen.getByTestId('ion-chip-label'));
+    const badgeIndex = children.indexOf(screen.getByTestId('badge-multiple'));
+
+    expect(labelIndex).toBeGreaterThanOrEqual(0);
+    expect(badgeIndex).toBeGreaterThan(labelIndex);
+  });
+
   it('should start with badge when an item is already selected', async () => {
     await sut({
       label: 'dropdown',
@@ -175,10 +191,10 @@ describe('ChipComponent', () => {
       expect(document.getElementById('ion-icon-semi-down')).toBeInTheDocument();
     });
 
-    it('should render icon semi-up when has options and click in chip', async () => {
-      const element = screen.getByText('dropdown');
-      fireEvent.click(element);
-      expect(screen.getByText(defaultOptions[0].label)).toBeInTheDocument();
+    it('should render icon chevron-up when dropdown is open', async () => {
+      fireEvent.click(screen.getByTestId('ion-chip'));
+
+      expect(document.getElementById('ion-icon-chevron-up')).toBeInTheDocument();
     });
 
     it('should emit options selected when select in chip', async () => {
