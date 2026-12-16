@@ -28,6 +28,7 @@
   display: flex;
   align-items: center;
   flex-direction: row;
+  box-sizing: border-box;
   background-color: theme.ion-theme(tag-neutral-background-color);
   border-radius: theme.ion-theme(tag-border-radius);
   padding: theme.ion-theme(tag-padding);
@@ -38,7 +39,7 @@
   font-weight: theme.ion-theme(tag-text-font-weight);
   font-size: theme.ion-theme(tag-text-font-size);
   line-height: theme.ion-theme(tag-text-line-height);
-  height: max-content;
+  height: theme.ion-theme(tag-height);
   width: max-content;
 
   .tag-icon {
@@ -52,7 +53,6 @@
   large 32px 16px
 ) {
   .ion-tag.size-#{$size} {
-    box-sizing: border-box;
     height: $height;
     font-size: $font-size;
   }

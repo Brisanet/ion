@@ -4,6 +4,7 @@
 
 $shared-base: (
   border-radius: 9999px,
+  height: max-content,
   padding: 2px 8px,
   gap: 8px,
   outline-border: 1px solid,
@@ -50,6 +51,7 @@ $default: map.merge(
 $light-v2: map.merge(
   $shared-base,
   (
+    height: 24px,
     padding: 4px 8px,
     success: (
       background-color: ion-theme(positive-1),
@@ -78,7 +80,6 @@ $light-v2: map.merge(
     ),
   )
 );
-
 
 $dark: map.merge(
   $shared-base,
@@ -110,6 +111,7 @@ $dark: map.merge(
     ),
   )
 );
+
 $orange-light-v2: $light-v2;
 
 @include register-component(
@@ -117,7 +119,7 @@ $orange-light-v2: $light-v2;
   (
     default: $default,
     dark: $dark,
-    'light-v2':  $light-v2,
+    'light-v2': $light-v2,
     'orange-light-v2': $orange-light-v2,
   )
 );
