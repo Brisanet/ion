@@ -1,8 +1,8 @@
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
-  name: ion
-  title: Ion Design System
+  name: ion-lib
+  title: Ion Design System Lib
   description: Design System desenvolvido em Angular para implementação de componentes core de UI
   links:
     - url: https://github.com/Brisanet/ion
