@@ -143,7 +143,7 @@ ion-divider {
   width: 100%;
   height: 230px;
   min-width: 0;
-  contain: inline-size;
+  container-type: inline-size;
   border: 1px solid var(--ion-neutral-3);
   border-radius: 8px;
   // Contrasting surface highlights the 24px padding when Reserve Space is enabled
@@ -151,8 +151,10 @@ ion-divider {
 }
 
 .demo-grid {
+  --_col-min: clamp(0px, calc((100cqi - 34px) / 2), 152px);
+
   display: grid;
-  grid-template-columns: repeat(var(--grid-cols, 7), minmax(152px, 1fr));
+  grid-template-columns: repeat(var(--grid-cols, 7), minmax(var(--_col-min), 1fr));
   gap: 8px;
   min-width: 100%;
   padding: 0;
@@ -164,7 +166,7 @@ ion-divider {
 
   &--horizontal {
     height: 100%;
-    grid-template-columns: repeat(var(--grid-cols, 7), minmax(152px, 1fr));
+    grid-template-columns: repeat(var(--grid-cols, 7), minmax(var(--_col-min), 1fr));
     grid-template-rows: repeat(var(--grid-rows, 2), minmax(0, 1fr));
   }
 }
