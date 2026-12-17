@@ -182,7 +182,7 @@ export class ScrollAreaGalleryComponent {
 
     if (event.label === 'Reserve Space') {
       this.reserveSpace.set(active);
-      if (active && this.axes() === 'both') {
+      if (active && !this.disabled() && this.axes() === 'both') {
         this.revealReservedEdge();
       }
     }
