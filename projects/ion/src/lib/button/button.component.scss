@@ -1,8 +1,7 @@
 @use 'button.theme';
 @use '../../styles/index.scss' as styles;
 @use '../../styles/themes/theme.scss' as theme;
-@use '../../styles/index.scss' as styles;
-@use '../../styles/themes/theme.scss' as theme;
+
 
 @mixin button-style($prefix, $fallback-prefix: null) {
   @if $fallback-prefix {
