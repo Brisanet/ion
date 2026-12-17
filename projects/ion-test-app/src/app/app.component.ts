@@ -94,6 +94,7 @@ import { ButtonsGalleryComponent } from './components/galleries/buttons-gallery/
 import { ColorGalleryComponent } from './components/galleries/color-gallery/color-gallery-component';
 import { IconGalleryComponent } from './components/galleries/icon-gallery/icon-gallery.component';
 import { TypographyGalleryComponent } from './components/galleries/typography-gallery/typography-gallery';
+import { ThemeSwitcherComponent } from './components/theme-switcher/theme-switcher.component';
 type FromYourRepository = {
   id?: number;
   title_like?: string;
@@ -189,7 +190,9 @@ class ModalLongContentComponent {
     BnWizardComponent,
     IonNavbarComponent,
     IonDrawerComponent,
-    BnEditDrawerComponent,    JsonPipe,
+    BnEditDrawerComponent,    
+    ThemeSwitcherComponent,
+    JsonPipe,
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
