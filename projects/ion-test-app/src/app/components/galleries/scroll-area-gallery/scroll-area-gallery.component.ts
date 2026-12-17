@@ -1,7 +1,11 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  inject,
+  NgZone,
   signal,
   viewChild,
 } from '@angular/core';
@@ -33,6 +37,12 @@ const ZERO_SCROLL: ScrollAreaEvent = {
   maxScrollLeft: 0,
 };
 
+const isSameScrollState = (a: ScrollAreaEvent, b: ScrollAreaEvent): boolean =>
+  a.scrollTop === b.scrollTop &&
+  a.scrollLeft === b.scrollLeft &&
+  a.maxScrollTop === b.maxScrollTop &&
+  a.maxScrollLeft === b.maxScrollLeft;
+
 @Component({
   selector: 'app-scroll-area-gallery',
   imports: [
@@ -50,7 +60,24 @@ const ZERO_SCROLL: ScrollAreaEvent = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScrollAreaGalleryComponent {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly ngZone = inject(NgZone);
   private readonly previewArea = viewChild<IonScrollAreaComponent>('previewArea');
+
+  constructor() {
+    afterNextRender(() => {
+      const viewport = this.previewArea()?.viewportElement;
+      if (!viewport || typeof ResizeObserver === 'undefined') return;
+
+      const observer = new ResizeObserver(() => this.syncScrollState());
+      observer.observe(viewport);
+      if (viewport.firstElementChild) {
+        observer.observe(viewport.firstElementChild);
+      }
+
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
 
   axes = signal<ScrollAreaAxes>('both');
   overflowBehavior = signal<ScrollAreaOverflow>('hide');
@@ -58,7 +85,9 @@ export class ScrollAreaGalleryComponent {
   cols = signal(7);
   disabled = signal(false);
   reserveSpace = signal(false);
-  scrollState = signal<ScrollAreaEvent>(ZERO_SCROLL);
+  scrollState = signal<ScrollAreaEvent>(ZERO_SCROLL, {
+    equal: isSameScrollState,
+  });
 
   axesChips = signal<ChipInGroup[]>([
     { label: 'Both', selected: true },
@@ -169,6 +198,28 @@ export class ScrollAreaGalleryComponent {
     if (!viewport) return;
     viewport.scrollTo({ top: 0, left: 0 });
     area.updateMetrics();
+  }
+
+  private syncScrollState(): void {
+    const viewport = this.previewArea()?.viewportElement;
+    if (!viewport) return;
+
+    const next: ScrollAreaEvent = {
+      scrollTop: viewport.scrollTop,
+      scrollLeft: viewport.scrollLeft,
+      maxScrollTop: Math.max(0, viewport.scrollHeight - viewport.clientHeight),
+      maxScrollLeft: Math.max(0, viewport.scrollWidth - viewport.clientWidth),
+    };
+
+    const current = this.scrollState();
+    if (
+      current.scrollTop !== next.scrollTop ||
+      current.scrollLeft !== next.scrollLeft ||
+      current.maxScrollTop !== next.maxScrollTop ||
+      current.maxScrollLeft !== next.maxScrollLeft
+    ) {
+      this.ngZone.run(() => this.scrollState.set(next));
+    }
   }
 
   private revealReservedEdge(): void {
