@@ -107,14 +107,16 @@
 
   @include scrollbar-style(scroll-area);
 
-  // Expanded >= 24px click and touch hit area on track and thumb
-  &::before,
-  .ion-scroll-area__thumb::after {
-    content: '';
-    position: absolute;
-    min-width: theme.ion-theme(scroll-area-hit-area-size);
-    min-height: theme.ion-theme(scroll-area-hit-area-size);
-    border-radius: inherit;
+  // Expanded >= 24px click and touch hit area only when space is reserved
+  &--reserve:not(.disabled) {
+    &::before,
+    .ion-scroll-area__thumb::after {
+      content: '';
+      position: absolute;
+      min-width: theme.ion-theme(scroll-area-hit-area-size);
+      min-height: theme.ion-theme(scroll-area-hit-area-size);
+      border-radius: inherit;
+    }
   }
 
   &:focus {
@@ -147,11 +149,6 @@
   &.disabled {
     @include scrollbar-style(scroll-area-disabled);
     cursor: not-allowed;
-
-    &::before,
-    .ion-scroll-area__thumb::after {
-      display: none;
-    }
 
     .ion-scroll-area__thumb {
       cursor: not-allowed;

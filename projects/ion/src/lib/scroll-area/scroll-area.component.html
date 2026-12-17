@@ -35,6 +35,7 @@
     [class.ion-scroll-area__scrollbar--vertical]="bar.direction === 'vertical'"
     [class.ion-scroll-area__scrollbar--horizontal]="bar.direction === 'horizontal'"
     [class.ion-scroll-area__scrollbar--corner]="scrollbars().length === 2"
+    [class.ion-scroll-area__scrollbar--reserve]="reserveSpace()"
     [class.focused]="!bar.disabled && focusedDirection() === bar.direction"
     [class.dragging]="!bar.disabled && draggingDirection() === bar.direction"
     [class.disabled]="bar.disabled"
