@@ -10,6 +10,8 @@
   [class.ion-scroll-area__viewport--horizontal]="canScroll('horizontal') && !disabled()"
   [class.ion-scroll-area__viewport--reserve-vertical]="reserveSpace() && hasBar('vertical')"
   [class.ion-scroll-area__viewport--reserve-horizontal]="reserveSpace() && hasBar('horizontal')"
+  [style.overscroll-behavior-y]="canScroll('vertical') && !disabled() ? overscrollBehavior() : null"
+  [style.overscroll-behavior-x]="canScroll('horizontal') && !disabled() ? overscrollBehavior() : null"
   [class.disabled]="disabled()"
   [attr.tabindex]="hasScrollableBar() ? viewportTabIndex() : null"
   data-testid="ion-scroll-area-viewport"

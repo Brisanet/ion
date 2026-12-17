@@ -1,9 +1,12 @@
+import { ScrollAreaConfig } from '../core/types/scroll-area';
 import {
+  applyWheelScroll,
   buildScrollbars,
   calculateTrackSize,
   createDebouncedSync,
   getKeyboardScrollTarget,
   getTrackPageClickTarget,
+  listenScrollbarWheel,
   observeScrollLayout,
 } from './scroll-area.utils';
 
@@ -16,6 +19,154 @@ describe('scroll-area.utils', () => {
     expect(calculateTrackSize(208, false)).toBe(200);
     expect(calculateTrackSize(220, true)).toBe(200);
     expect(calculateTrackSize(10, true)).toBe(0);
+  });
+
+  it('forwards wheel deltas to the viewport and keeps scroll contained at boundaries', () => {
+    const viewport = {
+      clientHeight: 240,
+      scrollHeight: 1200,
+      scrollTop: 100,
+      clientWidth: 420,
+      scrollWidth: 420,
+      scrollLeft: 0,
+    } as HTMLElement;
+
+    expect(
+      applyWheelScroll(
+        viewport,
+        { deltaX: 0, deltaY: 60, deltaMode: 0 } as WheelEvent,
+        'vertical'
+      )
+    ).toEqual({ handled: true, scrolled: true });
+    expect(viewport.scrollTop).toBe(160);
+
+    viewport.scrollTop = 960;
+    expect(
+      applyWheelScroll(
+        viewport,
+        { deltaX: 0, deltaY: 60, deltaMode: 0 } as WheelEvent,
+        'vertical'
+      )
+    ).toEqual({ handled: true, scrolled: false });
+    expect(viewport.scrollTop).toBe(960);
+
+    viewport.scrollTop = 0;
+    expect(
+      applyWheelScroll(
+        viewport,
+        { deltaX: 0, deltaY: -60, deltaMode: 0 } as WheelEvent,
+        'vertical'
+      )
+    ).toEqual({ handled: true, scrolled: false });
+    expect(viewport.scrollTop).toBe(0);
+
+    viewport.scrollTop = 960;
+    expect(
+      applyWheelScroll(
+        viewport,
+        { deltaX: 0, deltaY: -60, deltaMode: 0 } as WheelEvent,
+        'vertical'
+      )
+    ).toEqual({ handled: true, scrolled: true });
+    expect(viewport.scrollTop).toBe(900);
+
+    expect(
+      applyWheelScroll(
+        viewport,
+        { deltaX: 0, deltaY: 60, deltaMode: 0, ctrlKey: true } as WheelEvent,
+        'vertical'
+      )
+    ).toEqual({ handled: false, scrolled: false });
+    expect(
+      applyWheelScroll(
+        viewport,
+        { deltaX: 0, deltaY: 60, deltaMode: 0 } as WheelEvent,
+        'horizontal'
+      )
+    ).toEqual({ handled: false, scrolled: false });
+
+    viewport.scrollHeight = 240;
+    expect(
+      applyWheelScroll(
+        viewport,
+        { deltaX: 0, deltaY: 60, deltaMode: 0 } as WheelEvent,
+        'vertical'
+      )
+    ).toEqual({ handled: false, scrolled: false });
+  });
+
+  it('normalizes wheel deltaMode and supports Shift+wheel horizontal scrolling', () => {
+    const viewport = {
+      clientHeight: 200,
+      scrollHeight: 1000,
+      scrollTop: 0,
+      clientWidth: 300,
+      scrollWidth: 900,
+      scrollLeft: 0,
+    } as HTMLElement;
+
+    const expectedLineScroll = 3 * ScrollAreaConfig.keyboardStep;
+
+    expect(
+      applyWheelScroll(
+        viewport,
+        { deltaX: 0, deltaY: 3, deltaMode: 1 } as WheelEvent,
+        'both'
+      )
+    ).toEqual({ handled: true, scrolled: true });
+    expect(viewport.scrollTop).toBe(expectedLineScroll);
+
+    expect(
+      applyWheelScroll(
+        viewport,
+        { deltaX: 0, deltaY: 1, deltaMode: 2 } as WheelEvent,
+        'both'
+      )
+    ).toEqual({ handled: true, scrolled: true });
+    expect(viewport.scrollTop).toBe(expectedLineScroll + 200);
+
+    expect(
+      applyWheelScroll(
+        viewport,
+        { deltaX: 0, deltaY: 50, deltaMode: 0, shiftKey: true } as WheelEvent,
+        'both'
+      )
+    ).toEqual({ handled: true, scrolled: true });
+    expect(viewport.scrollLeft).toBe(50);
+    expect(viewport.scrollTop).toBe(expectedLineScroll + 200);
+  });
+
+  it('registers a non-passive wheel listener and only handles own scrollbar targets', () => {
+    const host = document.createElement('div');
+    const ownBar = document.createElement('div');
+    ownBar.className = 'ion-scroll-area__scrollbar';
+    const thumb = document.createElement('div');
+    ownBar.appendChild(thumb);
+    host.appendChild(ownBar);
+
+    const nestedHost = document.createElement('div');
+    const nestedBar = document.createElement('div');
+    nestedBar.className = 'ion-scroll-area__scrollbar';
+    nestedHost.appendChild(nestedBar);
+    host.appendChild(nestedHost);
+
+    const addSpy = jest.spyOn(host, 'addEventListener');
+    const onWheel = jest.fn();
+    const cleanup = listenScrollbarWheel(host, onWheel);
+
+    expect(addSpy).toHaveBeenCalledWith('wheel', expect.any(Function), {
+      passive: false,
+    });
+
+    thumb.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true }));
+    expect(onWheel).toHaveBeenCalledTimes(1);
+
+    nestedBar.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true }));
+    expect(onWheel).toHaveBeenCalledTimes(1);
+
+    cleanup();
+    thumb.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true }));
+    expect(onWheel).toHaveBeenCalledTimes(1);
   });
 
   it('reads DOM geometry once per enabled axis and computes percentage ARIA values', () => {

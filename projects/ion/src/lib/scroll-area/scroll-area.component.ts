@@ -10,6 +10,7 @@ import {
   ElementRef,
   inject,
   input,
+  NgZone,
   output,
   signal,
   viewChild,
@@ -23,12 +24,15 @@ import {
 } from '../core/types/scroll-area';
 import { MOUSE_BUTTONS } from '../utils/mouse-buttons';
 import {
+  applyWheelScroll,
   blurScrollbarInHost,
   buildScrollbars,
   createDebouncedSync,
   getKeyboardScrollTarget,
   getTrackPageClickTarget,
+  listenScrollbarWheel,
   observeScrollLayout,
+  ScrollAreaOverscroll,
   ScrollbarItem,
   setAxisScroll,
   startThumbDrag,
@@ -54,6 +58,7 @@ export class IonScrollAreaComponent {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly ngZone = inject(NgZone);
   private readonly instanceId = ++IonScrollAreaComponent.nextInstanceId;
 
   private viewportRef = viewChild<ElementRef<HTMLDivElement>>('viewport');
@@ -64,6 +69,7 @@ export class IonScrollAreaComponent {
   disabled = input<boolean>(false);
   reserveSpace = input<boolean>(false);
   overflowBehavior = input<ScrollAreaOverflow>('hide');
+  overscrollBehavior = input<ScrollAreaOverscroll>('contain');
   minThumbSize = input<number>(ScrollAreaConfig.minHitArea);
   pageScrollFactor = input<number>(ScrollAreaConfig.pageScrollFactor);
   viewportTabIndex = input<number | null>(0);
@@ -120,14 +126,22 @@ export class IonScrollAreaComponent {
 
   constructor() {
     afterNextRender(() => {
-      this.destroyRef.onDestroy(
-        observeScrollLayout(
-          this.viewportElement,
-          this.contentRef()?.nativeElement,
-          this.document.defaultView,
-          () => this.updateMetrics()
+      const cleanupLayout = observeScrollLayout(
+        this.viewportElement,
+        this.contentRef()?.nativeElement,
+        this.document.defaultView,
+        () => this.updateMetrics()
+      );
+      const cleanupWheel = this.ngZone.runOutsideAngular(() =>
+        listenScrollbarWheel(this.hostRef.nativeElement, (event) =>
+          this.handleBarWheel(event)
         )
       );
+
+      this.destroyRef.onDestroy(() => {
+        cleanupLayout();
+        cleanupWheel();
+      });
       this.updateMetrics();
     });
 
@@ -255,6 +269,22 @@ export class IonScrollAreaComponent {
     if (next !== undefined) {
       this.scrollAxisTo(direction, next);
       this.ariaSync.schedule();
+    }
+  }
+
+  private handleBarWheel(event: WheelEvent): void {
+    if (!this.hasScrollableBar()) return;
+
+    const { handled, scrolled } = applyWheelScroll(
+      this.viewportElement,
+      event,
+      this.axes()
+    );
+    const shouldPrevent =
+      scrolled || (handled && this.overscrollBehavior() !== 'auto');
+
+    if (shouldPrevent && event.cancelable) {
+      event.preventDefault();
     }
   }
 

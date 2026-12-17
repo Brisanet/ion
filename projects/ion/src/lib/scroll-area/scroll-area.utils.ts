@@ -26,6 +26,13 @@ export interface DebouncedSync {
   cancel: () => void;
 }
 
+export type ScrollAreaOverscroll = 'auto' | 'contain' | 'none';
+
+export interface WheelScrollResult {
+  handled: boolean;
+  scrolled: boolean;
+}
+
 const DIRECTIONS: readonly DirectionType[] = ['vertical', 'horizontal'];
 const DRAG_END_EVENTS = ['pointerup', 'pointercancel'] as const;
 
@@ -53,6 +60,16 @@ const AXIS = {
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 
+const normalizeWheelDelta = (
+  delta: number,
+  deltaMode: number,
+  pageSize: number
+): number => {
+  if (deltaMode === 1) return delta * ScrollAreaConfig.keyboardStep;
+  if (deltaMode === 2) return delta * pageSize;
+  return delta;
+};
+
 export function calculateTrackSize(
   clientSize: number,
   hasCorner: boolean
@@ -75,6 +92,52 @@ export function setAxisScroll(
     0,
     Math.max(0, viewport[scroll] - viewport[client])
   );
+}
+
+export function applyWheelScroll(
+  viewport: HTMLElement | undefined,
+  event: WheelEvent,
+  axes: ScrollAreaAxes
+): WheelScrollResult {
+  if (!viewport || event.ctrlKey) {
+    return { handled: false, scrolled: false };
+  }
+
+  const useShiftHorizontal =
+    event.shiftKey && event.deltaX === 0 && event.deltaY !== 0;
+  const deltas: Record<DirectionType, number> = {
+    vertical: useShiftHorizontal ? 0 : event.deltaY,
+    horizontal: useShiftHorizontal ? event.deltaY : event.deltaX,
+  };
+
+  let handled = false;
+  let scrolled = false;
+
+  for (const direction of DIRECTIONS) {
+    if (axes !== 'both' && axes !== direction) continue;
+
+    const rawDelta = deltas[direction];
+    if (!rawDelta) continue;
+
+    const { client, scroll, pos } = AXIS[direction];
+    const clientSize = viewport[client];
+    const maxScroll = Math.max(0, viewport[scroll] - clientSize);
+    if (maxScroll <= ScrollAreaConfig.overflowTolerance) continue;
+
+    handled = true;
+
+    const delta = normalizeWheelDelta(rawDelta, event.deltaMode, clientSize);
+    const prev = viewport[pos];
+    const next = clamp(prev + delta, 0, maxScroll);
+    if (next === prev) continue;
+
+    viewport[pos] = next;
+    if (viewport[pos] !== prev) {
+      scrolled = true;
+    }
+  }
+
+  return { handled, scrolled };
 }
 
 export function buildScrollbars(
@@ -312,4 +375,22 @@ export function observeScrollLayout(
     mo?.disconnect();
     win?.removeEventListener('resize', schedule);
   };
+}
+
+export function listenScrollbarWheel(
+  host: HTMLElement,
+  onWheel: (event: WheelEvent) => void
+): () => void {
+  const handler = (event: WheelEvent): void => {
+    if (event.defaultPrevented) return;
+    const bar = (event.target as Element | null)?.closest?.(
+      '.ion-scroll-area__scrollbar'
+    );
+    if (bar && bar.parentElement === host) {
+      onWheel(event);
+    }
+  };
+
+  host.addEventListener('wheel', handler, { passive: false });
+  return () => host.removeEventListener('wheel', handler);
 }
