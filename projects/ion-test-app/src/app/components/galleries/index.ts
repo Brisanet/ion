@@ -29,5 +29,5 @@ export const GALLERIES: readonly GalleryEntry[] = [
   { key: 'table', label: 'Table', component: TableGalleryComponent },
   { key: 'text-input', label: 'Input', component: TextInputGalleryComponent },
   { key: 'text-input-range', label: 'Input Range', component: TextInputRangeGalleryComponent },
-  { key: 'typography', label: 'Tipografia', component: TypographyGalleryComponent },,
+  { key: 'typography', label: 'Tipografia', component: TypographyGalleryComponent },       
 ];
