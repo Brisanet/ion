@@ -226,6 +226,8 @@ export function getKeyboardScrollTarget(
   if (key === ' ') {
     return bar.scrollPos + (shiftKey ? -pageStep : pageStep);
   }
+  if (shiftKey) return undefined;
+
   const targets: Record<string, number> = {
     [fwd]: bar.scrollPos + ScrollAreaConfig.keyboardStep,
     [bwd]: bar.scrollPos - ScrollAreaConfig.keyboardStep,

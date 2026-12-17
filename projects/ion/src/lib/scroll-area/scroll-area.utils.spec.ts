@@ -234,6 +234,8 @@ describe('scroll-area.utils', () => {
     } as HTMLElement;
 
     expect(getKeyboardScrollTarget('toString', bar, 0.9)).toBeUndefined();
+    expect(getKeyboardScrollTarget(' ', bar, 0.9, true)).toBe(-80);
+    expect(getKeyboardScrollTarget('ArrowDown', bar, 0.9, true)).toBeUndefined();
     expect(
       getTrackPageClickTarget({ clientY: 34 } as PointerEvent, barEl, bar, 0.9)
     ).toBeUndefined();

@@ -200,6 +200,15 @@ export class IonScrollAreaComponent {
   }
 
   handleBarKeydown(event: KeyboardEvent, direction: DirectionType): void {
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return;
+    }
+
     const bar = this.getBar(direction);
     const next =
       bar && !bar.disabled
