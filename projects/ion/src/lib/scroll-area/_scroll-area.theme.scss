@@ -1,0 +1,107 @@
+@use 'sass:map';
+@use '../../styles/index.scss' as styles;
+@use '../../styles/themes/theme.scss' as *;
+
+$shared-base: (
+  thickness: styles.spacing(1),
+  inset: styles.spacing(0.5),
+  hit-area-size: styles.spacing(3),
+  thumb-border-width: 2px,
+  z-index: styles.$zIndexLow,
+  rounding: (
+    full: 9999px,
+  ),
+);
+
+$default: map.merge(
+  $shared-base,
+  (
+    track-background-color: ion-theme(neutral-4),
+    track-border-color: transparent,
+    thumb-background-color: ion-theme(neutral-7),
+    hover: (
+      track-background-color: ion-theme(neutral-4),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(primary-6), 
+      thumb-border-color: ion-theme(primary-3),
+    ),
+    focus: (
+      track-background-color: ion-theme(neutral-4),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(primary-6),
+      ring-color: ion-theme(primary-5),
+      offset-color: ion-theme(neutral-1),
+    ),
+    disabled: (
+      track-background-color: ion-theme(neutral-3),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(neutral-5),
+    ),
+  )
+);
+
+$dark: map.merge(
+  $shared-base,
+  (
+    track-background-color: ion-theme(neutral-6),
+    track-border-color: ion-theme(neutral-4),
+    thumb-background-color: ion-theme(neutral-3),
+    hover: (
+      track-background-color: ion-theme(neutral-6),
+      track-border-color: ion-theme(neutral-4),
+      thumb-background-color: ion-theme(primary-4),
+      thumb-border-color: ion-theme(primary-2),
+    ),
+    focus: (
+      track-background-color: ion-theme(neutral-6),
+      track-border-color: ion-theme(neutral-4),
+      thumb-background-color: ion-theme(primary-4),
+      ring-color: ion-theme(primary-4),
+      offset-color: ion-theme(neutral-7),
+    ),
+    disabled: (
+      track-background-color: ion-theme(neutral-7),
+      track-border-color: ion-theme(neutral-5),
+      thumb-background-color: ion-theme(neutral-4),
+    ),
+  )
+);
+
+$light-v2: map.merge(
+  $shared-base,
+  (
+    track-background-color: ion-theme(neutral-3),
+    track-border-color: transparent,
+    thumb-background-color: ion-theme(primary-6),
+    hover: (
+      track-background-color: ion-theme(neutral-3),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(primary-8), 
+      thumb-border-color: ion-theme(primary-2),
+    ),
+    focus: (
+      track-background-color: ion-theme(neutral-3),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(primary-5),
+      ring-color: ion-theme(primary-4),
+      offset-color: ion-theme(neutral-1),
+    ),
+    disabled: (
+      track-background-color: ion-theme(neutral-3),
+      track-border-color: transparent,
+      thumb-background-color: ion-theme(neutral-4),
+    ),
+  )
+);
+
+$orange-light-v2: $light-v2;
+
+@include register-component(
+  scroll-area,
+  (
+    default: $default,
+    dark: $dark,
+    'light-v2': $light-v2,
+    'orange-light-v2': $orange-light-v2,
+  )
+);
