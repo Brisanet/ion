@@ -1,6 +1,8 @@
 @use 'button.theme';
 @use '../../styles/index.scss' as styles;
 @use '../../styles/themes/theme.scss' as theme;
+@use '../../styles/index.scss' as styles;
+@use '../../styles/themes/theme.scss' as theme;
 
 @mixin button-style($prefix, $fallback-prefix: null) {
   @if $fallback-prefix {
@@ -79,9 +81,14 @@ button {
       height: theme.ion-theme(button-size-#{$size}-spinner-size);
     }
 
-    span {
-      font-size: theme.ion-theme(button-size-#{$size}-text-font-size);
-      line-height: theme.ion-theme(button-size-#{$size}-text-line-height);
+    span:not(.spinner) {
+      @if $size == sm {
+        @include styles.ion-text-click-sm;
+      } @else if $size == md {
+        @include styles.ion-text-click-md;
+      } @else {
+        @include styles.ion-text-click-lg;
+      }
     }
 
     &.circular-button {
