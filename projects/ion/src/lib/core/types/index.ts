@@ -35,3 +35,4 @@ export * from './datepicker';
 export * from './modal';
 export * from './sidebar';
 export * from './indicator';
+export * from './scroll-area';

@@ -1,0 +1,219 @@
+@use 'scroll-area.theme';
+@use '../../styles/index.scss' as styles;
+@use '../../styles/themes/theme.scss' as theme;
+
+@mixin scrollbar-style($prefix) {
+  --_track-border: #{theme.ion-theme(#{$prefix}-track-border-color)};
+  background-color: theme.ion-theme(#{$prefix}-track-background-color);
+
+  .ion-scroll-area__thumb {
+    background-color: theme.ion-theme(#{$prefix}-thumb-background-color);
+  }
+}
+
+@mixin scrollbar-focus-ring {
+  // Scoped inside :host isolation stacking context
+  z-index: calc(#{theme.ion-theme(scroll-area-z-index)} + 1);
+  box-shadow:
+    inset 0 0 0 1px var(--_track-border),
+    0 0 0 2px theme.ion-theme(scroll-area-focus-offset-color),
+    0 0 0 4px theme.ion-theme(scroll-area-focus-ring-color);
+}
+
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  isolation: isolate;
+
+  &.dragging {
+    user-select: none;
+  }
+}
+
+.ion-scroll-area__viewport {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  // Confine projected child z-indexes (e.g. sticky table headers) below scrollbar tracks
+  isolation: isolate;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  &:focus-visible {
+    @include styles.focus;
+  }
+
+  &--vertical {
+    overflow-y: auto;
+  }
+
+  &--horizontal {
+    overflow-x: auto;
+  }
+
+  &--reserve-vertical {
+    padding-right: theme.ion-theme(scroll-area-hit-area-size);
+  }
+
+  &--reserve-horizontal {
+    padding-bottom: theme.ion-theme(scroll-area-hit-area-size);
+  }
+
+  &.disabled {
+    overflow: hidden;
+  }
+}
+
+.ion-scroll-area__content {
+  min-width: 100%;
+  box-sizing: border-box;
+
+  // Allow ResizeObserver to detect horizontal child expansion
+  &--horizontal {
+    width: fit-content;
+  }
+}
+
+.ion-scroll-area__scrollbar {
+  --_inset: #{theme.ion-theme(scroll-area-inset)};
+  --_neg-inset: calc(var(--_inset) * -1);
+  --_corner: calc(
+    #{theme.ion-theme(scroll-area-thickness)} + var(--_inset) * 2
+  );
+
+  position: absolute;
+  z-index: theme.ion-theme(scroll-area-z-index);
+  border-radius: theme.ion-theme(scroll-area-rounding-full);
+  box-sizing: border-box;
+  box-shadow: inset 0 0 0 1px var(--_track-border);
+  user-select: none;
+  touch-action: none;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  @include scrollbar-style(scroll-area);
+
+  // Expanded >= 24px click and touch hit area only when space is reserved
+  &--reserve:not(.disabled) {
+    &::before,
+    .ion-scroll-area__thumb::after {
+      content: '';
+      position: absolute;
+      min-width: theme.ion-theme(scroll-area-hit-area-size);
+      min-height: theme.ion-theme(scroll-area-hit-area-size);
+      border-radius: inherit;
+    }
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  // Merged focus + pressed/dragging state
+  &.focused:not(.disabled),
+  &.dragging:not(.disabled),
+  &:active:not(.disabled) {
+    @include scrollbar-style(scroll-area-focus);
+    @include scrollbar-focus-ring;
+  }
+
+  &.dragging:not(.disabled) .ion-scroll-area__thumb {
+    cursor: grabbing;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(.disabled):not(.dragging):not(:active) {
+      @include scrollbar-style(scroll-area-hover);
+
+      .ion-scroll-area__thumb {
+        box-shadow: 0 0 0 theme.ion-theme(scroll-area-thumb-border-width)
+          theme.ion-theme(scroll-area-hover-thumb-border-color);
+      }
+    }
+  }
+
+  &.disabled {
+    @include scrollbar-style(scroll-area-disabled);
+    cursor: not-allowed;
+
+    .ion-scroll-area__thumb {
+      cursor: not-allowed;
+    }
+  }
+
+  &--vertical {
+    inset: var(--_inset) var(--_inset) var(--_inset) auto;
+    width: theme.ion-theme(scroll-area-thickness);
+
+    &.ion-scroll-area__scrollbar--corner {
+      bottom: var(--_corner);
+    }
+
+    &::before {
+      inset: var(--_neg-inset) var(--_neg-inset) var(--_neg-inset) auto;
+    }
+
+    .ion-scroll-area__thumb {
+      width: 100%;
+
+      &::after {
+        top: 50%;
+        right: var(--_neg-inset);
+        height: 100%;
+        transform: translateY(-50%);
+      }
+    }
+  }
+
+  &--horizontal {
+    inset: auto var(--_inset) var(--_inset) var(--_inset);
+    height: theme.ion-theme(scroll-area-thickness);
+
+    &.ion-scroll-area__scrollbar--corner {
+      right: var(--_corner);
+    }
+
+    &::before {
+      inset: auto var(--_neg-inset) var(--_neg-inset) var(--_neg-inset);
+    }
+
+    .ion-scroll-area__thumb {
+      height: 100%;
+
+      &::after {
+        left: 50%;
+        bottom: var(--_neg-inset);
+        width: 100%;
+        transform: translateX(-50%);
+      }
+    }
+  }
+}
+
+.ion-scroll-area__thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  border-radius: theme.ion-theme(scroll-area-rounding-full);
+  box-shadow: 0 0 0 theme.ion-theme(scroll-area-thumb-border-width) transparent;
+  cursor: grab;
+  will-change: transform;
+  box-sizing: border-box;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
