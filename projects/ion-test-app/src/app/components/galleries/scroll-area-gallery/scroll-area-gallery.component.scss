@@ -229,9 +229,3 @@ ion-divider {
   color: var(--ion-neutral-7);
   white-space: nowrap;
 }
-
-@media (max-width: 480px) {
-  .demo-grid--vertical {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
