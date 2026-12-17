@@ -1,146 +1,446 @@
-import {
-  buildScrollbars,
-  calculateTrackSize,
-  createDebouncedSync,
-  getKeyboardScrollTarget,
-  getTrackPageClickTarget,
-  observeScrollLayout,
-} from './scroll-area.utils';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ScrollAreaConfig, ScrollAreaEvent } from '../core/types/scroll-area';
+import { IonScrollAreaComponent } from './scroll-area.component';
 
-describe('scroll-area.utils', () => {
+interface ViewportDimensions {
+  clientHeight?: number;
+  scrollHeight?: number;
+  scrollTop?: number;
+  clientWidth?: number;
+  scrollWidth?: number;
+  scrollLeft?: number;
+}
+
+function mockViewportGeometry(
+  viewport: HTMLElement,
+  initial: ViewportDimensions = {}
+): void {
+  const state = {
+    clientHeight: initial.clientHeight ?? 208,
+    scrollHeight: initial.scrollHeight ?? 832,
+    scrollTop: initial.scrollTop ?? 0,
+    clientWidth: initial.clientWidth ?? 308,
+    scrollWidth: initial.scrollWidth ?? 908,
+    scrollLeft: initial.scrollLeft ?? 0,
+  };
+
+  Object.defineProperties(viewport, {
+    clientHeight: {
+      configurable: true,
+      get: () => state.clientHeight,
+      set: (v: number) => {
+        state.clientHeight = v;
+      },
+    },
+    scrollHeight: {
+      configurable: true,
+      get: () => state.scrollHeight,
+      set: (v: number) => {
+        state.scrollHeight = v;
+      },
+    },
+    scrollTop: {
+      configurable: true,
+      get: () => state.scrollTop,
+      set: (v: number) => {
+        state.scrollTop = v;
+      },
+    },
+    clientWidth: {
+      configurable: true,
+      get: () => state.clientWidth,
+      set: (v: number) => {
+        state.clientWidth = v;
+      },
+    },
+    scrollWidth: {
+      configurable: true,
+      get: () => state.scrollWidth,
+      set: (v: number) => {
+        state.scrollWidth = v;
+      },
+    },
+    scrollLeft: {
+      configurable: true,
+      get: () => state.scrollLeft,
+      set: (v: number) => {
+        state.scrollLeft = v;
+      },
+    },
+  });
+}
+
+function createPointerEvent(
+  type: string,
+  init: MouseEventInit = {}
+): PointerEvent {
+  const eventInit: MouseEventInit = {
+    bubbles: true,
+    cancelable: true,
+    button: 0,
+    ...init,
+  };
+  if (typeof PointerEvent === 'function') {
+    return new PointerEvent(type, eventInit);
+  }
+  return new MouseEvent(type, eventInit) as unknown as PointerEvent;
+}
+
+@Component({
+  standalone: true,
+  imports: [IonScrollAreaComponent],
+  template: `
+    <ion-scroll-area id="projected">
+      <p data-testid="projected-item">Conteúdo projetado</p>
+    </ion-scroll-area>
+  `,
+})
+class TestHostComponent {}
+
+describe('IonScrollAreaComponent', () => {
+  let fixture: ComponentFixture<IonScrollAreaComponent>;
+  let component: IonScrollAreaComponent;
+  let hostEl: HTMLElement;
+  let viewportEl: HTMLDivElement;
+
+  const getBar = (direction: 'vertical' | 'horizontal'): HTMLElement | null =>
+    hostEl.querySelector(`[data-testid="ion-scroll-area-bar-${direction}"]`);
+
+  const getThumb = (direction: 'vertical' | 'horizontal'): HTMLElement | null =>
+    hostEl.querySelector(`[data-testid="ion-scroll-area-thumb-${direction}"]`);
+
+  const syncGeometry = (dims: ViewportDimensions = {}): void => {
+    mockViewportGeometry(viewportEl, dims);
+    component.updateMetrics();
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [IonScrollAreaComponent, TestHostComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(IonScrollAreaComponent);
+    component = fixture.componentInstance;
+    hostEl = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+
+    viewportEl = hostEl.querySelector(
+      '[data-testid="ion-scroll-area-viewport"]'
+    ) as HTMLDivElement;
+  });
+
   afterEach(() => {
     jest.useRealTimers();
   });
 
-  it('deducts 4px edge insets and 12px corner space without negative values', () => {
-    expect(calculateTrackSize(208, false)).toBe(200);
-    expect(calculateTrackSize(220, true)).toBe(200);
-    expect(calculateTrackSize(10, true)).toBe(0);
-  });
+  it('projects content and builds custom testid and viewport id when id is provided', () => {
+    const hostFixture = TestBed.createComponent(TestHostComponent);
+    hostFixture.detectChanges();
 
-  it('reads DOM geometry once per enabled axis and computes percentage ARIA values', () => {
-    let heightReads = 0;
-    let widthReads = 0;
+    const scrollDebug = hostFixture.debugElement.query(
+      By.directive(IonScrollAreaComponent)
+    );
+    const projectedHost = scrollDebug.nativeElement as HTMLElement;
+    const projectedViewport = projectedHost.querySelector(
+      '[data-testid="ion-scroll-area-viewport"]'
+    );
 
-    const mockViewport = {} as HTMLElement;
-    Object.defineProperties(mockViewport, {
-      clientHeight: {
-        get: () => {
-          heightReads++;
-          return 208;
-        },
-      },
-      scrollHeight: { get: () => 832 },
-      scrollTop: { get: () => 312 },
-      clientWidth: {
-        get: () => {
-          widthReads++;
-          return 300;
-        },
-      },
-      scrollWidth: { get: () => 900 },
-      scrollLeft: { get: () => 0 },
-    });
-
-    const [bar] = buildScrollbars(mockViewport, 'vertical', false, 'hide', 24, {
-      vertical: 'Vertical',
-      horizontal: 'Horizontal',
-    });
-
-    expect(heightReads).toBe(1);
-    expect(widthReads).toBe(0);
-    expect(bar).toMatchObject({
-      direction: 'vertical',
-      ariaLabel: 'Vertical',
-      trackSize: 200,
-      maxScroll: 624,
-      valueNow: 50,
-      valueText: '50%',
-      thumbSize: 50,
-      thumbOffset: 75,
-      transform: 'translate3d(0, 75px, 0)',
-      disabled: false,
-    });
-  });
-
-  it('ignores prototype keys in keyboard lookup and direct clicks on the thumb', () => {
-    const bar = {
-      direction: 'vertical' as const,
-      ariaLabel: 'Vertical',
-      clientSize: 200,
-      scrollPos: 100,
-      trackSize: 192,
-      maxScroll: 800,
-      valueNow: 13,
-      valueText: '13%',
-      thumbSize: 40,
-      thumbOffset: 20,
-      transform: 'translate3d(0, 20px, 0)',
-      disabled: false,
-    };
-    const barEl = {
-      getBoundingClientRect: () => ({ top: 4, left: 0 }),
-    } as HTMLElement;
-
-    expect(getKeyboardScrollTarget('toString', bar, 0.9)).toBeUndefined();
+    expect(projectedHost.getAttribute('data-testid')).toBe(
+      'ion-scroll-area-projected'
+    );
+    expect(projectedViewport?.getAttribute('id')).toBe('projected-viewport');
     expect(
-      getTrackPageClickTarget({ clientY: 34 } as PointerEvent, barEl, bar, 0.9)
-    ).toBeUndefined();
-    expect(
-      getTrackPageClickTarget({ clientY: 120 } as PointerEvent, barEl, bar, 0.9)
-    ).toBe(280);
+      projectedHost.querySelector('[data-testid="projected-item"]')?.textContent
+    ).toContain('Conteúdo projetado');
   });
 
-  it('coalesces rapid schedule calls in createDebouncedSync and supports flush/cancel', () => {
+  it('renders scrollbars according to axes and applies corner class when both overflow', () => {
+    syncGeometry();
+
+    const vBar = getBar('vertical');
+    const hBar = getBar('horizontal');
+    expect(vBar).not.toBeNull();
+    expect(hBar).not.toBeNull();
+    expect(
+      vBar?.classList.contains('ion-scroll-area__scrollbar--corner')
+    ).toBe(true);
+    expect(
+      hBar?.classList.contains('ion-scroll-area__scrollbar--corner')
+    ).toBe(true);
+
+    fixture.componentRef.setInput('axes', 'vertical');
+    fixture.detectChanges();
+
+    expect(getBar('vertical')).not.toBeNull();
+    expect(getBar('horizontal')).toBeNull();
+    expect(
+      viewportEl.classList.contains('ion-scroll-area__viewport--vertical')
+    ).toBe(true);
+    expect(
+      viewportEl.classList.contains('ion-scroll-area__viewport--horizontal')
+    ).toBe(false);
+
+    fixture.componentRef.setInput('axes', 'horizontal');
+    fixture.detectChanges();
+
+    expect(getBar('vertical')).toBeNull();
+    expect(getBar('horizontal')).not.toBeNull();
+  });
+
+  it('hides bars when content fits with overflowBehavior="hide" and shows disabled bars with "disabled"', () => {
+    syncGeometry({
+      clientHeight: 200,
+      scrollHeight: 200,
+      clientWidth: 300,
+      scrollWidth: 300,
+    });
+
+    expect(getBar('vertical')).toBeNull();
+    expect(getBar('horizontal')).toBeNull();
+    expect(viewportEl.getAttribute('role')).toBeNull();
+    expect(viewportEl.getAttribute('tabindex')).toBeNull();
+
+    fixture.componentRef.setInput('overflowBehavior', 'disabled');
+    fixture.detectChanges();
+
+    const vBar = getBar('vertical');
+    expect(vBar).not.toBeNull();
+    expect(vBar?.classList.contains('disabled')).toBe(true);
+    expect(vBar?.getAttribute('aria-disabled')).toBe('true');
+    expect(vBar?.getAttribute('tabindex')).toBeNull();
+    expect(viewportEl.getAttribute('role')).toBeNull();
+  });
+
+  it('applies reserveSpace classes to viewport and scrollbar only when enabled', () => {
+    syncGeometry();
+
+    expect(
+      viewportEl.classList.contains(
+        'ion-scroll-area__viewport--reserve-vertical'
+      )
+    ).toBe(false);
+    expect(
+      getBar('vertical')?.classList.contains(
+        'ion-scroll-area__scrollbar--reserve'
+      )
+    ).toBe(false);
+
+    fixture.componentRef.setInput('reserveSpace', true);
+    fixture.detectChanges();
+
+    expect(
+      viewportEl.classList.contains(
+        'ion-scroll-area__viewport--reserve-vertical'
+      )
+    ).toBe(true);
+    expect(
+      viewportEl.classList.contains(
+        'ion-scroll-area__viewport--reserve-horizontal'
+      )
+    ).toBe(true);
+    expect(
+      getBar('vertical')?.classList.contains(
+        'ion-scroll-area__scrollbar--reserve'
+      )
+    ).toBe(true);
+  });
+
+  it('sets region ARIA attributes, custom labels, and debounces aria-valuenow updates on scroll', () => {
     jest.useFakeTimers();
-    const commit = jest.fn();
-    const sync = createDebouncedSync(180, commit);
+    fixture.componentRef.setInput('axes', 'vertical');
+    fixture.componentRef.setInput('aria-label', 'Lista de itens');
+    fixture.componentRef.setInput('verticalAriaLabel', 'Barra vertical');
+    syncGeometry({ clientHeight: 208, scrollHeight: 832, scrollTop: 0 });
 
-    sync.schedule();
-    sync.schedule();
-    jest.advanceTimersByTime(179);
-    expect(commit).not.toHaveBeenCalled();
+    const vBar = getBar('vertical')!;
+    expect(viewportEl.getAttribute('role')).toBe('region');
+    expect(viewportEl.getAttribute('aria-label')).toBe('Lista de itens');
+    expect(vBar.getAttribute('aria-controls')).toBe(viewportEl.id);
+    expect(vBar.getAttribute('aria-label')).toBe('Barra vertical');
+    expect(vBar.getAttribute('aria-valuenow')).toBe('0');
 
-    jest.advanceTimersByTime(1);
-    expect(commit).toHaveBeenCalledTimes(1);
+    fixture.componentRef.setInput('aria-labelledby', 'titulo-externo');
+    fixture.detectChanges();
+    expect(viewportEl.getAttribute('aria-labelledby')).toBe('titulo-externo');
+    expect(viewportEl.getAttribute('aria-label')).toBeNull();
 
-    sync.schedule();
-    sync.flush();
-    expect(commit).toHaveBeenCalledTimes(2);
+    const emitted: ScrollAreaEvent[] = [];
+    component.ionOnScroll.subscribe((evt) => emitted.push(evt));
 
-    sync.schedule();
-    sync.cancel();
-    jest.advanceTimersByTime(200);
-    expect(commit).toHaveBeenCalledTimes(2);
+    viewportEl.scrollTop = 312;
+    viewportEl.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+
+    expect(emitted).toEqual([
+      {
+        scrollTop: 312,
+        scrollLeft: 0,
+        maxScrollTop: 624,
+        maxScrollLeft: 600,
+      },
+    ]);
+    // ARIA value remains debounced until ariaAnnounceDelay elapses
+    expect(vBar.getAttribute('aria-valuenow')).toBe('0');
+
+    jest.advanceTimersByTime(ScrollAreaConfig.ariaAnnounceDelay);
+    fixture.detectChanges();
+
+    expect(vBar.getAttribute('aria-valuenow')).toBe('50');
+    expect(vBar.getAttribute('aria-valuetext')).toBe('50%');
   });
 
-  it('cancels pending animation frame and removes listeners on cleanup', () => {
-    const cancelSpy = jest.fn();
-    const mockWin = {
-      requestAnimationFrame: jest.fn(() => 42),
-      cancelAnimationFrame: cancelSpy,
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-    } as unknown as Window;
+  it('handles keyboard navigation on focused scrollbar and ignores modifier shortcuts', () => {
+    fixture.componentRef.setInput('axes', 'horizontal');
+    syncGeometry({ clientWidth: 200, scrollWidth: 1000, scrollLeft: 120 });
 
-    const cleanup = observeScrollLayout(
-      undefined,
-      undefined,
-      mockWin,
-      jest.fn()
+    const hBar = getBar('horizontal')!;
+    hBar.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+    expect(hBar.classList.contains('focused')).toBe(true);
+
+    const altLeft = new KeyboardEvent('keydown', {
+      key: 'ArrowLeft',
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    hBar.dispatchEvent(altLeft);
+    expect(altLeft.defaultPrevented).toBe(false);
+    expect(viewportEl.scrollLeft).toBe(120);
+
+    const arrowRight = new KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      bubbles: true,
+      cancelable: true,
+    });
+    hBar.dispatchEvent(arrowRight);
+    expect(arrowRight.defaultPrevented).toBe(true);
+    expect(viewportEl.scrollLeft).toBe(120 + ScrollAreaConfig.keyboardStep);
+
+    hBar.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'End',
+        bubbles: true,
+        cancelable: true,
+      })
     );
-    const resizeHandler = (mockWin.addEventListener as jest.Mock).mock
-      .calls[0][1] as () => void;
+    expect(viewportEl.scrollLeft).toBe(800);
 
-    resizeHandler();
-    resizeHandler();
-    expect(mockWin.requestAnimationFrame).toHaveBeenCalledTimes(1);
+    hBar.dispatchEvent(new FocusEvent('blur'));
+    fixture.detectChanges();
+    expect(hBar.classList.contains('focused')).toBe(false);
+  });
 
-    cleanup();
-    expect(cancelSpy).toHaveBeenCalledWith(42);
-    expect(mockWin.removeEventListener).toHaveBeenCalledWith(
-      'resize',
-      resizeHandler
+  it('scrolls by page on track pointerdown and ignores non-primary buttons', () => {
+    fixture.componentRef.setInput('axes', 'vertical');
+    fixture.componentRef.setInput('pageScrollFactor', 0.9);
+    syncGeometry({ clientHeight: 200, scrollHeight: 1000, scrollTop: 0 });
+
+    const vBar = getBar('vertical')!;
+    jest
+      .spyOn(vBar, 'getBoundingClientRect')
+      .mockReturnValue({ top: 4, left: 0 } as DOMRect);
+
+    vBar.dispatchEvent(
+      createPointerEvent('pointerdown', { button: 2, clientY: 150 })
     );
+    expect(viewportEl.scrollTop).toBe(0);
+
+    const trackClick = createPointerEvent('pointerdown', {
+      button: 0,
+      clientY: 150,
+    });
+    vBar.dispatchEvent(trackClick);
+    fixture.detectChanges();
+
+    expect(trackClick.defaultPrevented).toBe(true);
+    expect(viewportEl.scrollTop).toBe(180);
+    // Pointer focus suppresses keyboard focus ring until a key is pressed
+    expect(vBar.classList.contains('focused')).toBe(false);
+  });
+
+  it('drags the thumb with pointer events and stops active drag if disabled', () => {
+    fixture.componentRef.setInput('axes', 'vertical');
+    syncGeometry({ clientHeight: 208, scrollHeight: 832, scrollTop: 0 });
+
+    const vBar = getBar('vertical')!;
+    const vThumb = getThumb('vertical')!;
+
+    // trackSize = 200, thumbSize = 50 -> maxOffset = 150, maxScroll = 624
+    vThumb.dispatchEvent(
+      createPointerEvent('pointerdown', { button: 0, clientY: 10 })
+    );
+    fixture.detectChanges();
+
+    expect(hostEl.classList.contains('dragging')).toBe(true);
+    expect(vBar.classList.contains('dragging')).toBe(true);
+
+    document.dispatchEvent(createPointerEvent('pointermove', { clientY: 85 }));
+    fixture.detectChanges();
+
+    expect(viewportEl.scrollTop).toBe(312);
+
+    document.dispatchEvent(createPointerEvent('pointerup'));
+    fixture.detectChanges();
+
+    expect(hostEl.classList.contains('dragging')).toBe(false);
+    expect(vBar.classList.contains('dragging')).toBe(false);
+    expect(vBar.getAttribute('aria-valuenow')).toBe('50');
+
+    // Start another drag and disable the component mid-drag
+    vThumb.dispatchEvent(
+      createPointerEvent('pointerdown', { button: 0, clientY: 85 })
+    );
+    fixture.detectChanges();
+    expect(hostEl.classList.contains('dragging')).toBe(true);
+
+    vBar.focus();
+    component.handleBarFocus('vertical');
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+
+    expect(hostEl.classList.contains('disabled')).toBe(true);
+    expect(hostEl.classList.contains('dragging')).toBe(false);
+    expect(document.activeElement).not.toBe(vBar);
+  });
+
+  it('forwards wheel events on the scrollbar to the viewport and respects overscrollBehavior', () => {
+    fixture.componentRef.setInput('axes', 'vertical');
+    syncGeometry({ clientHeight: 240, scrollHeight: 1200, scrollTop: 900 });
+
+    const vBar = getBar('vertical')!;
+
+    const scrollDown = new WheelEvent('wheel', {
+      deltaY: 60,
+      bubbles: true,
+      cancelable: true,
+    });
+    vBar.dispatchEvent(scrollDown);
+    expect(viewportEl.scrollTop).toBe(960);
+    expect(scrollDown.defaultPrevented).toBe(true);
+
+    // At bottom boundary with default overscrollBehavior="contain", preventDefault stays true
+    const atLimitContain = new WheelEvent('wheel', {
+      deltaY: 60,
+      bubbles: true,
+      cancelable: true,
+    });
+    vBar.dispatchEvent(atLimitContain);
+    expect(atLimitContain.defaultPrevented).toBe(true);
+
+    // With overscrollBehavior="auto", boundary wheel events are released to the page
+    fixture.componentRef.setInput('overscrollBehavior', 'auto');
+    fixture.detectChanges();
+
+    const atLimitAuto = new WheelEvent('wheel', {
+      deltaY: 60,
+      bubbles: true,
+      cancelable: true,
+    });
+    vBar.dispatchEvent(atLimitAuto);
+    expect(atLimitAuto.defaultPrevented).toBe(false);
   });
 });
