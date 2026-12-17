@@ -41,7 +41,7 @@
   box-sizing: border-box;
 }
 
-:host ::ng-deep .card-ion-container {
+:host .gallery-card ::ng-deep .card-ion .card-ion-container {
   padding: clamp(12px, 2.5vw, 24px);
   min-width: 0;
 }
